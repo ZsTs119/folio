@@ -1,0 +1,337 @@
+.settings {
+  width: min(1050px, 88vw);
+  height: clamp(580px, 68dvh, 760px);
+  display: grid;
+  grid-template-columns: 24% 76%;
+  overflow: hidden;
+}
+.settings > aside {
+  padding: 20px 17px;
+  overflow: auto;
+  backdrop-filter: blur(35px);
+  background-color: var(--hover);
+}
+.settings > aside > .icon {
+  background: var(--hover);
+  border: 1px solid var(--line);
+}
+.settings > aside > small {
+  display: block;
+  margin: 34px 14px 9px;
+  color: var(--sub);
+  font-size: 15px;
+}
+.settings .account-button {
+  margin: 23px 0 15px 14px;
+  display: flex;
+  gap: 15px;
+  text-align: left;
+  max-width: 95%;
+}
+.account-button > span:last-child {
+  min-width: 0;
+}
+.account-button b,
+.account-button small {
+  display: block;
+}
+.account-button b {
+  font-weight: 550;
+  font-size: 18px;
+}
+.account-button small {
+  margin-top: 4px;
+  color: var(--sub);
+  font-size: 15px;
+}
+.settings .nav-row {
+  height: 49px;
+}
+.settings > main {
+  padding: 34px 36px 22px;
+  background: var(--sheet);
+  position: relative;
+  overflow: auto;
+  animation: appear 0.15s;
+}
+.settings > main h1 {
+  font-size: 26px;
+  margin-bottom: 24px;
+}
+.settings .setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 19px 0;
+  gap: 14px;
+}
+.settings .setting .field {
+  width: 60%;
+  max-width: 350px;
+}
+.profile-form > footer {
+  margin-top: 30px;
+}
+.portrait-button {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin: 15px auto 32px;
+}
+.add-user {
+  position: absolute;
+  right: 32px;
+  top: 34px;
+}
+.settings-search {
+  max-width: 72%;
+  border-radius: 30px;
+  margin-bottom: 18px;
+}
+.settings-table {
+  font-size: 15px;
+  overflow-y: auto;
+}
+.member-row,
+.activity-row {
+  display: grid;
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+  min-height: 67px;
+  grid-template-columns: 1.2fr 1.12fr 0.84fr 0.85fr 36px;
+  gap: 10px;
+  padding: 8px 11px;
+}
+.member-row > span,
+.activity-row > span {
+  min-width: 0;
+}
+.settings-table > div:first-child {
+  min-height: 45px;
+  font-size: 14px;
+}
+.led {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 9px;
+  background: #65b78b;
+  border-radius: 50%;
+}
+.led.off {
+  background-color: #a3a3a8;
+}
+.selectable,
+.action-detail {
+  user-select: text;
+}
+.history-filters {
+  width: 100%;
+  flex-wrap: wrap;
+  margin-bottom: 23px;
+}
+.history-filters label {
+  flex: 1;
+  min-width: 142px;
+  border-radius: 30px;
+}
+.activity-row {
+  width: 100%;
+  grid-template-columns: 1.25fr 1fr 1fr 1.7fr 20px;
+  min-height: 61px;
+  text-align: left;
+  font-size: 15px;
+}
+.activity-row time {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.activity-row.chosen,
+.activity-row:hover {
+  background: var(--hover);
+  border-radius: 8px;
+}
+.activity-row.chosen {
+  background: var(--select);
+}
+.action-detail {
+  padding: 10px 15px;
+  background: var(--hover);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 21px;
+  margin: 17px 0 26px;
+}
+.theme-grid > button {
+  flex-direction: column;
+  gap: 12px;
+}
+.theme-mini {
+  width: 100%;
+  aspect-ratio: 1.5;
+  display: flex;
+  border-radius: 10px;
+  background: #fcfcfd;
+  padding: 5% 4% 5% 0;
+  border: 1px solid #8884;
+}
+.theme-mini.dark {
+  background: #18191b;
+}
+.theme-mini.auto {
+  background: linear-gradient(90deg, #fff 50%, #19191b 50%);
+}
+.theme-mini > span {
+  width: 23%;
+  background: #8883;
+  margin: 0 4% 0 2%;
+  border-radius: 6px;
+}
+.theme-mini > div {
+  flex: 1;
+  display: grid;
+  gap: 3%;
+  grid-template-columns: repeat(4, 1fr);
+  padding-top: 5%;
+}
+.theme-mini img {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  object-fit: cover;
+  max-height: 4dvh;
+}
+.theme-grid > .chosen > .theme-mini,
+.wall-grid > .chosen > img,
+.color-on {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.wall-grid {
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 0;
+}
+.wall-grid img {
+  border-radius: 9px;
+}
+.settings input[role='switch'] {
+  margin: 0;
+  width: 40px;
+  height: 23px;
+  appearance: none;
+  border-radius: 30px;
+  background: var(--strong);
+  position: relative;
+}
+.settings input[role='switch']:checked {
+  background: #35b468;
+}
+.settings input[role='switch']:before {
+  content: '';
+  width: 19px;
+  aspect-ratio: 1;
+  background: white;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #2223;
+  transition: transform 0.17s;
+}
+.settings input[role='switch']:checked:before {
+  transform: translateX(17px);
+}
+.edit-avatar {
+  width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  align-items: center;
+  padding: 28px 30px 22px;
+}
+.edit-avatar footer {
+  width: 100%;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.edit-avatar > .row {
+  gap: 17px;
+}
+.edit-avatar > .row button {
+  border-radius: 50%;
+}
+.edit-avatar > .row b {
+  visibility: hidden;
+}
+.crop {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.crop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 850px) {
+  .settings {
+    width: 95vw;
+    height: 90dvh;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .settings > aside {
+    display: flex;
+    gap: 6px;
+    padding: 11px;
+    overflow-x: auto;
+    align-items: center;
+  }
+  .settings > aside > small,
+  .settings .account-button,
+  .settings .nav-row svg {
+    display: none;
+  }
+  .settings > aside .nav-row {
+    width: auto;
+    flex: none;
+    padding: 4px 8px;
+    height: 35px;
+  }
+  .settings > main {
+    padding: 17px;
+  }
+  .settings > main h1 {
+    font-size: 21px;
+  }
+  .settings .add-user {
+    top: 12px;
+    right: 15px;
+  }
+  .settings-search {
+    max-width: 100%;
+  }
+  .theme-grid {
+    gap: 10px;
+  }
+  .wall-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .member-row,
+  .activity-row {
+    min-width: 530px;
+    font-size: 14px;
+  }
+  .settings-table {
+    overflow: auto;
+  }
+  .edit-avatar > .row {
+    gap: 10px;
+  }
+}

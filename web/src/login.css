@@ -1,0 +1,291 @@
+.lock {
+  height: 100dvh;
+  color: white;
+  text-align: center;
+  overflow: hidden;
+  background: #15304b;
+  position: relative;
+  isolation: isolate;
+  --diam: clamp(70px, 10.5dvh, 112px);
+  text-shadow: 0 1px 4px #0004;
+}
+.wall,
+.lock:after {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  inset: 0;
+  object-fit: cover;
+  z-index: -2;
+}
+.lock:after {
+  z-index: -1;
+  content: '';
+  background: linear-gradient(180deg, #0b203f26, transparent 32%, transparent 55%, #0c1a2c28 78%, #0a182c48);
+}
+.wall-clock {
+  display: grid;
+  justify-items: center;
+  position: absolute;
+  top: 5.25%;
+  width: 100%;
+}
+.wall-clock span {
+  font-size: clamp(19px, min(3dvh, 3.8vw), 36px);
+  font-weight: 510;
+  letter-spacing: 0.012em;
+}
+.wall-clock time {
+  font-family: -apple-system, 'SF Pro Display', 'Segoe UI', Arial, sans-serif;
+  font-size: clamp(80px, min(14.8dvh, 24vw), 192px);
+  line-height: 1.12;
+  transform: translateY(-0.065em) scaleX(1.1);
+  letter-spacing: -0.025em;
+  padding: 0.015em 0.12em 0.05em 0.03em;
+  font-weight: 615;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  background: linear-gradient(165deg, #fff 16%, #ffffffb5 48%, #edeafffa 70%, #ffffff9d);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1px #ffffff90;
+  filter: drop-shadow(0 3px 5px #1530442e);
+  text-shadow: 1px 2px 2px #ffffff53;
+}
+.identity {
+  position: absolute;
+  bottom: 7.8%;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-content: center;
+}
+.identity form,
+.account-switch {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: clamp(9px, 1.32dvh, 18px);
+}
+.identity form .avatar,
+.lock-disc,
+.account-switch .avatar {
+  width: var(--diam) !important;
+  height: var(--diam) !important;
+  box-shadow:
+    inset 0 1px 4px #fffa,
+    0 0 0 1px #fff8,
+    0 4px 17px #101c3433;
+}
+.lock-disc,
+.lock-input {
+  background: linear-gradient(145deg, #d0e4f337, #ffffff0a), #14416243;
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  border: 1px solid #ffffff6b;
+  box-shadow:
+    inset 0 1px 3px #ffffff50,
+    inset 0 -2px 4px #eefaff44,
+    0 2px 8px #10172c28;
+  display: grid;
+  place-items: center;
+  border-radius: 100px;
+}
+.lock-disc > svg {
+  width: 62%;
+  height: 62%;
+  rotate: 20deg;
+  filter: drop-shadow(0 1px 3px #102c3e44);
+}
+.identity .lock-disc {
+  background:
+    radial-gradient(ellipse 56% 18% at 42% 3%, #ffffff8e, transparent 84%),
+    linear-gradient(160deg, #d4edf63d, #85c2de13 44%, #e8f8ff31);
+  box-shadow:
+    inset 0 2px 6px #ffffffe0,
+    inset 1px -5px 9px #f4fbffa8,
+    0 4px 14px #11233b53;
+  backdrop-filter: blur(6px) saturate(1.1);
+}
+.identity h1 {
+  max-width: 86vw;
+  overflow-wrap: anywhere;
+  font-size: clamp(19px, 2.4dvh, 28px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.identity.account h1 {
+  font-size: clamp(22px, 3.2dvh, 36px);
+}
+.credentials {
+  display: grid;
+  gap: 10px;
+}
+.lock-input {
+  display: flex;
+  width: min(82vw, clamp(278px, 36dvh, 392px));
+  padding: 5px 6px 5px 19px;
+  height: clamp(42px, 5.1dvh, 55px);
+  transition: box-shadow 0.18s;
+}
+.lock-input:focus-within {
+  box-shadow:
+    inset 0 1px 4px #fffa,
+    0 0 0 2px #ffffff3b,
+    0 3px 12px #122c4333;
+}
+.lock-input input {
+  flex: 1;
+  color: white;
+  font-size: clamp(15px, 1.85dvh, 20px);
+  height: 100%;
+  border-radius: 18px;
+  caret-color: white;
+}
+.lock-input input::placeholder {
+  color: #ffffffe8;
+  text-shadow: 0 1px 3px #0004;
+}
+.lock-input input:-webkit-autofill {
+  -webkit-text-fill-color: white;
+  transition: background-color 9999s;
+}
+.lock-input button {
+  height: 100%;
+  aspect-ratio: 1;
+  background: #ffffff4f;
+  box-shadow: inset 0 1px 3px #fff6;
+  border-radius: 50%;
+}
+.lock-input button:hover {
+  background-color: #ffffff70;
+}
+.lock-foot {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+}
+.lock-foot label,
+.lock-foot button,
+.switch-links button {
+  font-size: clamp(14px, 1.72dvh, 18px);
+  text-shadow: 0 1px 4px #0819277a;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #fff;
+}
+.lock-foot input {
+  appearance: none;
+  width: 1.4em;
+  height: 1.4em;
+  border: 1.5px solid #fffb;
+  border-radius: 0.28em;
+  box-shadow: inset 0 1px 5px #fff4;
+  background: #fff1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+.lock-foot input:checked {
+  background-color: white;
+}
+.lock-foot input:checked:before {
+  content: '✓';
+  color: #193454;
+}
+.login-error {
+  color: #fff;
+  font-size: 14px;
+  padding: 5px 12px;
+  background: #571e2378;
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  max-width: 300px;
+}
+.account-switch {
+  gap: clamp(14px, 4dvh, 40px);
+}
+.account-switch > div {
+  max-height: 48dvh;
+  overflow: auto;
+  padding: 7px;
+  display: flex;
+  gap: min(5vw, 72px);
+  justify-content: center;
+  max-width: 94vw;
+  flex-wrap: wrap;
+}
+.account-switch > div > button {
+  max-width: 125px;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  gap: 15px;
+  font-size: 17px;
+  text-shadow: inherit;
+}
+.account-switch .avatar:hover,
+.account-switch .lock-disc:hover {
+  scale: 1.05;
+}
+.account-switch button > svg {
+  position: absolute;
+  right: -4px;
+  top: 0;
+  background: #25282f96;
+  border-radius: 50%;
+  padding: 3px;
+}
+.account-switch h2 {
+  font-weight: 500;
+}
+.account-switch .lock-disc > svg {
+  rotate: 0deg;
+  width: 44%;
+  height: 44%;
+}
+.account-switch .switch-links {
+  gap: 25px;
+}
+@media (max-width: 680px) {
+  .account-switch {
+    --diam: 68px;
+  }
+  .account-switch button {
+    font-size: 14px !important;
+  }
+  .account-switch .avatar {
+    font-size: 30px !important;
+  }
+  .account-switch > div {
+    gap: 20px;
+  }
+  .identity {
+    bottom: 10%;
+  }
+}
+@media (max-height: 590px) {
+  .identity {
+    bottom: 5%;
+    --diam: 55px;
+  }
+  .identity .avatar {
+    font-size: 24px !important;
+  }
+  .wall-clock {
+    top: 3%;
+  }
+  .wall-clock time {
+    font-size: 60px;
+  }
+  .identity.change .avatar,
+  .identity.change .lock-disc {
+    display: none;
+  }
+}

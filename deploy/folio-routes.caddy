@@ -1,0 +1,13 @@
+# Folio temporary subpath. Imported inside note-test's existing site block.
+redir /folio /folio/ 308
+handle /folio/* {
+    route {
+        @folioPage not path /folio/api/v1 /folio/api/v1/*
+        uri @folioPage strip_prefix /folio
+        reverse_proxy 127.0.0.1:18674 {
+            header_up X-Real-IP {remote_host}
+            header_up -Authorization
+            header_up Cookie "folio_session={http.request.cookie.folio_session}"
+        }
+    }
+}

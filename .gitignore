@@ -1,0 +1,32 @@
+# Runtime state, user uploads, credentials and private local evidence
+.runtime/
+.local/
+.env
+.env.*
+!.env.example
+*.db
+*.log
+*.pem
+*.p12
+*.key
+**/.secrets/
+**/.config*.yaml
+!**/.config.example.yaml
+volumes/
+artifacts/
+build/
+dist/
+node_modules/
+coverage/
+*.tsbuildinfo
+*.exe
+*.test
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Historical explorations are local-only. Deliver the two visual targets and approved scenes.
+docs/design/references/original-drafts/
+__pycache__/
+*.pyc

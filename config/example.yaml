@@ -1,0 +1,23 @@
+listen: "127.0.0.1:18674"
+web: ./web/dist
+work: ./.local/runtime
+origins: [http://127.0.0.1:18674, http://127.0.0.1:5173]
+schema: folio_dev
+secure: false
+maxbytes: 10737418240
+postgres:
+  host: 127.0.0.1
+  port: 5432
+  database: folio
+  username: folio_app
+  password: ""
+  ssl: disable
+# TOS is optional only in folio_dev and folio_ci.
+# tos:
+#   endpoint: https://your-region.volces.com
+#   region: ""
+#   id: ""
+#   secret: ""
+#   bucket: ""
+#   prefix: folio/dev/
+#   direct: false

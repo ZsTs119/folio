@@ -1,0 +1,736 @@
+import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import {
+  Brush,
+  ChevronDown,
+  ChevronRight,
+  Clock3,
+  KeyRound,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Search,
+  Shield,
+  User,
+  Users,
+  X,
+} from 'lucide-react'
+import {
+  statuses,
+  type Status,
+  api,
+  client,
+  post,
+  refresh,
+  notify,
+  run,
+  wall,
+  type Member,
+  type Prefs,
+  type Scene,
+  type User as Person,
+} from './model'
+import { useLib } from './Workspace'
+import { Avatar, Dropdown, Icon, Modal, Prompt } from './ui'
+import { forget, rememberUser } from './Login'
+import './settings.css'
+const entries = {
+  profile: '个人资料',
+  look: '外观',
+  security: '账号安全',
+  members: '成员管理',
+  activity: '操作记录',
+}
+type Tab = keyof typeof entries
+export default function Settings() {
+  const s = useLib()
+  const [tab, set] = useState<Tab>('profile')
+  const close = () => s.setSettings(false)
+  const link = (key: Tab, icon: React.ReactNode) => (
+    <button className={'nav-row ' + (key === tab ? 'current' : '')} onClick={() => set(key)}>
+      {icon}
+      {entries[key]}
+    </button>
+  )
+  return (
+    <Modal title="设置" close={close} className="settings">
+      <aside>
+        <Icon title="关闭设置" onClick={close}>
+          <X size={21} />
+        </Icon>
+        <button className="account-button" onClick={() => set('profile')}>
+          <Avatar person={s.user} size={59} />
+          <span>
+            <b className="ellipsis">{s.user.name}</b>
+            <small>{s.admin ? '管理员' : '成员'}</small>
+          </span>
+        </button>
+        <small>个人</small>
+        {link('profile', <User />)}
+        {link('look', <Brush />)}
+        {link('security', <Shield />)}
+        {s.admin && (
+          <>
+            <small>团队</small>
+            {link('members', <Users />)}
+            {link('activity', <Clock3 />)}
+          </>
+        )}
+      </aside>
+      <main key={tab}>
+        <h1>{entries[tab]}</h1>
+        {tab === 'profile' ? (
+          <Profile />
+        ) : tab === 'look' ? (
+          <Appearance />
+        ) : tab === 'security' ? (
+          <Security />
+        ) : tab === 'members' && s.admin ? (
+          <Members />
+        ) : s.admin ? (
+          <History />
+        ) : null}
+      </main>
+    </Modal>
+  )
+}
+async function updateUser(data?: unknown) {
+  if (data) await api('/me', 'PATCH', data)
+  const u = await api<Person>('/me')
+  client.setQueryData(['me'], u)
+  refresh()
+  await rememberUser(u)
+}
+function Profile() {
+  const { user: u, logout } = useLib()
+  const [name, set] = useState(u.name)
+  const [edit, show] = useState(false)
+  return (
+    <div className="profile-form">
+      <button onClick={() => show(true)} className="portrait-button" title="编辑头像">
+        <Avatar person={u} size={118} />
+        <span>编辑头像</span>
+      </button>
+      {edit && <EditAvatar close={() => show(false)} />}
+      <label className="setting">
+        <span>姓名</span>
+        <input className="field" value={name} maxLength={40} onChange={(e) => set(e.target.value)} />
+      </label>
+      <div className="setting">
+        <span>账号</span>
+        <span className="selectable">{u.account}</span>
+      </div>
+      <div className="setting">
+        <span>角色</span>
+        <span>{u.role === 'admin' ? '管理员' : '成员'}</span>
+      </div>
+      <footer className="row">
+        <button className="pill" onClick={() => run(logout())}>
+          退出登录
+        </button>
+        <span className="grow" />
+        <button
+          className="pill primary"
+          disabled={!name.trim() || name === u.name}
+          onClick={() => run(updateUser({ name: name.trim() }).then(() => notify('已保存')))}
+        >
+          保存
+        </button>
+      </footer>
+    </div>
+  )
+}
+function EditAvatar({ close }: { close: () => void }) {
+  const { user: u } = useLib()
+  const [color, choose] = useState(u.color)
+  const [reset, setReset] = useState(false)
+  const [photo, set] = useState('')
+  const [zoom, scale] = useState(1)
+  const [busy, wait] = useState(false)
+  useEffect(
+    () => () => {
+      if (photo) URL.revokeObjectURL(photo)
+    },
+    [photo],
+  )
+  async function apply() {
+    wait(true)
+    try {
+      if (photo) {
+        const img = new Image()
+        img.src = photo
+        await img.decode()
+        const c = document.createElement('canvas')
+        c.width = c.height = 480
+        const edge = Math.min(img.naturalWidth, img.naturalHeight) / zoom
+        c.getContext('2d')!.drawImage(
+          img,
+          (img.width - edge) / 2,
+          (img.height - edge) / 2,
+          edge,
+          edge,
+          0,
+          0,
+          480,
+          480,
+        )
+        const file = await new Promise<Blob>((res, rej) =>
+          c.toBlob((b) => (b ? res(b) : rej(new Error('图片无法处理'))), 'image/jpeg', 0.92),
+        )
+        await api('/me/avatar', 'POST', file)
+        await updateUser()
+      } else await updateUser({ color, clearAvatar: reset })
+      close()
+    } finally {
+      wait(false)
+    }
+  }
+  return (
+    <Modal title="编辑头像" close={close} className="edit-avatar">
+      <h2>编辑头像</h2>
+      {photo ? (
+        <div className="crop">
+          <img alt="" src={photo} style={{ scale: zoom }} />
+        </div>
+      ) : (
+        <Avatar person={{ ...u, color, avatar: reset ? '' : u.avatar }} size={128} />
+      )}
+      <b>{u.name}</b>
+      {photo && (
+        <input
+          type="range"
+          aria-label="裁剪尺寸"
+          min="1"
+          max="3"
+          step=".01"
+          value={zoom}
+          onChange={(e) => scale(+e.target.value)}
+        />
+      )}
+      <div className="row">
+        {['海蓝', '雾蓝', '松绿', '琥珀', '暮紫', '石墨'].map((c, n) => (
+          <button
+            key={c}
+            title={c}
+            aria-label={c}
+            className={n === color && !photo ? 'color-on' : ''}
+            onClick={() => {
+              choose(n)
+              set('')
+              setReset(true)
+            }}
+          >
+            <Avatar person={{ id: '', color: n, name: ' ', avatar: '' }} size={34} />
+          </button>
+        ))}
+      </div>
+      <label className="pill">
+        上传照片…
+        <input
+          type="file"
+          hidden
+          accept="image/png,image/webp,image/jpeg"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) {
+              if (f.size > 12 << 20) {
+                notify('头像图片不能超过 12 MiB')
+                return
+              }
+              set(URL.createObjectURL(f))
+              scale(1)
+            }
+          }}
+        />
+      </label>
+      <footer className="dialog-actions">
+        <button className="pill" onClick={close}>
+          取消
+        </button>
+        <button className="pill primary" disabled={busy} onClick={() => run(apply())}>
+          完成
+        </button>
+      </footer>
+    </Modal>
+  )
+}
+function Appearance() {
+  const s = useLib(),
+    p = s.user.preferences
+  const [busy, set] = useState(false)
+  async function prefs(patch: Prefs) {
+    if (busy) return
+    set(true)
+    try {
+      await updateUser({ preferences: patch })
+    } finally {
+      set(false)
+    }
+  }
+  const schedule: Record<Scene, string> = { morning: '清晨', day: '白天', evening: '傍晚', night: '夜晚' }
+  const choices = Object.keys(schedule) as Scene[]
+  return (
+    <div className="look">
+      <h3>工作区主题</h3>
+      <div className="theme-grid">
+        {(['light', 'dark', 'auto'] as const).map((v, i) => (
+          <button
+            key={v}
+            aria-pressed={(p.theme || 'auto') === v}
+            className={(p.theme || 'auto') === v ? 'chosen' : ''}
+            onClick={() => run(prefs({ theme: v }))}
+          >
+            <span className={'theme-mini ' + v}>
+              <span />
+              <div>
+                {[...choices, ...choices].map((f, j) => (
+                  <img key={j} src={wall(f)} alt="" />
+                ))}
+              </div>
+            </span>
+            {['浅色', '深色', '跟随系统'][i]}
+          </button>
+        ))}
+      </div>
+      <div className="setting">
+        <h3>登录壁纸</h3>
+        <select
+          aria-label="登录壁纸"
+          value={p.wallpaper || 'auto'}
+          onChange={(e) => run(prefs({ wallpaper: e.target.value as Scene | 'auto' }))}
+        >
+          <option value="auto">跟随时间</option>
+          {choices.map((f) => (
+            <option key={f} value={f}>
+              {schedule[f]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="theme-grid wall-grid">
+        {choices.map((f) => (
+          <button
+            key={f}
+            aria-pressed={p.wallpaper === f}
+            className={p.wallpaper === f ? 'chosen' : ''}
+            onClick={() => run(prefs({ wallpaper: f }))}
+          >
+            <img src={wall(f)} alt="" />
+            {schedule[f]}
+          </button>
+        ))}
+      </div>
+      <label className="setting">
+        <h3>减少动态效果</h3>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={!!p.reduce}
+          onChange={(e) => run(prefs({ reduce: e.target.checked }))}
+        />
+      </label>
+    </div>
+  )
+}
+function Security() {
+  const { user } = useLib()
+  const [open, toggle] = useState(false)
+  const [old, oldValue] = useState(''),
+    [next, value] = useState(''),
+    [repeat, confirm] = useState('')
+  const [err, set] = useState('')
+  async function password() {
+    if (next !== repeat) {
+      set('两次输入的新密码不同')
+      return
+    }
+    try {
+      await post('/me/password', { current: old, password: next })
+      toggle(false)
+      oldValue('')
+      value('')
+      confirm('')
+      notify('已更新密码，其他会话已退出')
+    } catch (e) {
+      set((e as Error).message)
+    }
+  }
+  return (
+    <div className="security">
+      <div className="setting">
+        <span>密码</span>
+        <button className="pill" onClick={() => toggle(true)}>
+          修改密码…
+        </button>
+      </div>
+      <div className="setting">
+        <span>其他设备</span>
+        <button className="pill" onClick={() => run(post('/me/revoke').then(() => notify('已退出其他设备')))}>
+          退出其他会话
+        </button>
+      </div>
+      <div className="setting">
+        <span>本机账号记录</span>
+        <button
+          className="pill"
+          onClick={() => {
+            forget(user.id)
+            notify('本机已不再记住此账号')
+          }}
+        >
+          移除记录
+        </button>
+      </div>
+      {open && (
+        <Prompt title="修改密码" action="保存" close={() => toggle(false)} submit={password}>
+          <input
+            className="field"
+            type="password"
+            autoComplete="current-password"
+            placeholder="当前密码"
+            required
+            value={old}
+            onChange={(e) => oldValue(e.target.value)}
+          />
+          <input
+            className="field"
+            type="password"
+            autoComplete="new-password"
+            placeholder="新密码，至少 10 个字符"
+            required
+            value={next}
+            onChange={(e) => value(e.target.value)}
+          />
+          <input
+            className="field"
+            type="password"
+            autoComplete="new-password"
+            placeholder="确认新密码"
+            required
+            value={repeat}
+            onChange={(e) => confirm(e.target.value)}
+          />
+          {err && <small className="red">{err}</small>}
+        </Prompt>
+      )}
+    </div>
+  )
+}
+function Members() {
+  const s = useLib()
+  const data = useQuery({ queryKey: ['library', 'members'], queryFn: () => api<Member[]>('/members') })
+  const [q, set] = useState('')
+  const [edit, change] = useState<{ mode: 'add' | 'edit' | 'toggle' | 'reset'; member?: Member }>()
+  return (
+    <>
+      <button className="pill add-user" onClick={() => change({ mode: 'add' })}>
+        <Plus size={18} />
+        添加成员
+      </button>
+      <label className="field settings-search">
+        <Search size={18} />
+        <input value={q} onChange={(e) => set(e.target.value)} placeholder="搜索姓名或账号" />
+      </label>
+      <div className="settings-table">
+        <div className="member-row muted">
+          <span>成员</span>
+          <span>账号</span>
+          <span>角色</span>
+          <span>状态</span>
+        </div>
+        {data.isError && (
+          <button className="pill" onClick={() => data.refetch()}>
+            载入失败，重试
+          </button>
+        )}
+        {data.data
+          ?.filter((v) => (v.name + v.account).toLowerCase().includes(q.trim().toLowerCase()))
+          .map((v) => (
+            <div key={v.id} className={'member-row ' + (v.disabled ? 'muted' : '')}>
+              <span className="row">
+                <Avatar person={v} size={37} />
+                <span className="ellipsis">{v.name}</span>
+              </span>
+              <span className="ellipsis selectable">{v.account}</span>
+              <span>{v.role === 'admin' ? '管理员' : '成员'}</span>
+              <span>
+                <i className={'led ' + (v.disabled ? 'off' : '')} />
+                {v.disabled ? '已禁用' : '正常'}
+              </span>
+              {s.user.id !== v.id && (
+                <Dropdown
+                  label={'管理 ' + v.name}
+                  trigger={<MoreHorizontal size={20} />}
+                  options={[
+                    {
+                      text: '修改资料与角色…',
+                      icon: <Pencil size={17} />,
+                      do: () => change({ mode: 'edit', member: v }),
+                    },
+                    {
+                      text: '重置密码…',
+                      icon: <KeyRound size={17} />,
+                      do: () => change({ mode: 'reset', member: v }),
+                    },
+                    {
+                      text: v.disabled ? '启用账号' : '禁用账号',
+                      red: !v.disabled,
+                      line: true,
+                      do: () => change({ mode: 'toggle', member: v }),
+                    },
+                  ]}
+                />
+              )}
+            </div>
+          ))}
+      </div>
+      {edit && <EditUser {...edit} close={() => change(undefined)} />}
+    </>
+  )
+}
+function EditUser({
+  mode,
+  member: m,
+  close,
+}: {
+  mode: 'add' | 'edit' | 'reset' | 'toggle'
+  member?: Member
+  close: () => void
+}) {
+  const [name, label] = useState(m?.name || ''),
+    [role, pick] = useState(m?.role || 'member'),
+    [password, write] = useState(''),
+    [account, set] = useState(''),
+    [err, error] = useState('')
+  const [busy, saving] = useState(false)
+  const toggle = mode === 'toggle'
+  async function submit() {
+    if (busy) return
+    saving(true)
+    try {
+      const body = toggle
+        ? { disabled: !m?.disabled }
+        : mode === 'reset'
+          ? { password }
+          : mode === 'edit'
+            ? { name, role: role === m?.role ? undefined : role }
+            : { name, role, password, account }
+      await api('/members' + (m ? '/' + m.id : ''), m ? 'PATCH' : 'POST', body)
+      refresh()
+      close()
+      notify(
+        toggle
+          ? m?.disabled
+            ? '账号已启用'
+            : '账号已禁用'
+          : mode === 'add'
+            ? '已添加成员'
+            : mode === 'reset'
+              ? '密码已重置'
+              : '成员资料已更新',
+      )
+    } catch (e) {
+      error((e as Error).message)
+    } finally {
+      saving(false)
+    }
+  }
+  return (
+    <Prompt
+      close={close}
+      submit={submit}
+      title={
+        toggle
+          ? m?.disabled
+            ? '启用账号'
+            : '禁用账号'
+          : mode === 'add'
+            ? '添加成员'
+            : mode === 'edit'
+              ? '编辑成员'
+              : '重置密码'
+      }
+      danger={toggle && !m?.disabled}
+      detail={
+        toggle
+          ? m?.disabled
+            ? '重新启用 ' + m.name + ' 的账号。'
+            : '「' + m?.name + '」将退出所有设备，已上传的素材会保留。'
+          : mode !== 'edit'
+            ? '成员登录时需修改初始密码。'
+            : undefined
+      }
+    >
+      {mode === 'add' && (
+        <input
+          className="field"
+          autoComplete="off"
+          required
+          placeholder="账号"
+          value={account}
+          onChange={(e) => set(e.target.value)}
+        />
+      )}
+      {!toggle && mode !== 'reset' && (
+        <>
+          <input
+            className="field"
+            required
+            placeholder="姓名"
+            value={name}
+            onChange={(e) => label(e.target.value)}
+          />
+          <select aria-label="成员角色" value={role} onChange={(e) => pick(e.target.value as Member['role'])}>
+            <option value="member">普通成员</option>
+            <option value="admin">管理员</option>
+          </select>
+        </>
+      )}
+      {(mode === 'reset' || mode === 'add') && (
+        <input
+          className="field"
+          required
+          type="password"
+          autoComplete="new-password"
+          placeholder="初始密码，至少 10 个字符"
+          minLength={10}
+          value={password}
+          onChange={(e) => write(e.target.value)}
+        />
+      )}
+      {err && <small className="red">{err}</small>}
+    </Prompt>
+  )
+}
+const actions: Record<string, string> = {
+  upload: '上传',
+  download: '请求下载',
+  move: '移动',
+  rename: '重命名',
+  status: '修改状态',
+  restore: '恢复',
+  trash: '移入回收站',
+  purge: '彻底删除',
+  expire: '到期清理',
+  tag: '标签',
+  createFolder: '新建文件夹',
+  note: '修改备注',
+  createUser: '添加成员',
+  editUser: '修改账号',
+  disableUser: '禁用账号',
+  enableUser: '启用账号',
+  resetPassword: '重置密码',
+}
+type EventRow = { id: number; owner: string; action: string; name: string; detail: string; created: string }
+function History() {
+  const { tree } = useLib()
+  const [q, set] = useState(''),
+    [who, person] = useState(''),
+    [action, pick] = useState(''),
+    [days, interval] = useState('0'),
+    [offset, page] = useState(0),
+    [selected, expand] = useState(0)
+  const from = new Date()
+  from.setHours(0, 0, 0, 0)
+  from.setDate(from.getDate() - Number(days) + 1)
+  const after = +days ? from.toISOString() : ''
+  const { data, isError } = useQuery({
+    queryKey: ['library', 'activity', q, who, action, after, offset],
+    queryFn: () =>
+      api<EventRow[]>(
+        '/activity?' + new URLSearchParams({ q, owner: who, action, after, offset: String(offset) }),
+      ),
+  })
+  return (
+    <>
+      <div className="history-filters row" onChange={() => page(0)}>
+        <label className="field">
+          <Search size={16} />
+          <input placeholder="搜索文件名" value={q} onChange={(e) => set(e.target.value)} />
+        </label>
+        <select aria-label="按成员筛选" value={who} onChange={(e) => person(e.target.value)}>
+          <option value="">全部成员</option>
+          {tree.people.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+        <select aria-label="按操作筛选" value={action} onChange={(e) => pick(e.target.value)}>
+          <option value="">全部操作</option>
+          {Object.entries(actions).map(([v, k]) => (
+            <option key={v} value={v}>
+              {k}
+            </option>
+          ))}
+        </select>
+        <select aria-label="按时间筛选" value={days} onChange={(e) => interval(e.target.value)}>
+          <option value="0">全部时间</option>
+          <option value="1">今天</option>
+          <option value="7">近 7 天</option>
+          <option value="30">近 30 天</option>
+        </select>
+      </div>
+      <div className="settings-table">
+        <div className="activity-row muted">
+          <span>时间</span>
+          <span>成员</span>
+          <span>操作</span>
+          <span>素材</span>
+        </div>
+        {isError && <p>无法载入记录</p>}
+        {data?.length === 0 && <p className="muted">没有匹配的记录</p>}
+        {data?.slice(0, 100).map((v) => {
+          const p = tree.people.find((i) => i.id === v.owner)
+          const on = selected === v.id
+          return (
+            <div key={v.id}>
+              <button
+                className={'activity-row ' + (on ? 'chosen' : '')}
+                onClick={() => expand(on ? 0 : v.id)}
+              >
+                <time className="muted">
+                  {new Date(v.created).toLocaleString('zh-CN', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour12: false,
+                  })}
+                </time>
+                <span className="row">
+                  {p && <Avatar person={p} size={28} />}
+                  <span className="ellipsis">{p?.name}</span>
+                </span>
+                <span>{actions[v.action] || v.action}</span>
+                <span className="ellipsis">{v.name}</span>
+                {on ? <ChevronDown size={17} /> : <ChevronRight size={17} />}
+              </button>
+              {on && (
+                <p className="action-detail">
+                  {new Date(v.created).toLocaleString('zh-CN')}　{v.name}　
+                  {v.action === 'status'
+                    ? v.detail
+                        .split(' → ')
+                        .map((x) => statuses[x as Status])
+                        .join(' → ')
+                    : v.detail}
+                </p>
+              )}
+            </div>
+          )
+        })}
+      </div>
+      {(offset > 0 || Number(data?.length) > 100) && (
+        <footer className="dialog-actions">
+          <button disabled={!offset} onClick={() => page(offset - 100)}>
+            上一页
+          </button>
+          <button disabled={Number(data?.length) < 101} onClick={() => page(offset + 100)}>
+            下一页
+          </button>
+        </footer>
+      )}
+    </>
+  )
+}

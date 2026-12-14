@@ -1,0 +1,28 @@
+[Unit]
+Description=Folio test workspace HTTP API
+Wants=network-online.target
+After=network-online.target
+StartLimitBurst=4
+StartLimitIntervalSec=120
+
+[Service]
+Type=simple
+User=folio
+Group=folio
+WorkingDirectory=/data/zhangxuetan/folio/current
+ExecStart=/data/zhangxuetan/folio/current/bin/folio serve -config /data/zhangxuetan/folio/shared/secrets/test.yaml
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+Environment=GOMAXPROCS=1
+MemoryMax=450M
+TasksMax=64
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/data/zhangxuetan/folio/shared/work
+
+[Install]
+WantedBy=multi-user.target

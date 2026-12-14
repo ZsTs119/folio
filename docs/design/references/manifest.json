@@ -1,0 +1,248 @@
+{
+  "description": "Folio 还原基准，含 2 张主稿和 25 张确认的场景参考。",
+  "references": [
+    {
+      "id": "folioVisual.accounts",
+      "file": "screens/folioVisual.accounts.png",
+      "source": "exec-76f6c2e0-5290-4fae-99d0-59a22104b81a.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "dc8a5b70429e4faaba59ce5b1877af16d890b15598f623502777dffaf52872f9",
+      "role": "screens"
+    },
+    {
+      "id": "folioVisual.avatarEditor",
+      "file": "screens/folioVisual.avatarEditor.png",
+      "source": "exec-4efa8a8c-3dd0-40e0-b17d-0ae062382243.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "c27d82930a9befa77e9ca285ebc727f65d6c08a6520e35bd1824ebc89f7ee1fd",
+      "role": "screens"
+    },
+    {
+      "id": "folioVisual.sheet",
+      "file": "screens/folioVisual.sheet.png",
+      "source": "exec-5e47c014-f4a9-466d-b69f-c146c11238be.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "b2fb435c65c907a729303eb2a8ba82054fe977ffab3221b030d4798557ce34e7",
+      "role": "screens"
+    },
+    {
+      "id": "lastRound.activity",
+      "file": "screens/lastRound.activity.png",
+      "source": "exec-326bc758-a61c-4ac9-9f2e-74d6a3d1e057.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "8f5795f62e60df9f3d38af6d65379900d65eea932d9b1602b328a226792abcf1",
+      "role": "screens"
+    },
+    {
+      "id": "lastRound.audio",
+      "file": "screens/lastRound.audio.png",
+      "source": "exec-7fc63066-6e16-403d-a413-d3bd4242aee2.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "904817920832e7d363dedf02238919f19fcbbeb7e9f16878aab5af7a93965fcb",
+      "role": "screens"
+    },
+    {
+      "id": "lastRound.conflict",
+      "file": "screens/lastRound.conflict.png",
+      "source": "exec-29586ef9-2599-4dc3-ab18-dd6f51f4c252.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "674fd43c20eccae36ac54c4f999f89271774816dd354e64f9d4e589d3d210acd",
+      "role": "screens"
+    },
+    {
+      "id": "lastRound.filter",
+      "file": "screens/lastRound.filter.png",
+      "source": "exec-28113980-5ff3-4dcf-aadc-6c9b6b129d16.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "ad8da77a2cd937afa1c8adc52efbaaa0367eae90ea448187f360a6bd3cb6db83",
+      "role": "screens"
+    },
+    {
+      "id": "lastRound.folders",
+      "file": "screens/lastRound.folders.png",
+      "source": "exec-9e5fff64-315a-486d-8a5c-32fc3a80368a.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "5f75526effdef30350c27a49f46adf73e29666f8deb8d2c054a246fc1343fb7e",
+      "role": "screens"
+    },
+    {
+      "id": "lastRound.pdf",
+      "file": "screens/lastRound.pdf.png",
+      "source": "exec-b5936e29-2a42-4774-b5fe-60b351648093.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "d5eec43bd776fca5e1710676efe6c3c412f6d6ed40cf237086ad7c9256d85c94",
+      "role": "screens"
+    },
+    {
+      "id": "lastRound.states",
+      "file": "screens/lastRound.states.png",
+      "source": "exec-073ffa44-7cda-4871-bf5b-f35ff52c4f4d.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "0bdf2609679bf8d885e0119d009028decfd5c0c4a56d5433c503b124f09e52a3",
+      "role": "screens"
+    },
+    {
+      "id": "lastRound.zip",
+      "file": "screens/lastRound.zip.png",
+      "source": "exec-b63f0a6c-0ee6-43ab-b284-ed24ae432b8b.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "2b1f6427390d8a6a153043dfb38f08f568c397eb6db9ab6039881737b73dfd70",
+      "role": "screens"
+    },
+    {
+      "id": "revisedLogin.first",
+      "file": "screens/revisedLogin.first.png",
+      "source": "exec-1ff75720-4b7c-4dad-8e4d-1611c2379b26.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "aef58daf26e4eeedf71589f744dcf50dbd75fcee69a3124051cb6a72ff5cf229",
+      "role": "screens"
+    },
+    {
+      "id": "revisedLogin.returning",
+      "file": "screens/revisedLogin.returning.png",
+      "source": "exec-2d8f8c90-9c1c-4302-9c10-4e68d074efc0.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "dee5a6605e74f84300506421b6ad7480f4f815a0451e88893980dae61e095949",
+      "role": "screens"
+    },
+    {
+      "id": "revisedLogin.switcher",
+      "file": "screens/revisedLogin.switcher.png",
+      "source": "exec-4021a63e-6ccf-4d11-9b11-38a860884380.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "b2c56c26bb43f531ebae74c30c39a987d91179018d2fc6a772d6039139264262",
+      "role": "screens"
+    },
+    {
+      "id": "roundSettings.appearance",
+      "file": "screens/roundSettings.appearance.png",
+      "source": "exec-e3f1ea33-46ca-4cf3-9f40-3bd521dcd029.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "b4f63f924d603cc0c4881b6031c6df7e49a7f27f3f592a8f3ce4fc0051d0544e",
+      "role": "screens"
+    },
+    {
+      "id": "roundSettings.batch",
+      "file": "screens/roundSettings.batch.png",
+      "source": "exec-3bfc64dc-9d6d-4400-87f3-aed8a57993b2.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "f1b465f1a5b7060ac0c199af252128628503876452ed6d7d43da8889f5c99552",
+      "role": "screens"
+    },
+    {
+      "id": "roundSettings.members",
+      "file": "screens/roundSettings.members.png",
+      "source": "exec-21fcd569-0750-49ec-9c44-67d8e192efb9.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "e9b3741ef3c60966106cc7069158e6f7b21916e801437503d8e6ca9288d266ca",
+      "role": "screens"
+    },
+    {
+      "id": "roundSettings.status",
+      "file": "screens/roundSettings.status.png",
+      "source": "exec-0b419ea7-46ee-48fc-8d66-09520c7fb891.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "83c8f59fc4a6f55a346bf9cd49d9e7cb616707e59dc736b72af594404ba2307e",
+      "role": "screens"
+    },
+    {
+      "id": "roundSettings.trash",
+      "file": "screens/roundSettings.trash.png",
+      "source": "exec-9ee44495-cc1a-443b-99eb-779d6474e638.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "86227fe1e36e7a4d4808e069bc797a42f4956e94eb27c3a13df46a66902658f0",
+      "role": "screens"
+    },
+    {
+      "id": "scenes.menu",
+      "file": "screens/scenes.menu.png",
+      "source": "exec-b7f2aa6e-e179-4188-b303-0bab24e31fb6.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "466b9b24d245d0261111c88340cb9b26cfa52c85ab385d9971141a136bb42a3c",
+      "role": "screens"
+    },
+    {
+      "id": "scenes.photo",
+      "file": "screens/scenes.photo.png",
+      "source": "exec-baf548a6-88e1-4f60-827d-b7fb04ca0626.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "b8fee331e4e0d515fd254a81d674a71295795c1678aa1ee2840c2678e23ae25d",
+      "role": "screens"
+    },
+    {
+      "id": "scenes.upload",
+      "file": "screens/scenes.upload.png",
+      "source": "exec-c60df2d5-f97d-44a7-9b4e-46e95ba9428f.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "63718c88ad3c6bdf50a20f2f8f131ab7e1ab73d211447839fa322827805b88eb",
+      "role": "screens"
+    },
+    {
+      "id": "scenes.video",
+      "file": "screens/scenes.video.png",
+      "source": "exec-ea8eec12-6e78-4f86-a2ef-0d83f7bfbad2.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "15f5c8ef85f88c8420a2035a4503a2df324cc5fe2d981a263e6e52f5bb25fa1d",
+      "role": "screens"
+    },
+    {
+      "id": "uploadScenes.click",
+      "file": "screens/uploadScenes.click.png",
+      "source": "exec-20b6ca4e-31aa-4bcc-bc51-c2f3603db6b0.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "59dcef3052716810321cdb65e26bc3326638df3aa0b7381d00782a9c512fe6ad",
+      "role": "screens"
+    },
+    {
+      "id": "uploadScenes.drag",
+      "file": "screens/uploadScenes.drag.png",
+      "source": "exec-51a30fdc-0bdc-4737-a6fc-c7a49a1aae14.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "1b21ebf9a041cbdf88ec7b86fac928ad1f894b7e2bc29679566ff4ba9514d75b",
+      "role": "screens"
+    },
+    {
+      "id": "visualTargets.dark",
+      "file": "main/visualTargets.dark.png",
+      "source": "exec-8a8b231c-8d21-4a8c-b203-0ebc0bc58c09.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "6a6e0f3fd987fbc2262086cd78f2c1320baceec6a9597faef5d81f9e8e33e912",
+      "role": "main"
+    },
+    {
+      "id": "visualTargets.light",
+      "file": "main/visualTargets.light.png",
+      "source": "exec-fa14e800-dddc-41cf-a6cf-dc9883500759.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "d3536a12cc7bd23239f5a81cd6023a7e164ab89e8502b0e959136d191c98d558",
+      "role": "main"
+    }
+  ]
+}
