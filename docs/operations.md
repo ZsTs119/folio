@@ -11,7 +11,7 @@
 | HTTP | Go 仅监听 `127.0.0.1:18674`。所有 API 都以 `/folio/api/v1` 开头 |
 | PostgreSQL | 共用现有测试库与连接角色。连接的 search_path 仅含 `folio_test`，含迁移记录在内的 14 张表都带 `folio_` 前缀 |
 | 对象存储 | 共用测试桶。仅使用私有路径 `folio/test/`，对象名不含用户文件名 |
-| 入口 | 临时 [HTTPS 路径](https://note-test.patch-x.cn/folio/)、现有证书域名的 18673 端口、待接入的独立站点 `folio-test.patch-x.cn` |
+| 入口 | [https://note-test.patch-x.cn/folio/](https://note-test.patch-x.cn/folio/)，标准 HTTPS 端口 443 |
 
 测试环境具备逻辑隔离，数据库角色与云访问凭证仍然共享。实测该库连接未启用 PostgreSQL TLS。正式环境应独立分配最小权限的角色、对象凭据、域名和证书，并在支持的网络上启用验证服务器身份的数据库加密连接。此仓库不提供生产发布目标。
 
@@ -28,22 +28,36 @@ make test-status FOLIO_HOST="$FOLIO_HOST"
 
 脚本会核对目录标记、SHA-256 和配置，迁移 Folio Schema，原子切换 `current`，依次重启 Folio API 与处理程序并检查健康。只将 `bin`、`web` 成品和部署脚本打包。常规发布不改动 Caddy、DNS、桶权限或任何 Note 服务。已初始化的测试机无需重新执行 setup 或 bootstrap。
 
-出现故障时先查看 `make test-logs FOLIO_HOST="$FOLIO_HOST"`。回滚可用 `make test-rollback FOLIO_HOST="$FOLIO_HOST" REV=已存在的版本目录名`。回滚覆盖应用与服务定义，不回退数据库、不撤销存储配置。跨版本前先核对迁移兼容性。需要回到不认识双来源限制的历史版本时，先切换到服务端中转。
+出现故障时先查看 `make test-logs FOLIO_HOST="$FOLIO_HOST"`。回滚可用 `make test-rollback FOLIO_HOST="$FOLIO_HOST" REV=已存在的版本目录名`。回滚覆盖应用与服务定义，不回退数据库、不撤销存储配置。跨版本前先核对迁移兼容性。回滚到不支持当前共享来源直传的旧版本时，先切换到服务端中转。
 
-## Caddy 和域名
+## 共用 HTTPS 站点
 
-- `deploy/folio-test.caddy` 是 Folio 的独立配置。18673 使用已有测试站证书。只通过 Caddy 提供 HTTPS，后端端口不对公网开放。
-- `deploy/connect-path.py` 在原测试站点块中添加一行 `import folio-routes.inc`，只处理 `/folio/`。前端静态路径去掉前缀，API 路径保持原样，代理仅转发 Folio 会话 Cookie。若原测试站重新生成 Caddy 配置使该入口失效，用 `make connect-path FOLIO_HOST="$FOLIO_HOST"` 检查、备份并重新加载，再验证原服务的 `/readyz`。
-- 临时路径与原站共用浏览器来源。两个站点之间的信任边界弱于独立域名。独立域名由域名维护人解析到相同测试入口后，先核对解析目标，再运行 `make enable-domain FOLIO_HOST="$FOLIO_HOST"`。验证新站的 HTTPS、页面资源、健康检查、登录、上传与下载。首次从新域名访问时需要重新登录。
-- 迁移完成并确认不再需要临时路径后，可经授权在测试机执行 `python3 -B /data/zhangxuetan/folio/current/deploy/connect-path.py remove`。不执行联动删除，不改动原服务路由。
+- 测试站复用现有域名与证书。`/folio` 返回 308 并转到 `/folio/`。Caddy 仅对页面和静态资源去掉 `/folio` 前缀，API 保留完整路径。代理移除原站的 Authorization，只转发 Folio 的会话 Cookie。
+- `deploy/connect-path.py` 在原测试站点块内维护一行 `import folio-routes.inc`。更新规则或原站重新生成配置后，可运行 `make connect-path FOLIO_HOST="$FOLIO_HOST"`。已有配置一致时只核验。需要修改时脚本先备份，再验证配置、平滑重载并检查两个站点，失败时恢复本次修改。
+- 用 `/readyz` 检查原站，用 `/folio/api/v1/health` 检查 Folio。两者应返回 200。未登录访问 `/folio/api/v1/me` 应为 401。
+- 旧版专用端口 18673 已停用。`make retire-port FOLIO_HOST="$FOLIO_HOST"` 仅用于从旧版迁移，须先验证浏览器直传。它核对旧站点文件指纹、备份并移除对应导入，检查 18673 不再监听。正常发布无需重复执行。
+- 两个应用共用同一浏览器来源，需信任同域页面。CORS 只能按来源授权，无法细分到路径。Folio 会话使用独立名称，Cookie 的路径为 `/folio/api/v1`，带 Secure、HttpOnly、SameSite=Strict 标记。同域脚本仍有可能向该接口发起请求。
 
-## 传输方式
+## 上传、校验与下载
 
-1. 浏览器按块计算 SHA-256。服务端检查目标目录、同名和同内容冲突。相同内容可以跳过或复用。同名不同内容保留两份并自动编号。
-2. 测试桶的授权来源仅为 `https://note-test.patch-x.cn:18673` 和 `https://folio-test.patch-x.cn`，仅允许 PUT。服务同时核对请求主机和来源。共享 443 站点使用后端分片中转。浏览器端签名上传失败时，当前任务也会切换到中转。
-3. 默认上限 10 GiB，按 16 MiB 分片。签名限定对象、上传 ID 和分片号，有效期 15 分钟。服务端完成合并，重新读取并校验大小和 SHA-256 后才登记。断网刷新后用同一账号向同一位置重新选择同一文件，复用已完成分片。未完成分片闲置 7 天后清理。
-4. `make enable-direct FOLIO_HOST="$FOLIO_HOST"` 先回读规则、测试临时私有对象、预检与匿名拒绝，再切换 Folio 配置。恢复中转用 `make use-relay FOLIO_HOST="$FOLIO_HOST"`。两条命令均不写入桶级 CORS。桶规则已设置，不必重新初始化。一次性命令 `init-test-cors` 只在明确授权、复核目标且旧规则为空时使用，拒绝覆盖现有配置。[火山引擎的 CORS 设置说明](https://docs.volcengine.com/docs/TorchObjectStorage/CORSrules?lang=zh)列出了方法、来源和管理权限。
-5. 预览和原件读取需要登录。直传入口可以生成 90 秒的私有下载签名。已签发的 URL 在到期前仍可使用，请勿转发。共享入口的单文件下载由 API 校验会话后传输。批量下载最多 100 项、总计 10 GiB，使用绑定当前会话的一次性凭条，浏览器接收 ZIP 流。记录的是下载请求，不能据此判定用户已保存文件。
+1. 浏览器按块计算 SHA-256。服务端核对目录、同名和同内容冲突。相同内容可跳过或复用，同名且内容不同则保留两份并自动编号。
+2. 仅允许 `https://note-test.patch-x.cn` 的跨域 PUT。请求头限 `content-type`，暴露 `ETag`，预检缓存 600 秒。服务端核对会话、请求主机和来源，签名只授权指定对象、上传 ID 和分片号，有效期 15 分钟。CORS 规则本身不提供写权限。
+3. 默认单文件上限 10 GiB，每片 16 MiB。直传失败后从当前片开始切换到服务端中转。上传任务区分直传、中转、部分中转、断点续传和复用原件。重新选择同一文件时，账号和目标目录应与原任务一致。未完成分片闲置 7 天后清理。
+4. 服务端合并后重新读取完整内容，校验文件大小和 SHA-256，成功才登记素材。两个测试服务均设置 `FOLIO_TOS_INTERNAL_READ=1`。使用标准地域公网地址且 Schema 为 `folio_test` 时，服务端读取优先走[同地域内网地址](https://docs.volcengine.com/docs/torch-object-storage/regions-and-endpoints?lang=zh)。浏览器上传和下载签名仍使用公网地址。
+5. 内网读在收到数据流之前遇到网络故障、HTTP 408、429 或 5xx 时，当前进程改走公网，约 60 秒后再尝试内网。请求取消、权限拒绝和对象不存在时不重试。流已打开后不拼接其他来源的字节。
+6. 预览与下载需要登录。直传开启时，原件下载签名有效期 90 秒。已签发链接在到期前仍可使用，请勿转发。中转模式通过 API 传输原件。批量下载最多 100 项、总计 10 GiB，使用绑定当前会话的一次性凭条，浏览器接收 ZIP 流。操作记录只能确认发起过下载请求。
+
+### 存储检查与回退
+
+- `make enable-direct FOLIO_HOST="$FOLIO_HOST"` 先核对唯一授权规则、签名上传、旧来源拒绝、匿名拒绝、读回摘要与 Range，再启用直传。`make use-relay FOLIO_HOST="$FOLIO_HOST"` 可临时改用中转。两者都不修改桶级 CORS。
+- 服务器端可在 `current` 目录内执行下列命令。第一条只读，第二条在 `folio/test/temporary/` 创建一个临时对象并清理。看到 `internal GET SHA-256 verified` 才能确认内网读回通过。
+
+```bash
+runuser -u folio -- bin/folio check-storage -config /data/zhangxuetan/folio/shared/secrets/test.yaml
+runuser -u folio -- env FOLIO_TOS_INTERNAL_READ=1 bin/folio verify-private -config /data/zhangxuetan/folio/shared/secrets/test.yaml
+```
+
+- 测试桶的规则已配置。仅在明确授权的初始化或迁移中使用写入命令。`init-test-cors` 仅在规则不存在时创建，`switch-test-cors` 仅替换完全匹配旧版的双来源规则。目标已满足时保持原状，遇到额外规则或未知修改时拒绝覆盖。可参阅[火山引擎 CORS 设置说明](https://docs.volcengine.com/docs/TorchObjectStorage/CORSrules?lang=zh)。
 
 ## 媒体和清理
 

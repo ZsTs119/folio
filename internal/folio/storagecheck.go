@@ -11,12 +11,14 @@ import (
 	"net/url"
 	"slices"
 	"time"
+
+	"github.com/volcengine/ve-tos-golang-sdk/v2/tos"
 )
 
 // CheckPrivate creates exactly one throwaway object in the test prefix, then
 // verifies signed multipart PUT, anonymous denial, ranged reads and cleanup.
 func (o *Objects) CheckPrivate(ctx context.Context, origins []string) (err error) {
-	if o.client == nil || o.prefix != "folio/test/" {
+	if o.client == nil || o.prefix != "folio/test/" || !slices.Contains(origins, testUploadOrigin) {
 		return errors.New("not a Folio test profile")
 	}
 	id := randomID()
@@ -45,7 +47,9 @@ func (o *Objects) CheckPrivate(ctx context.Context, origins []string) (err error
 	}
 	h := http.Client{Timeout: time.Second * 35, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	var putOK bool
-	for i, origin := range origins {
+	// Probe the old hosts even after they have been removed from the app config.
+	probes := append([]string{testUploadOrigin}, previousUploadOrigins[:]...)
+	for i, origin := range probes {
 		req, e := http.NewRequestWithContext(ctx, "OPTIONS", sign, nil)
 		if e != nil {
 			return e
@@ -58,11 +62,11 @@ func (o *Objects) CheckPrivate(ctx context.Context, origins []string) (err error
 			return e
 		}
 		res.Body.Close()
-		expected := slices.Contains(testUploadOrigins[:], origin)
-		allowed := res.Header.Get("Access-Control-Allow-Origin") == origin
+		expected := origin == testUploadOrigin
+		allowed := res.StatusCode/100 == 2 && res.Header.Get("Access-Control-Allow-Origin") == origin
 		fmt.Println("PUT preflight", i, res.StatusCode, allowed)
 		if !expected {
-			if allowed || res.Header.Get("Access-Control-Allow-Origin") == "*" {
+			if res.Header.Get("Access-Control-Allow-Origin") != "" {
 				return errors.New("unexpected unauthorized CORS response")
 			}
 			continue
@@ -91,6 +95,24 @@ func (o *Objects) CheckPrivate(ctx context.Context, origins []string) (err error
 	if !putOK {
 		return errors.New("no authorized upload origin configured")
 	}
+	// OPTIONS is read-only. Confirm the same origin has no other cross-origin method.
+	for _, method := range []string{"GET", "POST", "DELETE", "HEAD"} {
+		probe, err := http.NewRequestWithContext(ctx, http.MethodOptions, sign, nil)
+		if err != nil {
+			return err
+		}
+		probe.Header.Set("Origin", testUploadOrigin)
+		probe.Header.Set("Access-Control-Request-Method", method)
+		res, err := h.Do(probe)
+		if err != nil {
+			return err
+		}
+		res.Body.Close()
+		if res.Header.Get("Access-Control-Allow-Origin") != "" {
+			return errors.New("unexpected cross-origin method authorized")
+		}
+	}
+	fmt.Println("non-PUT preflights not authorized")
 	if e = o.Complete(ctx, t); e != nil {
 		return e
 	}
@@ -132,6 +154,19 @@ func (o *Objects) CheckPrivate(ctx context.Context, origins []string) (err error
 	}
 	if sha256.Sum256(read) != sha256.Sum256(data) {
 		return errors.New("mismatched signed read")
+	}
+	if o.internalReader != nil {
+		// Explicitly exercise the private reader. A successful fallback would hide a misconfiguration.
+		obj, err := o.internalReader.GetObjectV2(ctx, &tos.GetObjectV2Input{Bucket: o.bucket, Key: o.key(k)})
+		if err != nil {
+			return err
+		}
+		payload, err := io.ReadAll(io.LimitReader(obj.Content, t.Bytes+1))
+		obj.Content.Close()
+		if err != nil || sha256.Sum256(payload) != sha256.Sum256(data) {
+			return errors.New("internal read verification failed")
+		}
+		fmt.Println("internal GET SHA-256 verified")
 	}
 	r, e := o.Open(ctx, k, "bytes=3-16")
 	if e != nil {

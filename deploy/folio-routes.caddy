@@ -1,4 +1,4 @@
-# Folio temporary subpath. Imported inside note-test's existing site block.
+# Folio lives under /folio/ on the existing HTTPS site.
 redir /folio /folio/ 308
 handle /folio/* {
     route {

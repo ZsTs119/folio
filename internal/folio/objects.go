@@ -4,22 +4,25 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/volcengine/ve-tos-golang-sdk/v2/tos"
-	"github.com/volcengine/ve-tos-golang-sdk/v2/tos/enum"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
+
+	"github.com/volcengine/ve-tos-golang-sdk/v2/tos"
+	"github.com/volcengine/ve-tos-golang-sdk/v2/tos/enum"
 )
 
 // Keys are opaque, never derived from filenames, paths, tags or user input.
 type Objects struct {
 	client               *tos.ClientV2
+	internalReader       objectReader
+	retryInternalAt      atomic.Int64
 	bucket, prefix, base string
 	direct               bool
 }
@@ -28,11 +31,26 @@ func NewObjects(c Config) (*Objects, error) {
 	t := c.TOS
 	o := &Objects{bucket: t.Bucket, prefix: t.Prefix, base: filepath.Join(c.Work, "objects"), direct: t.Direct && t.Bucket != ""}
 	if t.Bucket != "" {
-		cli, e := tos.NewClientV2(t.Endpoint, tos.WithRegion(t.Region), tos.WithCredentials(tos.NewStaticCredentials(t.ID, t.Secret)), tos.WithConnectionTimeout(10*time.Second), tos.WithSocketTimeout(90*time.Second, 90*time.Second), tos.WithRequestTimeout(40*time.Minute))
+		common := []tos.ClientOption{
+			tos.WithRegion(t.Region),
+			tos.WithCredentials(tos.NewStaticCredentials(t.ID, t.Secret)),
+			tos.WithSocketTimeout(90*time.Second, 90*time.Second),
+			tos.WithRequestTimeout(40 * time.Minute),
+		}
+		cli, e := tos.NewClientV2(t.Endpoint, append(common, tos.WithConnectionTimeout(10*time.Second))...)
 		if e != nil {
 			return nil, errors.New("invalid TOS settings")
 		}
 		o.client = cli
+		if c.Schema == "folio_test" && os.Getenv("FOLIO_TOS_INTERNAL_READ") == "1" {
+			if endpoint := internalEndpoint(t.Region, t.Endpoint); endpoint != "" {
+				reader, err := tos.NewClientV2(endpoint, append(common, tos.WithConnectionTimeout(3*time.Second), tos.WithMaxRetryCount(0))...)
+				if err != nil {
+					return nil, errors.New("invalid TOS read configuration")
+				}
+				o.internalReader = reader
+			}
+		}
 	}
 	return o, nil
 }
@@ -89,7 +107,43 @@ func (o *Objects) Open(ctx context.Context, key, interval string) (io.ReadCloser
 	if o.client == nil {
 		return os.Open(o.path(key))
 	}
-	res, e := o.client.GetObjectV2(ctx, &tos.GetObjectV2Input{Bucket: o.bucket, Key: o.key(key), Range: interval})
+	return o.openRemote(ctx, o.client, key, interval)
+}
+
+// The internal address is server-only. Signatures given to the browser always
+// come from client, which remains bound to the configured public endpoint.
+type objectReader interface {
+	GetObjectV2(context.Context, *tos.GetObjectV2Input) (*tos.GetObjectV2Output, error)
+}
+
+var regionCode = regexp.MustCompile("^[a-z0-9-]+$")
+
+func internalEndpoint(region, endpoint string) string {
+	if !regionCode.MatchString(region) || endpoint != "https://tos-"+region+".volces.com" {
+		return ""
+	}
+	return "https://tos-" + region + ".ivolces.com"
+}
+
+func (o *Objects) openRemote(ctx context.Context, public objectReader, key, interval string) (io.ReadCloser, error) {
+	input := tos.GetObjectV2Input{Bucket: o.bucket, Key: o.key(key), Range: interval}
+	if o.internalReader != nil && time.Now().Unix() >= o.retryInternalAt.Load() {
+		// Retry only before returning a stream. Never splice bytes from different reads.
+		primary := input
+		res, err := o.internalReader.GetObjectV2(ctx, &primary)
+		if err == nil {
+			return res.Content, nil
+		}
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		var se *tos.TosServerError
+		if errors.As(err, &se) && se.StatusCode < 500 && se.StatusCode != 408 && se.StatusCode != 429 {
+			return nil, err
+		}
+		o.retryInternalAt.Store(time.Now().Add(time.Minute).Unix())
+	}
+	res, e := public.GetObjectV2(ctx, &input)
 	if e != nil {
 		return nil, e
 	}
@@ -261,7 +315,7 @@ func (o *Objects) Probe(ctx context.Context, origins []string) error {
 			fmt.Println("cors", classOf(e))
 		}
 	} else {
-		fmt.Println("cors total rules", len(cors.CORSRules), "matches approved rule", slices.ContainsFunc(cors.CORSRules, matchesTestRule))
+		fmt.Println("cors total rules", len(cors.CORSRules), "matches approved rule", len(cors.CORSRules) == 1 && matchesTestRule(cors.CORSRules[0]))
 		for i, origin := range origins {
 			put := false
 			for _, r := range cors.CORSRules {

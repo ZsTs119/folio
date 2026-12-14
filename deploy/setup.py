@@ -33,7 +33,7 @@ def init(source):
         config = dict(
             listen="127.0.0.1:18674", web=str(P / "current/web"),
             work=str(P / "shared/work"), schema="folio_test", maxbytes=10737418240,
-            secure=True, origins=["https://note-test.patch-x.cn:18673", "https://folio-test.patch-x.cn", "https://note-test.patch-x.cn"],
+            secure=True, origins=["https://note-test.patch-x.cn"],
             postgres=dict(host=str(pg["host"]), port=int(pg["port"]), database=pg["database"],
                         username=pg["username"], password=pg["password"], ssl=pg["ssl_mode"]),
             tos=dict(endpoint=endpoint, region=obj["region"], bucket=obj["bucket"],

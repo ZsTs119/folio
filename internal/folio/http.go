@@ -221,7 +221,7 @@ func (s *Server) Handler() http.Handler {
 		add("GET", "/assets/{id}/archive", s.archive, 1)
 		a.NotFound(func(w http.ResponseWriter, r *http.Request) { reply(w, missing) })
 	})
-	router.Get("/*", func(w http.ResponseWriter, r *http.Request) {
+	static := func(w http.ResponseWriter, r *http.Request) {
 		p := strings.TrimPrefix(r.URL.Path, "/")
 		if p == "" {
 			p = "index.html"
@@ -243,7 +243,9 @@ func (s *Server) Handler() http.Handler {
 			w.Header().Set("Cache-Control", "public, max-age=86400")
 		}
 		http.ServeFile(w, r, filepath.Join(s.C.Web, p))
-	})
+	}
+	router.Get("/*", static)
+	router.Head("/", static)
 	return router
 }
 func (s *Server) health(w http.ResponseWriter, r *http.Request, u user) error {

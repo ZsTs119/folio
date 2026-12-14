@@ -53,7 +53,7 @@ func run() error {
 	switch command {
 	case "migrate":
 		return folio.Migrate(cfg)
-	case "check-storage", "verify-private", "init-test-cors":
+	case "check-storage", "verify-private", "init-test-cors", "switch-test-cors":
 		o, e := folio.NewObjects(cfg)
 		if e != nil {
 			return e
@@ -61,8 +61,8 @@ func run() error {
 		if command == "verify-private" {
 			return o.CheckPrivate(ctx, cfg.Origins)
 		}
-		if command == "init-test-cors" {
-			return o.InitCORS(ctx, cfg)
+		if command == "init-test-cors" || command == "switch-test-cors" {
+			return o.ConfigureTestCORS(ctx, cfg, command == "switch-test-cors")
 		}
 		return o.Probe(ctx, cfg.Origins)
 	case "check":

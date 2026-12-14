@@ -14,7 +14,7 @@ ExecStart=/data/zhangxuetan/folio/current/bin/folio worker -config /data/zhangxu
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=30
-Environment=GOMAXPROCS=1 VIPS_CONCURRENCY=1 OMP_NUM_THREADS=1
+Environment=GOMAXPROCS=1 VIPS_CONCURRENCY=1 OMP_NUM_THREADS=1 FOLIO_TOS_INTERNAL_READ=1
 MemoryMax=1100M
 CPUQuota=70%
 Nice=12

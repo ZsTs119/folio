@@ -85,7 +85,7 @@ function TaskRow({ t }: { t: Task }) {
               skipped: '已跳过',
               conflict: '需要确认',
               uploading: t.percent + '%  ' + (t.speed ? human(t.speed) + '/s' : ''),
-              done: '已完成',
+              done: t.transport ? '已完成 · ' + t.transport : '已完成',
               finishing: '正在校验文件',
               paused: '已暂停',
             }[t.phase]

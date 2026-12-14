@@ -3,6 +3,7 @@ import { API, api, refresh, notify, human } from './model'
 
 export type Phase =
   'waiting' | 'checking' | 'uploading' | 'paused' | 'failed' | 'finishing' | 'done' | 'conflict' | 'skipped'
+export type Transport = '直传' | '中转' | '部分中转' | '断点续传' | '复用原件'
 interface Task {
   key: string
   file: File
@@ -15,6 +16,7 @@ interface Task {
   message?: string
   target?: string
   speed?: number
+  transport?: Transport
   preview?: string
   conflict?: 'same' | 'name'
   existingName?: string
@@ -40,6 +42,7 @@ interface Session {
   existingName?: string
   path?: string
   next?: string
+  reused?: boolean
   asset?: string
   name?: string
 }
@@ -138,7 +141,7 @@ function put(link: string, blob: Blob, direct: boolean, signal: AbortSignal, pro
 }
 async function transmit(t: Task, signal: AbortSignal) {
   const file = t.file
-  update(t, { phase: 'checking', percent: 0, message: '' })
+  update(t, { phase: 'checking', percent: 0, message: '', transport: undefined })
   const hash = t.hash || (await digest(t, signal))
   signal.throwIfAborted()
   update(t, { hash })
@@ -167,7 +170,12 @@ async function transmit(t: Task, signal: AbortSignal) {
     return
   }
   if (start.state === 'done') {
-    update(t, { phase: 'done', percent: 100, target: start.name })
+    update(t, {
+      phase: 'done',
+      percent: 100,
+      target: start.name,
+      transport: start.reused ? '复用原件' : undefined,
+    })
     refresh()
     return
   }
@@ -177,7 +185,9 @@ async function transmit(t: Task, signal: AbortSignal) {
   const rest = new Set(snap.parts)
   let complete = 0
   for (const n of rest) complete += Math.min(file.size - (n - 1) * start.chunkSize, start.chunkSize)
-  let direct = start.direct
+  let direct = start.direct && snap.direct
+  let directCount = 0
+  let relayCount = 0
   for (let n = 1; n <= start.count; n++) {
     if (rest.has(n)) continue
     signal.throwIfAborted()
@@ -192,19 +202,35 @@ async function transmit(t: Task, signal: AbortSignal) {
     if (direct) {
       try {
         const { url } = await api<{ url: string }>(base + '/sign/' + n, 'POST', undefined, signal)
-        if (!url.startsWith('https://')) throw Error('直传暂不可用')
+        const destination = new URL(url)
+        if (destination.protocol !== 'https:' || !destination.hostname.endsWith('.volces.com')) {
+          throw Error('直传暂不可用')
+        }
         await put(url, blob, true, signal, progress)
+        directCount++
       } catch {
         signal.throwIfAborted()
         direct = false
       }
     }
-    if (!direct) await put(API + base + '/parts/' + n, blob, false, signal, progress)
+    if (!direct) {
+      await put(API + base + '/parts/' + n, blob, false, signal, progress)
+      relayCount++
+    }
     complete += blob.size
   }
   update(t, { phase: 'finishing', percent: 100 })
   const result = await api<Session>(base + '/finish', 'POST', undefined, signal)
-  update(t, { phase: 'done', target: result.name, percent: 100 })
+  // Report the acknowledged requests, never a configuration flag. After resuming,
+  // parts from an older page have no trustworthy transport record.
+  const transport: Transport = relayCount
+    ? directCount || rest.size
+      ? '部分中转'
+      : '中转'
+    : rest.size
+      ? '断点续传'
+      : '直传'
+  update(t, { phase: 'done', target: result.name, percent: 100, transport })
   refresh()
 }
 async function pump() {

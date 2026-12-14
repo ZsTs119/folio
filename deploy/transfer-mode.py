@@ -15,10 +15,11 @@ import yaml
 ROOT = Path("/data/zhangxuetan/folio")
 PROFILE = ROOT / "shared/secrets/test.yaml"
 APP = ROOT / "current/bin/folio"
-ORIGINS = [
+ORIGINS = ["https://note-test.patch-x.cn"]
+PREVIOUS_ORIGINS = [
     "https://note-test.patch-x.cn:18673",
     "https://folio-test.patch-x.cn",
-    "https://note-test.patch-x.cn",
+    *ORIGINS,
 ]
 
 
@@ -60,31 +61,33 @@ def switch(direct):
     try:
         cfg = yaml.safe_load(before)
         if (cfg["schema"] != "folio_test" or cfg["tos"]["prefix"] != "folio/test/"
-                or cfg["secure"] is not True or cfg["origins"] != ORIGINS):
+                or cfg["secure"] is not True or cfg["origins"] not in (ORIGINS, PREVIOUS_ORIGINS)):
             raise SystemExit("Unexpected Folio environment")
     except Exception:
         raise SystemExit("Invalid Folio profile")
     if direct:
         policy = check("check-storage", PROFILE)
-        if "matches approved rule true" not in policy or "origin 2 cors PUT false" not in policy:
+        if "cors total rules 1 matches approved rule true" not in policy:
             raise SystemExit("Expected the scoped Folio PUT rule. No configuration changed.")
-    if cfg["tos"].get("direct", False) is direct:
-        print("Folio already uses the requested mode")
-        return
+    unchanged = cfg["tos"].get("direct", False) is direct and cfg["origins"] == ORIGINS
+    cfg["origins"] = ORIGINS
     cfg["tos"]["direct"] = direct
     candidate = install(yaml.safe_dump(cfg).encode("utf8"))
     try:
         check("check", candidate)
         if direct:
             proof = check("verify-private", candidate)
-            required = ["PUT preflight 0 200 true", "PUT preflight 1 200 true",
-                        "signed part 0 200 CORS true", "signed part 1 200 CORS true",
-                        "PUT preflight 2 403 false", "unsigned GET 403",
+            required = ["PUT preflight 0 200 true", "signed part 0 200 CORS true",
+                        "PUT preflight 1 403 false", "PUT preflight 2 403 false",
+                        "non-PUT preflights not authorized", "unsigned GET 403",
                         "verified multipart, signed digest and ranged read"]
             if not all(line in proof for line in required):
                 raise SystemExit("Storage verification incomplete. No configuration changed.")
         if PROFILE.read_bytes() != before:
             raise SystemExit("Profile changed during checks")
+        if unchanged:
+            print("Folio transfer configuration verified, no change")
+            return
         os.replace(candidate, PROFILE)
         try:
             restart()
@@ -94,7 +97,7 @@ def switch(direct):
             raise
     finally:
         candidate.unlink(missing_ok=True)
-    print("Folio test transfer mode verified:", "two direct origins + shared relay" if direct else "relay")
+    print("Folio test transfer mode verified:", "shared HTTPS origin with PUT only" if direct else "relay")
 
 
 if __name__ == "__main__":
