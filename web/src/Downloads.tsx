@@ -1,0 +1,236 @@
+import { useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Copy, Download, RotateCw, X } from 'lucide-react'
+import { api, human, post, receiveFile, original, localSave, canStream, type DownloadTarget } from './model'
+import { Icon, Modal } from './ui'
+import { useLib } from './Workspace'
+import { copyText } from './links'
+
+export type DeliveryFile = {
+  id: string
+  name: string
+  path: string
+  kind: string
+  part: string
+  retired: boolean
+  restricted: boolean
+  bytes: number
+  skip?: string
+}
+export type Manifest = {
+  files: DeliveryFile[]
+  packs: { ids: string[]; bytes: number }[]
+  selected: number
+  available: number
+  restricted: number
+  retired: number
+  skipped: number
+}
+const roles = { video: '视频', landscape: '横版封面', portrait: '竖版封面', copy: '发布文案' }
+export function classifyFiles(list: DeliveryFile[]) {
+  return Object.entries(roles).map(([key, label]) => {
+    const entries = list.filter((f) => f.part === key)
+    return {
+      key,
+      label,
+      entries,
+      reason:
+        entries.length === 0
+          ? '未识别'
+          : entries.length > 1
+            ? '有 ' + entries.length + ' 份，请选择'
+            : entries[0].restricted
+              ? '无权读取'
+              : entries[0].retired
+                ? '已弃用'
+                : '',
+    }
+  })
+}
+export function DownloadPanel({ target }: { target: DownloadTarget }) {
+  const s = useLib()
+  const close = () => s.ask(null)
+  const { release, ...scope } = target
+  const {
+    data: p,
+    isPending,
+    refetch,
+    isError,
+  } = useQuery({
+    queryKey: ['library', s.user.id, s.user.role, 'delivery', scope],
+    queryFn: ({ signal }) => api<Manifest>('/bundles/plan', 'POST', scope, signal),
+    gcTime: 0,
+    staleTime: 0,
+  })
+  const byId = useMemo(() => new Map(p?.files.map((f) => [f.id, f])), [p])
+  const [sent, update] = useState<Record<string, string>>({})
+  const [confirm, approve] = useState(false)
+  const [busy, set] = useState('')
+  async function send(k: string, ids: string[], file?: DeliveryFile, copy = false, stream = false) {
+    if (busy) return
+    set(k)
+    try {
+      if (copy && file) {
+        const text = await api<{ text: string; truncated: boolean }>('/assets/' + file.id + '/view/source')
+        if (text.truncated) throw Error('文案超出读取上限，请下载后查看')
+        await copyText(text.text, '文案')
+      } else if (file) {
+        await original(file, stream ? await localSave(file.name) : undefined)
+      } else {
+        const name = 'Folio-' + (Number(k) + 1) + '.zip'
+        const dest = stream ? await localSave(name) : undefined
+        const result = await post<{ url: string }>('/bundles', { ...scope, ids })
+        await receiveFile(result.url, name, p!.packs[Number(k)].bytes, true, dest)
+      }
+      update((v) => ({ ...v, [k]: copy ? '已读取' : '已发起' }))
+    } catch (e) {
+      update((v) => ({
+        ...v,
+        [k]: (e as Error).name === 'AbortError' ? '已取消' : (e as Error).message || '发起失败',
+      }))
+    } finally {
+      set('')
+    }
+  }
+  const need = !!p?.files.some((f) => f.retired && !f.restricted)
+  const action = (k: string, ids: string[], label: string, file?: DeliveryFile, copy = false) => {
+    const status = sent[k],
+      ok = status === '已发起' || status === '已读取'
+    const stream =
+      !copy && (!file || !s.tree.direct) && canStream(file?.bytes ?? p?.packs[Number(k)]?.bytes ?? 0)
+    return (
+      <div className="download-action">
+        <button
+          type="button"
+          className="pill"
+          disabled={!!busy || !!file?.restricted || (!confirm && (file ? file.retired : need))}
+          onClick={() => send(k, ids, file, copy, stream)}
+        >
+          {status ? <RotateCw size={16} /> : copy ? <Copy size={16} /> : <Download size={16} />}
+          {busy === k ? '正在准备…' : status ? (ok ? '再次' + label : '重试') : label}
+        </button>
+        {status && stream && (
+          <button
+            className="blue"
+            disabled={!!busy || (!confirm && (file ? file.retired : need))}
+            onClick={() => send(k, ids, file, false, false)}
+          >
+            使用浏览器下载
+          </button>
+        )}
+        {status && <small className={ok ? 'muted' : 'red'}>{status}</small>}
+      </div>
+    )
+  }
+  function one(f: DeliveryFile, copy: boolean) {
+    return (
+      <div className="row delivery-file" key={f.id}>
+        <span className="grow ellipsis" title={f.path + '/' + f.name}>
+          {f.name}
+        </span>
+        {f.restricted ? (
+          <small className="red">禁止下载</small>
+        ) : (
+          action((copy ? 'text:' : 'file:') + f.id, [f.id], copy ? '复制文案' : '单独下载', f, copy)
+        )}
+      </div>
+    )
+  }
+  return (
+    <Modal className="prompt download-panel" title={release ? '作品交付' : '下载清单'} close={close}>
+      <header className="row">
+        <h2 className="grow">{release ? '作品交付' : '下载清单'}</h2>
+        <Icon title="关闭" onClick={close}>
+          <X size={19} />
+        </Icon>
+      </header>
+      {isPending ? (
+        <p>正在核对下载权限…</p>
+      ) : isError ? (
+        <button className="blue" onClick={() => refetch()}>
+          暂时无法读取，请重试或重新选择
+        </button>
+      ) : (
+        <>
+          <div className="counts">
+            选中 {p.selected} 项　可下载 {p.available} 项　受限 {p.restricted} 项　跳过 {p.skipped} 项
+          </div>
+          {need && (
+            <label className="red row">
+              <input type="checkbox" checked={confirm} onChange={(e) => approve(e.target.checked)} />
+              包含已弃用的素材，确认仍要下载或复制
+            </label>
+          )}
+          {release && (
+            <section className="release-files">
+              {classifyFiles(p.files).map(({ key, label, entries, reason }) => (
+                <section key={key}>
+                  <h3 className="row">
+                    {label}
+                    <small className={reason ? 'red' : 'muted'}>{reason}</small>
+                  </h3>
+                  {entries.map((f) => one(f, key === 'copy'))}
+                  {!entries.length && key !== 'video' && (
+                    <details>
+                      <summary>手动选择{label}</summary>
+                      {p.files
+                        .filter((f) =>
+                          key === 'copy'
+                            ? f.kind === 'text' && !/\.(srt|vtt)$/i.test(f.name)
+                            : f.kind === 'image',
+                        )
+                        .map((f) => one(f, key === 'copy'))}
+                    </details>
+                  )}
+                </section>
+              ))}
+              <small className="muted">
+                按文件类型、画幅与名称归类。请核对版本、缺件和发布授权。其他可打包文件随整包交付。
+              </small>
+            </section>
+          )}
+          {p.files.filter((f) => f.skip && !f.restricted).map((f) => one(f, false))}
+          {p.restricted > 0 && (
+            <details>
+              <summary>受限文件 · {p.restricted}</summary>
+              {p.files.filter((f) => f.restricted).map((f) => one(f, false))}
+            </details>
+          )}
+          {p.packs.length > 0 && (
+            <h3>
+              {release ? '整套发布包' : '打包下载'} · {p.packs.length} 包
+            </h3>
+          )}
+          {p.packs.map((pack, i) => {
+            return (
+              <div className="row" key={i}>
+                <details className="pack">
+                  <summary>
+                    第 {i + 1} 包　{pack.ids.length} 项 · {human(pack.bytes)}
+                  </summary>
+                  {pack.ids.map((id) => {
+                    const f = byId.get(id)!
+                    return (
+                      <div className="ellipsis muted" key={id}>
+                        {f.path ? f.path + '/' : ''}
+                        {f.name}
+                      </div>
+                    )
+                  })}
+                </details>
+                {action(
+                  String(i),
+                  pack.ids,
+                  '下载',
+                  p.selected === 1 && scope.ids?.length === 1 ? p.files[0] : undefined,
+                )}
+              </div>
+            )
+          })}
+          {!p.packs.length && <p className="muted">没有可打包的素材</p>}
+          <small className="muted">下载由浏览器接收。如未完成，可单独重新发起对应分包。</small>
+        </>
+      )}
+    </Modal>
+  )
+}

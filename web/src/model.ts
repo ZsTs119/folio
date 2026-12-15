@@ -8,8 +8,10 @@ export interface Prefs {
   theme?: Theme
   wallpaper?: Scene | 'auto'
   reduce?: boolean
+  hideTips?: boolean
+  exploreV11?: import('./explore/guide').ExploreProgress
 }
-export type Person = { id: string; name: string; color: number; avatar: string }
+export type Person = { id: string; name: string; color: number; avatar: string; disabled?: boolean }
 export type Member = Person & {
   account: string
   role: 'admin' | 'member'
@@ -17,9 +19,58 @@ export type Member = Person & {
   mustChange: boolean
 }
 export type User = Member & { preferences: Prefs; maxBytes: number }
-export type Folder = { id: string; name: string; parent: string; count: number }
-export type Tag = { id: string; name: string; color: string }
-export type Catalog = { folders: Folder[]; tags: Tag[]; people: Person[]; maxBytes: number; direct: boolean }
+export type Folder = {
+  id: string
+  name: string
+  parent: string
+  count: number
+  total: number
+  children: number
+  audio: number
+  videos: number
+  images: number
+  documents: number
+  description: string
+  cover: string
+  covers: string[]
+  inbox: boolean
+  revision: number
+}
+export type Tag = {
+  id: string
+  name: string
+  color: string
+  group: string
+  position: number
+  revision: number
+}
+export type Group = Pick<Tag, 'id' | 'name' | 'position' | 'revision'>
+export type Clip = { start: number; end: number; label: string }
+export type Collection = {
+  id: string
+  name: string
+  owner: string
+  description: string
+  members: string[]
+  cover: string
+  covers: string[]
+  total: number
+  revision: number
+  team: boolean
+  editable: boolean
+  manage: boolean
+  edit: boolean
+}
+export type Catalog = {
+  folders: Folder[]
+  pending: number
+  groups: Group[]
+  tags: Tag[]
+  people: Person[]
+  maxBytes: number
+  direct: boolean
+  collections: Collection[]
+}
 export type Kind = 'video' | 'audio' | 'image' | 'text' | 'pdf' | 'zip' | 'other' | 'office'
 export const kinds: Record<Kind, string> = {
   image: '图片',
@@ -43,6 +94,15 @@ export interface Asset {
   id: string
   name: string
   note: string
+  title: string
+  original: string
+  code: string
+  source: string
+  purpose: string
+  limits: string
+  sound: string
+  clips: Clip[]
+  revision: number
   folder: string
   owner: string
   created: string
@@ -58,7 +118,14 @@ export interface Asset {
   variants: string[]
   favorite: boolean
   tags: string[]
-  details: { video?: string; codec?: string; rate?: string; channels?: number }
+  details: {
+    video?: string
+    codec?: string
+    rate?: string
+    channels?: number
+    tracks?: number
+    rotation?: number
+  }
 }
 export type Trashed = {
   id: string
@@ -78,6 +145,10 @@ export type Filter = {
   tags: string[]
   any: boolean
   deep: boolean
+  shallow?: boolean
+  global?: boolean
+  collection?: string
+  dateMode?: string
   type: string
   owner: string
   status: string
@@ -103,15 +174,20 @@ export const scopes = {
   all: '全部素材',
   favorites: '收藏',
   recent: '最近添加',
-  unfiled: '未分类',
+  unfiled: '待整理',
   trash: '回收站',
 }
 export function activeFilters(v: Filter) {
-  return !!(v.q || v.type || v.tags.length || v.owner || v.status || v.after || v.before || v.deep)
+  return !!(v.q || v.type || v.tags.length || v.owner || v.status || v.after || v.before)
 }
 export function params(v: Filter) {
   const q = new URLSearchParams()
-  for (const [k, val] of Object.entries(v)) {
+  if (v.q) q.set('literal', '1')
+  const actual = v.global
+    ? { ...v, scope: 'all', folder: '', collection: '', deep: false }
+    : { ...v, deep: !!v.folder && (activeFilters(v) ? !v.shallow : v.deep) }
+  for (const [k, val] of Object.entries(actual)) {
+    if (['global', 'shallow', 'dateMode'].includes(k)) continue
     if (!val || String(val) === '') continue
     if (k === 'before' || k === 'after') {
       const d = new Date(val + 'T00:00:00')
@@ -145,8 +221,8 @@ export function dayInput(d: Date) {
     String(d.getDate()).padStart(2, '0'),
   ].join('-')
 }
-export function locationPath(folders: Folder[], id: string) {
-  const path: Folder[] = []
+export function locationPath<T extends Pick<Folder, 'parent' | 'id' | 'name'>>(folders: T[], id: string) {
+  const path: T[] = []
   for (let i = 0; id && i <= folders.length; i++) {
     const f = folders.find((x) => x.id === id)
     if (!f) break
@@ -159,7 +235,7 @@ export function folderLabel(folders: Folder[], id: string) {
   return (
     locationPath(folders, id)
       .map((x) => x.name)
-      .join(' › ') || '未分类'
+      .join(' › ') || '待整理'
   )
 }
 export function initials(name: string) {
@@ -172,6 +248,23 @@ export function initials(name: string) {
       .join('')
       .toUpperCase() || 'F'
   )
+}
+export function suggestions(tags: Tag[], selected: string[], input: string) {
+  const q = input.trim().toLocaleLowerCase()
+  if (!q) return []
+  const rank = (t: Tag) => {
+    const n = t.name.toLocaleLowerCase()
+    return n === q ? 0 : n.startsWith(q) ? 1 : n.includes(q) ? 2 : 3
+  }
+  return tags.filter((t) => !selected.includes(t.id) && rank(t) < 3).sort((a, b) => rank(a) - rank(b))
+}
+export function clearFilter(v: Filter): Filter {
+  return { ...clean, folder: v.folder, collection: v.collection, scope: v.scope, sort: v.sort, deep: v.deep }
+}
+export function dayRange(mode: string, now = new Date()) {
+  const d = new Date(now)
+  if (['1', '7', '30'].includes(mode)) d.setDate(d.getDate() - Number(mode) + 1)
+  return { dateMode: mode, after: mode ? dayInput(d) : '', before: mode ? dayInput(now) : '' }
 }
 export const client = new QueryClient({
   defaultOptions: { queries: { staleTime: 15000, refetchOnWindowFocus: true, retry: false, gcTime: 120000 } },
@@ -286,19 +379,111 @@ export function notify(msg: unknown, action?: () => void, label = '撤销') {
 export function run<T>(f: Promise<T>) {
   void f.catch((e) => notify(e))
 }
+// The desktop budget covers a typical short clip, but stays far below
+// the ten-gigabyte archive limit. Compact clients use a smaller budget.
+export const downloadLimit = () =>
+  (typeof innerWidth !== 'undefined' && innerWidth > 800 ? 256 : 32) * 1024 * 1024
+type SavePicker = (options: { suggestedName: string }) => Promise<FileSystemFileHandle>
+type PickerWindow = Window & { showSaveFilePicker?: SavePicker }
+// Our ZIP writer never appends a comment. Size alone cannot detect losing
+// the central directory after receiving all of the file payloads.
+function completeZip(tail: Uint8Array) {
+  return (
+    tail.length === 22 &&
+    tail[0] === 0x50 &&
+    tail[1] === 0x4b &&
+    tail[2] === 5 &&
+    tail[3] === 6 &&
+    tail[20] === 0 &&
+    tail[21] === 0
+  )
+}
+// Fetch only bounded same-origin data into memory. Never pass session
+// headers to signed object storage. Large archives have a streaming option.
+export async function receiveFile(
+  link: string,
+  name: string,
+  bytes: number,
+  zip = false,
+  stream?: FileSystemFileHandle,
+) {
+  if (!link.startsWith(API + '/') || (!stream && bytes > downloadLimit())) {
+    saveURL(link, name)
+    return
+  }
+  const res = await response(link.slice(API.length))
+  if (!res.headers.get('content-type')?.includes(zip ? 'application/zip' : 'application/octet-stream'))
+    throw Error('下载响应无效，请重试')
+  if (stream) {
+    if (!res.body) throw Error('文件流中断，请重试')
+    const sink = await stream.createWritable()
+    // The browser commits a picked file only after the stream closes. A
+    // failed integrity check aborts the writable, keeping any prior file.
+    let total = 0
+    const tail = new Uint8Array(22)
+    await res.body
+      .pipeThrough(
+        new TransformStream<Uint8Array, Uint8Array>({
+          transform(chunk, control) {
+            total += chunk.byteLength
+            if (zip) {
+              const bytes = chunk.subarray(-tail.length)
+              tail.copyWithin(0, bytes.length)
+              tail.set(bytes, tail.length - bytes.length)
+            }
+            control.enqueue(chunk)
+          },
+          flush() {
+            if (zip ? total < bytes + 22 || !completeZip(tail) : total !== bytes)
+              throw Error('下载未完成，请重试')
+          },
+        }),
+      )
+      .pipeTo(sink)
+    return
+  }
+  const file = await res.blob()
+  if (
+    zip
+      ? file.size < bytes + 22 || !completeZip(new Uint8Array(await file.slice(-22).arrayBuffer()))
+      : file.size !== bytes
+  )
+    throw Error('下载未完成，请重试')
+  const local = URL.createObjectURL(file)
+  saveURL(local, name)
+  window.setTimeout(() => URL.revokeObjectURL(local), 60000)
+}
+export function localSave(name: string) {
+  return (window as PickerWindow).showSaveFilePicker?.({ suggestedName: name })
+}
+export function canStream(bytes: number) {
+  return bytes > downloadLimit() && !!(window as PickerWindow).showSaveFilePicker
+}
+export async function original(file: Pick<Asset, 'id' | 'name' | 'bytes'>, stream?: FileSystemFileHandle) {
+  if (stream) {
+    await receiveFile(API + '/assets/' + file.id + '/original', file.name, file.bytes, false, stream)
+    return
+  }
+  const result = await post<{ url: string; name?: string; bytes?: number }>(
+    '/assets/' + file.id + '/download',
+  )
+  await receiveFile(result.url, result.name || file.name, result.bytes ?? file.bytes)
+}
+export type DownloadTarget = { ids?: string[]; folder?: string; collection?: string; release?: boolean }
 export async function download(files: Asset[], admin: boolean) {
-  const items = files.filter((f) => admin || f.status !== 'blocked')
-  if (!items.length) {
-    notify('所选素材禁止下载')
+  if (files.length === 1 && (admin || files[0].status !== 'blocked') && files[0].status !== 'retired') {
+    try {
+      const u = client.getQueryData<User>(['me'])
+      const catalog = u ? client.getQueryData<Catalog>(['library', u.id, u.role, 'catalog']) : undefined
+      const dest =
+        canStream(files[0].bytes) && catalog && !catalog.direct ? await localSave(files[0].name) : undefined
+      await original(files[0], dest)
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') notify(e, () => run(download(files, admin)), '重试')
+    }
     return
   }
-  if (items.some((f) => f.status === 'retired') && !window.confirm('包含已弃用素材，仍要下载吗？')) return
-  if (items.length === 1) {
-    const { url } = await post<{ url: string }>('/assets/' + items[0].id + '/download')
-    saveURL(url, items[0].name)
-    return
-  }
-  if (items.length > 100) throw Error('每次最多打包 100 项')
-  const { url } = await post<{ url: string }>('/bundles', { ids: items.map((x) => x.id) })
-  saveURL(url, 'Folio.zip')
+  window.dispatchEvent(
+    new CustomEvent<DownloadTarget>('folio:download', { detail: { ids: files.map((a) => a.id) } }),
+  )
 }

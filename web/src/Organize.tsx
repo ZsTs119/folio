@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { ArchiveRestore, Check, Plus, RotateCcw, Trash2, X } from 'lucide-react'
-import { api, day, folderLabel, human, notify, post, refresh, run, type Trashed } from './model'
-import { Modal, Prompt, FileThumb, Icon } from './ui'
+import { GroupDialog, GroupTags, TagPicker } from './Tags'
+import { Choice } from './Choices'
+import { MetadataEditor } from './Metadata'
+import { ArchiveRestore, Check, RotateCcw, Trash2 } from 'lucide-react'
+import { api, day, human, notify, post, refresh, run, type Trashed } from './model'
+import { Prompt, FileThumb } from './ui'
 import { useLib, type Ask } from './Workspace'
-import { FolderSelect, TagName } from './Navigation'
+import { FolderSelect } from './Navigation'
 import { transfers } from './transfer'
 
 const colors = ['#4393f4', '#efac42', '#58b886', '#d47b70', '#9a86c0', '#888f9d', '#c8829a', '#679dbe']
@@ -22,6 +25,8 @@ function Form({ d }: { d: Ask }) {
         ? name || ''
         : '',
   )
+  const [group, groupBy] = useState('tag' in d ? d.tag?.group || '' : '')
+  const [position, order] = useState('tag' in d ? d.tag?.position || 0 : 0)
   const [color, pick] = useState(
     'tag' in d && d.tag ? d.tag.color : colors[s.tree.tags.length % colors.length],
   )
@@ -60,12 +65,10 @@ function Form({ d }: { d: Ask }) {
           break
         }
         case 'renameFolder':
+          await api('/folders/' + d.folder!.id, 'PATCH', { name: value, revision: d.folder!.revision })
+          break
         case 'moveFolder':
-          await api(
-            '/folders/' + d.folder!.id,
-            'PATCH',
-            d.type === 'renameFolder' ? { name: value } : { parent: place },
-          )
+          await s.moveFolder(d.folder!, place)
           break
         case 'deleteFolder':
           await post('/batch', { type: 'folder', ids: [d.folder!.id], action: 'trash' })
@@ -86,7 +89,11 @@ function Form({ d }: { d: Ask }) {
           await s.batch(d.items, 'rename', value)
           break
         case 'newTag': {
-          const tag = await post<{ id: string }>('/tags', { name: value, color })
+          const tag = await post<{ id: string }>('/tags', {
+            name: value,
+            color,
+            ...(s.admin ? { group, position } : {}),
+          })
           if (d.items?.length) await s.batch(d.items, 'tag', tag.id, true)
           break
         }
@@ -95,7 +102,13 @@ function Form({ d }: { d: Ask }) {
           s.goto({ ...s.filter, tags: s.filter.tags.filter((x) => x !== d.tag!.id) })
           break
         case 'editTag':
-          await api('/tags/' + d.tag!.id, 'PATCH', { name: value, color })
+          await api('/tags/' + d.tag!.id, 'PATCH', {
+            name: value,
+            color,
+            group,
+            position,
+            revision: d.tag!.revision,
+          })
           break
         case 'block':
           await s.batch(d.items, 'status', 'blocked', false, value)
@@ -166,7 +179,8 @@ function Form({ d }: { d: Ask }) {
             value={place}
             set={to}
             exclude={d.type === 'moveFolder' ? d.folder?.id : ''}
-            root={d.type === 'moveFolder' ? '根目录' : '未分类'}
+            omit={d.type === 'moveFolder' ? d.folder?.parent : undefined}
+            root={d.type === 'moveFolder' ? '根目录' : '待整理'}
           />
           {msg}
         </Prompt>
@@ -176,6 +190,25 @@ function Form({ d }: { d: Ask }) {
       return (
         <Prompt title={d.type === 'newTag' ? '新建标签' : '编辑标签'} {...controls}>
           {input}
+          {s.admin && (
+            <div className="row">
+              <Choice
+                label="标签分组"
+                options={{ '': '未分组', ...Object.fromEntries(s.tree.groups.map((g) => [g.id, g.name])) }}
+                value={group}
+                set={groupBy}
+              />
+              <label className="row grow">
+                排序
+                <input
+                  type="number"
+                  className="field grow"
+                  value={position}
+                  onChange={(e) => order(Number(e.target.value))}
+                />
+              </label>
+            </div>
+          )}
           <div className="row swatches">
             {colors.map((c) => (
               <button key={c} type="button" aria-label={c} onClick={() => pick(c)} style={{ background: c }}>
@@ -186,38 +219,14 @@ function Form({ d }: { d: Ask }) {
           {msg}
         </Prompt>
       )
+    case 'group':
+      return <GroupDialog group={d.group} />
+    case 'metadata':
+      return <MetadataEditor key={d.file.id} initial={d.file} close={done} />
+    case 'groupTags':
+      return s.admin ? <GroupTags close={done} /> : null
     case 'changeTags':
-      return (
-        <Modal title="标签" close={done} className="prompt">
-          <header className="row">
-            <h2 className="grow">标签</h2>
-            <Icon title="关闭" onClick={done}>
-              <X size={19} />
-            </Icon>
-          </header>
-          <div className="tag-checks">
-            {s.tree.tags.map((t) => {
-              const matches = s.items.filter(
-                (v) => d.items.some((a) => v.id === a.id) && v.tags.includes(t.id),
-              ).length
-              return (
-                <button
-                  key={t.id}
-                  className="choice"
-                  onClick={() => run(s.batch(d.items, 'tag', t.id, matches !== d.items.length))}
-                >
-                  <TagName tag={t} />
-                  {matches === d.items.length ? <Check size={16} /> : matches > 0 ? '−' : ''}
-                </button>
-              )
-            })}
-          </div>
-          <button className="pill" onClick={() => s.ask({ type: 'newTag', items: d.items })}>
-            <Plus size={16} />
-            新建标签
-          </button>
-        </Modal>
-      )
+      return <TagPicker items={d.items} close={done} />
     case 'removeTag':
       return (
         <Prompt
@@ -238,7 +247,7 @@ function Form({ d }: { d: Ask }) {
           title="移到回收站？"
           detail={
             d.type === 'deleteFolder'
-              ? '「' + name + '」及其全部内容会保留 30 天。'
+              ? '「' + name + '」及其下级的 ' + d.folder!.total + ' 份素材会保留 30 天。'
               : '选中的 ' + ('items' in d ? d.items.length : 0) + ' 份素材将保留 30 天。'
           }
           danger
@@ -299,15 +308,7 @@ function Form({ d }: { d: Ask }) {
           detail="重名文件会自动改名，保留两份。"
           action="恢复"
         >
-          <select className="field" value={place} onChange={(e) => to(e.target.value)}>
-            <option value="__original">恢复到原位置</option>
-            <option value="">根目录 / 未分类</option>
-            {s.tree.folders.map((f) => (
-              <option value={f.id} key={f.id}>
-                {folderLabel(s.tree.folders, f.id)}
-              </option>
-            ))}
-          </select>
+          <FolderSelect title="选择恢复位置" original root="根目录 / 待整理" value={place} set={to} />
           {msg}
         </Prompt>
       )

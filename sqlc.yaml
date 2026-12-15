@@ -2,7 +2,9 @@ version: "2"
 sql:
   - engine: postgresql
     queries: db
-    schema: migrations/000001_folio.up.sql
+    schema:
+      - migrations/000001_folio.up.sql
+      - migrations/000002_workspace.up.sql
     gen:
       go:
         package: store

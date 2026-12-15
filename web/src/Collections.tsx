@@ -1,0 +1,547 @@
+import { useState } from 'react'
+import {
+  ChevronRight,
+  ChevronDown,
+  Plus,
+  Users,
+  Layers,
+  Folder,
+  Link,
+  Lock,
+  Download,
+  Pencil,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  Minus,
+  Check,
+  Search,
+} from 'lucide-react'
+import * as Context from '@radix-ui/react-context-menu'
+import { useLib } from './Workspace'
+import {
+  clean,
+  api,
+  post,
+  refresh,
+  notify,
+  run,
+  url,
+  save,
+  recall,
+  type Asset,
+  type Collection,
+} from './model'
+import { Icon, Avatar, Modal, Prompt } from './ui'
+import { Segment } from './Choices'
+import { share } from './links'
+
+export async function changeItems(
+  c: Collection,
+  action: 'add' | 'remove' | 'move',
+  ids: string[],
+  before = '',
+) {
+  let revision = c.revision,
+    total = 0
+  try {
+    for (let i = 0; i < ids.length; i += 300) {
+      const result = await post<{ revision: number; count: number }>('/collections/' + c.id + '/items', {
+        revision,
+        ids: ids.slice(i, i + 300),
+        action,
+        before,
+      })
+      revision = result.revision
+      total += result.count
+    }
+    notify(
+      action === 'move'
+        ? '选集顺序已更新'
+        : action === 'add'
+          ? '已加入 ' + total + ' 项' + (total < ids.length ? '，已跳过重复项' : '')
+          : '已移出 ' + total + ' 个引用，原素材保留',
+    )
+  } catch (e) {
+    if (total) throw Error('已完成 ' + total + ' 项。' + (e as Error).message)
+    throw e
+  } finally {
+    refresh()
+  }
+}
+async function update(c: Collection, patch: Partial<Collection>) {
+  try {
+    return await api<Collection>('/collections/' + c.id, 'PATCH', { revision: c.revision, ...patch })
+  } finally {
+    refresh()
+  }
+}
+export function CollectionNav() {
+  const s = useLib()
+  const storageKey = 'collection-section-' + s.user.id
+  const [collapsed, fold] = useState(() => recall<string[]>(storageKey, []))
+  const open = (k: string) => !collapsed.includes(k)
+  const toggle = (k: string) => {
+    const next = open(k) ? [...collapsed, k] : collapsed.filter((x) => x !== k)
+    save(storageKey, next)
+    fold(next)
+  }
+  return (
+    <section className="collection-nav">
+      <div className="nav-heading">
+        <button className="grow" aria-expanded={open('all')} onClick={() => toggle('all')}>
+          选集{!open('all') && <ChevronRight size={15} />}
+        </button>
+        <Icon title="新建选集" onClick={() => s.ask({ type: 'collection' })}>
+          <Plus size={18} />
+        </Icon>
+      </div>
+      {open('all') &&
+        [false, true].map((team) => {
+          const list = (s.tree.collections || []).filter((c) => c.team === team)
+          const title = team ? '团队选集' : '我的选集'
+          return (
+            <section key={title}>
+              <button
+                className="nav-row"
+                aria-expanded={open(title)}
+                onClick={() => (list.length ? toggle(title) : s.ask({ type: 'collection', team }))}
+              >
+                {list.length ? open(title) ? <ChevronDown size={16} /> : <ChevronRight size={16} /> : <i />}
+                <Folder size={18} />
+                {title}
+              </button>
+              {open(title) &&
+                list.map((c) => (
+                  <Context.Root key={c.id}>
+                    <Context.Trigger asChild>
+                      <button
+                        data-move-target={c.edit ? 'collection:' + c.id : undefined}
+                        title={c.name}
+                        className={
+                          'nav-row collection-node ' +
+                          (s.collection?.id === c.id && !s.filter.global ? 'current ' : '') +
+                          (s.drop === 'collection:' + c.id ? 'over' : '')
+                        }
+                        onClick={() => s.goto({ ...clean, collection: c.id })}
+                      >
+                        {team ? <Users size={18} /> : <Layers size={18} />}
+                        <span className="ellipsis">{c.name}</span>
+                      </button>
+                    </Context.Trigger>
+                    <Context.Portal>
+                      <Context.Content className="menu surface" collisionPadding={8}>
+                        <Context.Item className="choice" onSelect={() => run(share('collection', c.id))}>
+                          复制站内链接
+                        </Context.Item>
+                        <Context.Item
+                          className="choice"
+                          onSelect={() => s.ask({ type: 'download', target: { collection: c.id } })}
+                        >
+                          下载全部
+                        </Context.Item>
+                        {c.edit && (
+                          <Context.Item
+                            className="choice"
+                            onSelect={() => s.ask({ type: 'collection', collection: c })}
+                          >
+                            编辑选集
+                          </Context.Item>
+                        )}
+                        {c.manage && (
+                          <Context.Item
+                            className="choice red"
+                            onSelect={() => s.ask({ type: 'deleteCollection', collection: c })}
+                          >
+                            删除选集
+                          </Context.Item>
+                        )}
+                      </Context.Content>
+                    </Context.Portal>
+                  </Context.Root>
+                ))}
+            </section>
+          )
+        })}
+    </section>
+  )
+}
+export function CollectionDetails({ collection: c }: { collection: Collection }) {
+  const s = useLib()
+  const edit = () => s.ask({ type: 'collection', collection: c })
+  const people = s.tree.people.filter((p) => p.id === c.owner || c.members.includes(p.id))
+  return (
+    <section className="collection-info">
+      {c.covers.length ? (
+        <div className="stack">
+          {[...c.covers].reverse().map((k) => (
+            <div key={k}>
+              <img alt="" src={url(k, 'thumb')} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="empty-set">
+          <Layers size={67} />
+        </div>
+      )}
+      <div className="row">
+        <h1 className="grow">{c.name}</h1>
+        {c.edit && (
+          <Icon title="编辑选集" onClick={edit}>
+            <Pencil size={17} />
+          </Icon>
+        )}
+      </div>
+      <p className="muted">
+        {c.team ? '团队选集' : '我的选集'}　›　{c.total} 项
+      </p>
+      <p className="description">{c.description}</p>
+      {c.team && (
+        <section>
+          <div className="row">
+            <h3>协作成员</h3>
+            <div
+              className="member-faces grow"
+              role="group"
+              aria-label={'协作成员，共 ' + people.length + ' 人'}
+            >
+              {people.map((p) => (
+                <span key={p.id} title={p.name}>
+                  <Avatar person={p} size={39} />
+                </span>
+              ))}
+            </div>
+            {c.manage && (
+              <Icon title="管理协作成员" onClick={edit}>
+                <Plus size={20} />
+              </Icon>
+            )}
+          </div>
+          <div className="row">
+            <h3 className="grow">成员权限</h3>
+            {c.manage ? (
+              <Segment
+                label="成员权限"
+                value={c.editable ? 'edit' : 'read'}
+                options={{ read: '仅查看', edit: '共同编辑' }}
+                set={(key) => run(update(c, { editable: key === 'edit' }))}
+              />
+            ) : (
+              <span>{c.editable ? '共同编辑' : '仅查看'}</span>
+            )}
+          </div>
+        </section>
+      )}
+      <button className="pill primary" onClick={() => run(share('collection', c.id))}>
+        <Link size={19} />
+        复制链接
+      </button>
+      <small className="muted">
+        <Lock size={15} />
+        {c.team ? '仅选集成员与管理员可访问' : '仅自己可访问'}
+      </small>
+      <button
+        className="pill"
+        disabled={!c.total}
+        onClick={() => s.ask({ type: 'download', target: { collection: c.id } })}
+      >
+        <Download size={19} />
+        下载全部
+      </button>
+      {c.cover && c.edit && (
+        <button className="blue" onClick={() => run(update(c, { cover: '' }))}>
+          恢复自动封面
+        </button>
+      )}
+      {c.manage && (
+        <button className="muted" onClick={() => s.ask({ type: 'deleteCollection', collection: c })}>
+          <Trash2 size={16} />
+          删除选集
+        </button>
+      )}
+    </section>
+  )
+}
+export function CollectionMenu({ rows, file }: { rows: Asset[]; file: Asset }) {
+  const s = useLib()
+  const c = s.filter.global ? undefined : s.collection
+  const i = s.items.findIndex((x) => x.id === file.id)
+  const one = rows.length === 1
+  const ids = rows.map((a) => a.id)
+  return (
+    <>
+      <Context.Item className="choice" onSelect={() => s.ask({ type: 'addCollection', items: rows })}>
+        <Layers size={17} />
+        加入选集
+      </Context.Item>
+      {one && (
+        <Context.Item className="choice" onSelect={() => run(share('asset', file.id))}>
+          <Link size={17} />
+          复制站内链接
+        </Context.Item>
+      )}
+      {c?.edit && (
+        <>
+          {one && file.variants.includes('thumb') && file.status !== 'blocked' && (
+            <Context.Item
+              className="choice"
+              onSelect={() => run(update(c, { cover: file.id }).then(() => notify('选集封面已更新')))}
+            >
+              设为选集封面
+            </Context.Item>
+          )}
+          {!s.filtered && !s.filter.sort && one && (
+            <>
+              <Context.Item
+                className="choice"
+                disabled={i < 1}
+                onSelect={() => run(changeItems(c, 'move', ids, s.items[i - 1].id))}
+              >
+                <ArrowUp size={17} />
+                上移
+              </Context.Item>
+              <Context.Item
+                className="choice"
+                disabled={i >= s.total - 1 || (!s.items[i + 2] && s.items.length < s.total)}
+                onSelect={() => run(changeItems(c, 'move', ids, s.items[i + 2]?.id))}
+              >
+                <ArrowDown size={17} />
+                下移
+              </Context.Item>
+            </>
+          )}
+          <Context.Item
+            className="choice"
+            onSelect={() => run(changeItems(c, 'remove', ids).then(() => s.setIDs([])))}
+          >
+            <Minus size={17} />
+            移出选集
+          </Context.Item>
+        </>
+      )}
+    </>
+  )
+}
+export function CollectionForm({
+  collection: c,
+  team: asTeam,
+  items,
+}: {
+  collection?: Collection
+  team?: boolean
+  items?: Asset[]
+}) {
+  const s = useLib()
+  const [name, write] = useState(c?.name || '')
+  const [description, set] = useState(c?.description || '')
+  const [team, shareTeam] = useState(c?.team || !!asTeam)
+  const [editable, edit] = useState(!!c?.editable)
+  const [members, choose] = useState(c?.members || [])
+  const [q, find] = useState('')
+  const [error, report] = useState('')
+  const [busy, working] = useState(false)
+  const manage = !c || c.manage
+  const eligible = s.tree.people.filter(
+    (p) => p.id !== (c?.owner || s.user.id) && (!p.disabled || members.includes(p.id)),
+  )
+  const matches = eligible.filter((p) => p.name.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase()))
+  const close = () => s.ask(null)
+  async function submit() {
+    if (busy) return
+    working(true)
+    try {
+      const attrs = {
+        name: name.trim(),
+        description,
+        team,
+        editable: team && editable,
+        members: team ? members : [],
+      }
+      const result = c
+        ? await update(c, manage ? attrs : { description })
+        : await post<Collection>('/collections', attrs)
+      if (items) {
+        await changeItems(
+          result,
+          'add',
+          items.map((a) => a.id),
+        )
+        s.guide.used('multi')
+      }
+      close()
+      refresh()
+      if (!c && !items) s.goto({ ...clean, collection: result.id })
+    } catch (e) {
+      report((e as Error).message)
+    } finally {
+      working(false)
+    }
+  }
+  return (
+    <Prompt title={c ? '编辑选集' : '新建选集'} close={close} submit={submit} action="保存" scrollBody>
+      {!c && (
+        <Segment
+          label="选集归属"
+          value={team ? 'team' : 'mine'}
+          options={{ mine: '我的选集', team: '团队选集' }}
+          set={(k) => shareTeam(k === 'team')}
+        />
+      )}
+      <input
+        autoFocus
+        disabled={!manage}
+        className="field"
+        placeholder="选集名称"
+        aria-label="选集名称"
+        required
+        maxLength={80}
+        value={name}
+        onChange={(e) => write(e.target.value)}
+      />
+      <textarea
+        className="field"
+        rows={3}
+        placeholder="添加说明"
+        aria-label="选集说明"
+        value={description}
+        onChange={(e) => set(e.target.value)}
+      />
+      {team && manage && (
+        <>
+          <Segment
+            label="成员权限"
+            value={editable ? 'edit' : 'read'}
+            options={{ read: '仅查看', edit: '共同编辑' }}
+            set={(v) => edit(v === 'edit')}
+          />
+          <section className="member-picker" aria-label="协作成员">
+            <label className="inner-search">
+              <Search size={16} />
+              <input
+                aria-label="查找协作成员"
+                placeholder="查找协作成员"
+                autoComplete="off"
+                value={q}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.preventDefault()
+                }}
+                onChange={(e) => find(e.target.value)}
+              />
+              {members.length > 0 && <small className="muted">已选 {members.length} 人</small>}
+            </label>
+            <div
+              className="collaborators"
+              style={{ '--people-count': Math.min(6, Math.max(2, eligible.length)) } as React.CSSProperties}
+            >
+              {matches.map((p) => {
+                const label = p.name + (p.disabled ? '（停用）' : '')
+                const selected = members.includes(p.id)
+                return (
+                  <button
+                    type="button"
+                    className="choice"
+                    key={p.id}
+                    aria-label={label}
+                    title={label}
+                    aria-pressed={selected}
+                    onClick={() =>
+                      choose(selected ? members.filter((id) => id !== p.id) : [...members, p.id])
+                    }
+                  >
+                    <Avatar person={p} />
+                    <span className="ellipsis">{label}</span>
+                    <Check className="member-check" size={17} aria-hidden />
+                  </button>
+                )
+              })}
+              {!matches.length && (
+                <p role="status" className="list-empty muted">
+                  {eligible.length ? '没有找到匹配的成员' : '暂无其他可选成员'}
+                </p>
+              )}
+            </div>
+          </section>
+        </>
+      )}
+      {error && (
+        <p className="red" role="alert">
+          {error}
+        </p>
+      )}
+    </Prompt>
+  )
+}
+export function AddCollection({ items }: { items: Asset[] }) {
+  const s = useLib()
+  const [busy, working] = useState(false)
+  const close = () => s.ask(null)
+  const editable = (s.tree.collections || []).filter((c) => c.edit)
+  return (
+    <Modal className="prompt" close={close} title="加入选集">
+      <h2>加入选集 · {items.length} 项</h2>
+      <div className="collaborators collection-options">
+        {!editable.length && <p className="list-empty muted">暂无可加入的选集</p>}
+        {editable.map((c) => (
+          <button
+            key={c.id}
+            className="choice"
+            disabled={busy}
+            onClick={() => {
+              working(true)
+              run(
+                changeItems(
+                  c,
+                  'add',
+                  items.map((a) => a.id),
+                )
+                  .then(() => {
+                    s.guide.used('multi')
+                    close()
+                  })
+                  .finally(() => working(false)),
+              )
+            }}
+          >
+            {c.team ? <Users size={18} /> : <Layers size={18} />}
+            <span className="ellipsis" title={c.name}>
+              {c.name}
+            </span>
+            <span className="muted">{c.total} 项</span>
+          </button>
+        ))}
+      </div>
+      <footer className="dialog-actions">
+        <button className="blue" onClick={() => s.ask({ type: 'collection', items })}>
+          <Plus size={16} />
+          新建选集
+        </button>
+        <span className="grow" />
+        <button className="pill" onClick={close}>
+          取消
+        </button>
+      </footer>
+    </Modal>
+  )
+}
+export function DeleteCollection({ collection: c }: { collection: Collection }) {
+  const s = useLib()
+  return (
+    <Prompt
+      title={'删除选集「' + c.name + '」？'}
+      detail="只会移除选集与其中的引用。原素材和所在文件夹均保留。"
+      action="删除选集"
+      danger
+      close={() => s.ask(null)}
+      submit={() =>
+        run(
+          api('/collections/' + c.id, 'DELETE', { revision: c.revision }).then(() => {
+            s.ask(null)
+            if (s.collection?.id === c.id) s.folderGo('')
+            refresh()
+          }),
+        )
+      }
+    />
+  )
+}

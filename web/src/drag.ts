@@ -1,5 +1,6 @@
 import type { PointerEvent as ReactPointerEvent } from 'react'
-import { ext, run, type Asset, type Folder } from './model'
+import { changeItems } from './Collections'
+import { ext, run, locationPath, type Asset, type Folder } from './model'
 import type { useLib } from './Workspace'
 
 type Library = ReturnType<typeof useLib>
@@ -16,19 +17,59 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
   let active = false
   let target: string | null = null
   let timer = 0
+  let frame = 0
+  let note: HTMLSpanElement | undefined
+  let lastEvent: PointerEvent | undefined
+  function scroll() {
+    frame = 0
+    if (!lastEvent || !active || ctrl.signal.aborted) return
+    const { clientX: x, clientY: y } = lastEvent
+    const area = document.elementFromPoint(x, y)?.closest('.nav-main,.canvas')
+    if (!area) return
+    const rect = area.getBoundingClientRect()
+    const by = y - rect.top < 32 ? -12 : rect.bottom - y < 32 ? 12 : 0
+    if (!by) return
+    const before = area.scrollTop
+    area.scrollTop += by
+    if (area.scrollTop !== before) {
+      locate(lastEvent)
+      frame = requestAnimationFrame(scroll)
+    }
+  }
   let ghost: HTMLDivElement | undefined
   const ctrl = new AbortController()
   const options = { signal: ctrl.signal, capture: true }
   function locate(ev: PointerEvent) {
     const hit = document.elementFromPoint(ev.clientX, ev.clientY)
-    const nav = hit?.closest('.nav-main')
-    if (nav) {
-      const rect = nav.getBoundingClientRect()
-      if (ev.clientY - rect.top < 26) nav.scrollTop -= 14
-      if (rect.bottom - ev.clientY < 26) nav.scrollTop += 14
-    }
     const dest = hit?.closest<HTMLElement>('[data-move-target]')
-    const id = dest?.dataset.moveTarget ?? null
+    let id = dest?.dataset.moveTarget ?? null
+    let label = ''
+    if (id !== null) {
+      const [action, key] = id.split(':')
+      if (action === 'trash' && s.admin) label = '确认移到回收站'
+      else if (
+        group &&
+        (id === group.parent ||
+          id === '' ||
+          id.includes(':') ||
+          id === 'favorite' ||
+          locationPath(s.tree.folders, id).some((f) => f.id === group.id))
+      )
+        id = null
+      else if (action === 'favorite') label = '添加到收藏'
+      else if (action === 'tag') label = '添加标签 · ' + s.tree.tags.find((t) => t.id === key)?.name
+      else if (action === 'collection')
+        label = '添加到选集 · ' + s.tree.collections.find((c) => c.id === key)?.name
+      else if (action === 'sort') {
+        if (items.some((a) => a.id === key) || !s.collection?.edit) id = null
+        else label = '放到此项之前'
+      } else if (items.length && items.every((a) => a.folder === id)) id = null
+      else label = '移动到 · ' + (s.tree.folders.find((f) => f.id === id)?.name || '待整理')
+    }
+    if (note) {
+      note.textContent = label
+      note.hidden = !label
+    }
     if (id === target) return
     window.clearTimeout(timer)
     target = id
@@ -57,6 +98,10 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
         badge.textContent = String(items.length)
         ghost.append(badge)
       }
+      note = document.createElement('span')
+      note.className = 'move-note'
+      ghost.append(note)
+      if (items.length > 1) ghost.classList.add('many')
       document.body.append(ghost)
       document.body.classList.add('moving-items')
     }
@@ -65,9 +110,12 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
       ghost.style.top = ev.clientY - 36 + 'px'
     }
     locate(ev)
+    lastEvent = ev
+    if (!frame) frame = requestAnimationFrame(scroll)
   }
   function cleanup() {
     ctrl.abort()
+    cancelAnimationFrame(frame)
     window.clearTimeout(timer)
     if (source.hasPointerCapture(pointerId)) source.releasePointerCapture(pointerId)
     if (!active) return
@@ -87,8 +135,38 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
     if (active) locate(ev)
     cleanup()
     if (!active || target === null) return
+    const [kind, id] = target.split(':')
+    if (kind === 'trash' && s.admin) {
+      s.ask(group ? { type: 'deleteFolder', folder: group } : { type: 'delete', items })
+      return
+    }
     if (group) {
-      if (group.id !== target && group.parent !== target) run(s.moveFolder(group, target))
+      run(s.moveFolder(group, target))
+      return
+    }
+    if (!items.length) return
+    if (kind === 'tag') run(s.batch(items, 'tag', id, true))
+    else if (kind === 'favorite') run(s.batch(items, 'favorite', '', true))
+    else if (kind === 'collection') {
+      const collection = s.tree.collections.find((c) => c.id === id && c.edit)
+      if (collection)
+        run(
+          changeItems(
+            collection,
+            'add',
+            items.map((a) => a.id),
+          ).then(() => s.guide.used('multi')),
+        )
+    } else if (kind === 'sort') {
+      if (s.collection?.edit)
+        run(
+          changeItems(
+            s.collection,
+            'move',
+            items.map((a) => a.id),
+            id,
+          ),
+        )
     } else if (items.some((a) => a.folder !== target)) run(s.moveFiles(items, target))
   }
   window.addEventListener('pointermove', move, options)

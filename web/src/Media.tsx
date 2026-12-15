@@ -5,7 +5,9 @@ import { clock, url, api, run, type Asset } from './model'
 export default function Media({
   file: a,
   target,
+  start,
 }: {
+  start: number | null
   file: Asset
   target: RefObject<HTMLMediaElement | null>
 }) {
@@ -17,6 +19,24 @@ export default function Media({
     [failed, fail] = useState(false)
   const wave = useRef<HTMLDivElement>(null)
   const length = a.duration / 1000
+  // A cached proxy can finish loading while the lazy player is being
+  // mounted. Inspect readyState as well as listening for future metadata.
+  useEffect(() => {
+    const media = target.current
+    if (!media || start === null) return
+    const position = () => {
+      if (!Number.isFinite(media.duration) || media.duration <= 0) return
+      const next = Math.min(Math.max(0, media.duration - 0.001), start)
+      media.currentTime = next
+      seek(next)
+      void media.play().catch(() => {
+        /* A deep link may need a play gesture. */
+      })
+    }
+    if (media.readyState >= 1) position()
+    else media.addEventListener('loadedmetadata', position, { once: true })
+    return () => media.removeEventListener('loadedmetadata', position)
+  }, [a.id, start, target])
   const events = {
     src: url(a.id, 'preview'),
     preload: 'metadata',

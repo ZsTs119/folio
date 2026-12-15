@@ -216,9 +216,9 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request, u user) error {
 			if v != "auto" && v != "morning" && v != "day" && v != "evening" && v != "night" {
 				return bad("无效的壁纸")
 			}
-		case "reduce":
+		case "reduce", "hideTips":
 			if _, ok := v.(bool); !ok {
-				return bad("无效的动效设置")
+				return bad("无效的偏好设置")
 			}
 		default:
 			return bad("未知的偏好设置")

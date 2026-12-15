@@ -1,0 +1,51 @@
+.explore-hint {
+  position: fixed;
+  z-index: 105;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(282px, calc(100vw - 24px));
+  pointer-events: none;
+  padding: 12px 10px 12px 16px;
+  border-radius: 17px;
+  font-size: 14px;
+  line-height: 1.55;
+  animation: appear 0.18s ease both;
+  background: var(--sheet);
+}
+.explore-hint.above {
+  translate: 0 -100%;
+}
+.explore-hint > i {
+  position: absolute;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%) rotate(45deg);
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+}
+.explore-hint.above > i {
+  top: auto;
+  bottom: -6px;
+  rotate: 180deg;
+}
+.explore-hint button {
+  color: var(--sub);
+  width: 26px;
+  height: 26px;
+  flex: none;
+  pointer-events: auto;
+  border-radius: 50%;
+  margin-left: auto;
+}
+.explore-hint button:hover {
+  background: var(--hover);
+}
+
+/* Keep the linked control visible while its tip is on screen. */
+body:has(.explore-hint[data-tip='time']) .viewer.idle > header {
+  opacity: 1;
+  pointer-events: auto;
+}

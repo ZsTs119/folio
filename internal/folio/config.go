@@ -155,7 +155,7 @@ func Database(ctx context.Context, c Config) (*pgxpool.Pool, error) {
 		return nil, e
 	}
 	var ok bool
-	if e = pool.QueryRow(ctx, "select current_schema()=$1 and exists(select from folio_schema_migrations where version>=1 and not dirty)", c.Schema).Scan(&ok); e != nil || !ok {
+	if e = pool.QueryRow(ctx, "select current_schema()=$1 and exists(select from folio_schema_migrations where version>=2 and not dirty)", c.Schema).Scan(&ok); e != nil || !ok {
 		pool.Close()
 		return nil, errors.New("folio database unavailable or migrations pending")
 	}

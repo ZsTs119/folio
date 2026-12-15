@@ -1,12 +1,15 @@
 // Scale from the approved 1586px desktop, keeping manual panel widths independent of the zoom slider.
-export function panels(viewport: number, sidebar: number, details: number) {
+export function panels(viewport: number, sidebar: number, details: number, wide = false) {
   const scale = Math.min(viewport / 1586, 1)
   return {
     left: Math.min(
       32 + (sidebar === 226 ? Math.max(195, Math.round(sidebar * scale)) : sidebar),
       viewport * 0.248,
     ),
-    right: Math.min(details === 350 ? Math.max(282, Math.round(details * scale)) : details, viewport * 0.269),
+    right: Math.min(
+      details === 350 ? Math.max(282, Math.round((wide ? 439 : details) * scale)) : details,
+      viewport * (wide ? 0.28 : 0.269),
+    ),
   }
 }
 

@@ -335,7 +335,11 @@ img {
 }
 .prompt form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
+}
+.prompt :is(h2, p) {
+  overflow-wrap: anywhere;
 }
 .prompt footer,
 footer.dialog-actions {
@@ -401,14 +405,22 @@ textarea.field {
   line-height: 1.4;
   width: 100%;
 }
-.choice > span:nth-last-child(1),
-.choice > span:nth-last-child(2):not(.dot) {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* Only the label may absorb space. Icons, avatars and trailing counts keep their sizes. */
+.choice > .ellipsis {
+  flex: 1 1 auto;
   text-align: left;
 }
-.choice:hover:not([data-disabled]),
+.choice > :is(.muted, kbd, svg) {
+  flex: none;
+}
+.choice:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.choice:hover:not(:disabled, [data-disabled]) > .muted {
+  color: inherit;
+}
+.choice:hover:not(:disabled, [data-disabled]),
 .choice[data-highlighted],
 .choice[data-state='open'] {
   background: #2179e7;

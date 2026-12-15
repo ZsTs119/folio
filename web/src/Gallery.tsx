@@ -17,6 +17,8 @@ import {
   Image,
   Info,
   LoaderCircle,
+  Layers,
+  MoreHorizontal,
   Pencil,
   Play,
   Plus,
@@ -27,8 +29,8 @@ import {
   X,
 } from 'lucide-react'
 import {
-  clean,
-  activeFilters,
+  RequestError,
+  locationPath,
   clock,
   day,
   download,
@@ -36,7 +38,6 @@ import {
   folderLabel,
   human,
   kinds,
-  notify,
   run,
   statuses,
   url,
@@ -49,24 +50,42 @@ import { startMove } from './drag'
 import { TagName, Resizer } from './Navigation'
 import { TrashDetails } from './Organize'
 import { gridMetrics } from './layout'
+import { FolderTile, FolderDetails, saveFolder } from './Folders'
+import { CollectionMenu, CollectionDetails, changeItems } from './Collections'
+import { ResultsBar } from './Search'
 
 function Tile({ file: a }: { file: Asset }) {
   const [hover, change] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   const movie = useRef<HTMLVideoElement>(null)
   const ratio = useRef(0)
+  const scrubStart = useRef<number | undefined>(undefined)
+  const line = useRef<HTMLSpanElement>(null)
   const s = useLib()
   useEffect(() => () => window.clearTimeout(timer.current), [])
   function scrub() {
     const v = movie.current
-    if (v?.duration && !v.seeking) v.currentTime = v.duration * ratio.current
+    if (v?.duration && !v.seeking && Math.abs(v.currentTime - v.duration * ratio.current) > 0.04)
+      v.currentTime = v.duration * ratio.current
+    if (line.current) line.current.style.width = ratio.current * 100 + '%'
   }
   return (
     <div
       className={'tile ' + (s.prefs.aspect ? 'aspect' : '')}
+      data-explore-tip={a.kind === 'video' && a.variants.includes('preview') ? 'scrub' : undefined}
       onPointerEnter={(e) => {
-        if (a.kind === 'video' && a.variants.includes('preview') && e.pointerType === 'mouse')
-          timer.current = window.setTimeout(() => change(true), 450)
+        if (
+          !s.viewID &&
+          !s.guide.page &&
+          !s.dialog &&
+          a.kind === 'video' &&
+          a.variants.includes('preview') &&
+          e.pointerType === 'mouse'
+        )
+          timer.current = window.setTimeout(() => {
+            scrubStart.current = ratio.current
+            change(true)
+          }, 450)
       }}
       onPointerLeave={() => {
         window.clearTimeout(timer.current)
@@ -75,12 +94,30 @@ function Tile({ file: a }: { file: Asset }) {
       onPointerMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect()
         ratio.current = Math.max(0, Math.min(0.999, (e.clientX - r.left) / r.width))
+        if (
+          movie.current?.duration &&
+          scrubStart.current !== undefined &&
+          Math.abs(ratio.current - scrubStart.current) * r.width >= 8
+        ) {
+          scrubStart.current = undefined
+          s.guide.used('scrub')
+        }
         scrub()
       }}
     >
       <FileThumb file={a} medium={s.prefs.zoom > 215} />
-      {hover && (
-        <video ref={movie} muted preload="metadata" onLoadedMetadata={scrub} src={url(a.id, 'preview')} />
+      {hover && !s.viewID && !s.dialog && !s.guide.page && (
+        <>
+          <video
+            ref={movie}
+            muted
+            preload="metadata"
+            onLoadedMetadata={scrub}
+            onSeeked={scrub}
+            src={url(a.id, 'preview')}
+          />
+          <span ref={line} className="scrub-line" />
+        </>
       )}
       {a.kind === 'video' && (
         <span className="timing">
@@ -104,7 +141,7 @@ function Row({ asset: a }: { asset: Asset }) {
   return (
     <>
       <FileThumb file={a} />
-      <span className="ellipsis">{a.name}</span>
+      <span className="ellipsis">{a.title || a.name}</span>
       <span className="ellipsis muted">{kinds[a.kind]}</span>
       <span className="ellipsis muted">{human(a.bytes)}</span>
       <span className="ellipsis muted">{author?.name}</span>
@@ -118,15 +155,33 @@ function contextFiles(s: ReturnType<typeof useLib>, item: Asset) {
 }
 export function Gallery() {
   const s = useLib()
-  const [w, setW] = useState(0)
+  const [{ w, h }, setSize] = useState({ w: 0, h: 0 })
   const container = s.container
   const last = useRef(0)
   const [box, showBox] = useState<{ x: number; y: number; w: number; h: number }>()
   const from = useRef<{ x: number; y: number; initial: string[] } | null>(null)
   const blockClick = useRef(false)
+  const selectedIDs = new Set(s.ids)
+  const beforeClick = useRef<string[]>([])
   const { assets, items, prefs } = s
-  const { gap: g, cols, tileW, height } = gridMetrics(s.width, w, prefs.zoom, prefs.list)
-  const rowCount = Math.ceil(items.length / cols)
+  const count = s.children.length
+  const folderGrid = !!count && !items.length && !prefs.list && s.width >= 1240
+  const grid = gridMetrics(
+    s.width,
+    folderGrid ? w * 0.836 : w,
+    (count || s.rules || (s.collection && !s.filter.global)) && !s.mobile ? prefs.zoom * 1.32 : prefs.zoom,
+    prefs.list,
+  )
+  const { gap: g, cols, tileW } = grid
+  const wide = !s.mobile && !prefs.list && (s.rules || (s.collection && !s.filter.global)) && !count
+  const height =
+    count && !items.length && !prefs.list
+      ? Math.round(Math.max(121, Math.min(235, tileW * 0.79 + 35)))
+      : wide
+        ? Math.round(tileW / 1.44 + 73)
+        : grid.height
+  const rowCount = Math.ceil((items.length + count) / cols)
+  const entries = [...s.children, ...items]
   const virtual = useVirtualizer({
     count: rowCount,
     getScrollElement: () => container.current,
@@ -136,7 +191,7 @@ export function Gallery() {
   useLayoutEffect(() => {
     const el = container.current
     if (!el) return
-    const resize = () => setW(Math.max(1, el.clientWidth - 20))
+    const resize = () => setSize({ w: Math.max(1, el.clientWidth - 20), h: el.clientHeight })
     resize()
     const obs = new ResizeObserver(resize)
     obs.observe(el)
@@ -154,19 +209,77 @@ export function Gallery() {
       !assets.isFetchingNextPage &&
       !assets.isFetchNextPageError
     )
-      void assets.fetchNextPage()
+      void assets.fetchNextPage({ cancelRefetch: false })
   }, [lastIndex, rowCount, assets.hasNextPage, assets.isFetchingNextPage, assets.isFetchNextPageError])
-  useEffect(() => {
+  const pendingOffset = useRef<number | null>(null)
+  useLayoutEffect(() => {
     last.current = 0
-  }, [s.query])
-  useEffect(() => {
-    if (s.viewID) {
-      const idx = items.findIndex((a) => a.id === s.viewID)
-      if (idx >= 0) virtual.scrollToIndex(Math.floor(idx / cols), { align: 'auto' })
+    pendingOffset.current = s.returnOffset
+  }, [s.filter, s.query])
+  useLayoutEffect(() => {
+    const el = container.current,
+      top = pendingOffset.current
+    if (!el || top === null || !w) return
+    if (s.anchor) {
+      pendingOffset.current = null
+      return
     }
-  }, [s.viewID])
+    if (top && (s.catalog.isPending || assets.isPending)) return
+    if (top > el.scrollHeight - el.clientHeight && assets.hasNextPage && !assets.isFetchNextPageError) {
+      if (!assets.isFetching) void assets.fetchNextPage({ cancelRefetch: false })
+      return
+    }
+    el.scrollTop = top
+    pendingOffset.current = null
+  }, [
+    s.filter,
+    s.query,
+    s.anchor,
+    s.catalog.isPending,
+    assets.isPending,
+    assets.isFetching,
+    assets.hasNextPage,
+    assets.isFetchNextPageError,
+    items.length,
+    w,
+    height,
+  ])
+  // A linked item should survive a rotation or a panel resize. Once the user
+  // browses the grid, stop following it and respect their scroll position.
+  const landing = useRef('')
+  const releaseLanding = () => {
+    landing.current = ''
+  }
+  useLayoutEffect(() => {
+    if (s.ids.length !== 1 || s.ids[0] !== landing.current) releaseLanding()
+  }, [s.ids])
+  useEffect(() => {
+    const target = s.anchor || landing.current
+    if (!target || !w || !h || !height || s.catalog.isPending) return
+    const idx = entries.findIndex((a) => a.id === target)
+    if (idx >= 0) {
+      virtual.scrollToIndex(Math.floor(idx / cols), { align: 'center' })
+      if (s.anchor) {
+        landing.current = s.anchor
+        s.scrollAnchor('')
+      }
+    } else if (s.anchor && assets.hasNextPage && !assets.isFetching && !assets.isFetchNextPageError)
+      void assets.fetchNextPage({ cancelRefetch: false })
+  }, [
+    s.anchor,
+    entries.length,
+    cols,
+    w,
+    h,
+    height,
+    s.catalog.isPending,
+    assets.hasNextPage,
+    assets.isFetching,
+    assets.isFetchNextPageError,
+  ])
   function pick(e: MouseEvent, a: Asset, k: number) {
     const mod = e.ctrlKey || e.metaKey
+    if (e.detail === 1) beforeClick.current = s.ids
     let ids = [a.id]
     if (e.shiftKey)
       ids = items.slice(Math.min(k, last.current), Math.max(k, last.current) + 1).map((i) => i.id)
@@ -174,18 +287,17 @@ export function Gallery() {
       last.current = k
       if (mod) ids = s.ids.includes(a.id) ? s.ids.filter((i) => i !== a.id) : [...s.ids, a.id]
     }
-    if (ids.length > 300) {
-      notify('每次最多选择 300 项')
-      ids = ids.slice(0, 300)
-    }
     s.setIDs(ids)
     if (s.mobile && !mod && !e.shiftKey) s.reveal(a)
   }
-  function keyboard(e: React.KeyboardEvent, a: Asset, index: number) {
-    if (e.key === 'Enter' || e.key === ' ') {
+  function keyboard(e: React.KeyboardEvent, index: number) {
+    if (e.nativeEvent.isComposing || e.defaultPrevented || s.dialog || s.viewID) return
+    const entry = entries[index]
+    if ('kind' in entry && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault()
       e.stopPropagation()
-      s.reveal(a)
+      if (e.key === 'Enter' && /Mac/.test(navigator.platform)) s.ask({ type: 'rename', items: [entry] })
+      else s.reveal(entry)
       return
     }
     const direction: Record<string, number> = {
@@ -196,28 +308,38 @@ export function Gallery() {
     }
     if (!(e.key in direction) || e.altKey || e.metaKey || e.ctrlKey) return
     e.preventDefault()
-    const next = Math.max(0, Math.min(index + direction[e.key], items.length - 1))
-    const file = items[next]
-    if (!file) return
-    if (e.shiftKey) {
-      const ids = items.slice(Math.min(last.current, next), Math.max(last.current, next) + 1).map((v) => v.id)
-      if (ids.length > 300) {
-        notify('每次最多选择 300 项')
-        return
+    const next = Math.max(0, Math.min(index + direction[e.key], entries.length - 1))
+    const file = entries[next]
+    if ('kind' in file) {
+      const k = next - count
+      if (e.shiftKey)
+        s.setIDs(items.slice(Math.min(last.current, k), Math.max(last.current, k) + 1).map((a) => a.id))
+      else {
+        last.current = k
+        s.setIDs([file.id])
       }
-      s.setIDs(ids)
-    } else {
-      last.current = next
-      s.setIDs([file.id])
-    }
+    } else s.selectFolder(file.id)
     virtual.scrollToIndex(Math.floor(next / cols), { align: 'auto' })
     requestAnimationFrame(() =>
       container.current
-        ?.querySelector<HTMLElement>('[data-asset="' + file.id + '"]')
+        ?.querySelector<HTMLElement>('[data-asset="' + file.id + '"],[data-dir="' + file.id + '"]')
         ?.focus({ preventScroll: true }),
     )
   }
-  const filtered = activeFilters(s.filter)
+  useEffect(() => {
+    if (!box) return
+    function cancel(e: KeyboardEvent) {
+      if (e.key === 'Escape' && from.current) {
+        e.stopImmediatePropagation()
+        s.setIDs(from.current.initial)
+        from.current = null
+        showBox(undefined)
+      }
+    }
+    window.addEventListener('keydown', cancel, true)
+    return () => window.removeEventListener('keydown', cancel, true)
+  }, [box])
+  const filtered = s.filtered
   function msg() {
     if (assets.isLoading || s.catalog.isLoading)
       return (
@@ -225,6 +347,15 @@ export function Gallery() {
           {Array.from({ length: Math.min(cols * 3, 24) }, (_, i) => (
             <i key={i} />
           ))}
+        </div>
+      )
+    if (assets.error instanceof RequestError && [403, 404].includes(assets.error.code))
+      return (
+        <div className="center-state">
+          <strong>无法访问此位置</strong>
+          <button className="blue" onClick={() => s.folderGo('')}>
+            返回素材库
+          </button>
         </div>
       )
     if (assets.isError || s.catalog.isError)
@@ -249,12 +380,40 @@ export function Gallery() {
       return (
         <div className="center-state">
           <Search size={47} />
-          <strong>没有匹配的素材</strong>
-          <button
-            className="pill"
-            onClick={() => s.goto({ ...clean, folder: s.filter.folder, scope: s.filter.scope })}
-          >
-            清除筛选条件
+          <strong>
+            {s.local && !s.filter.global
+              ? (s.collection ? '当前选集' : s.folder ? '当前文件夹' : '当前位置') + '没有匹配项'
+              : '没有匹配的素材'}
+          </strong>
+          {s.local && !s.filter.global && s.globalCount.data?.total ? (
+            <button className="blue" onClick={() => s.changeScope(true)}>
+              在全部素材中查看 {s.globalCount.data.total} 项 <ChevronRight size={18} />
+            </button>
+          ) : (
+            <button className="pill" onClick={s.clearSearch}>
+              清除筛选条件
+            </button>
+          )}
+          {s.local && !s.filter.global && s.globalCount.isError && (
+            <button onClick={() => s.globalCount.refetch()}>重新查询全库数量</button>
+          )}
+        </div>
+      )
+    if (s.collection)
+      return (
+        <div className="center-state">
+          <strong>选集里还没有素材</strong>
+          <button className="blue" onClick={() => s.folderGo('')}>
+            浏览全部素材
+          </button>
+        </div>
+      )
+    if (s.folder && s.filter.deep && s.folder.children)
+      return (
+        <div className="center-state">
+          <strong>此目录树还没有素材</strong>
+          <button className="blue" onClick={() => s.goto({ ...s.filter, deep: false })}>
+            查看 {s.folder.children} 个子文件夹
           </button>
         </div>
       )
@@ -282,180 +441,204 @@ export function Gallery() {
     )
   }
   return (
-    <Context.Root>
-      <Context.Trigger asChild>
-        <div
-          className="canvas"
-          ref={container}
-          style={{ '--gutter': g + 'px' } as React.CSSProperties}
-          onPointerDown={(e) => {
-            // A portalled menu is a React child, but never a physical drag origin.
-            if (
-              !e.currentTarget.contains(e.target as Node) ||
-              (e.target as Element).closest('.file,button,input,video,[role=menu]') ||
-              e.button !== 0 ||
-              e.pointerType !== 'mouse'
-            )
-              return
-            const r = e.currentTarget.getBoundingClientRect()
-            if (e.clientX >= r.left + e.currentTarget.clientWidth) return
-            from.current = {
-              x: e.clientX - r.left,
-              y: e.clientY - r.top + e.currentTarget.scrollTop,
-              initial: e.metaKey || e.ctrlKey ? s.ids : [],
-            }
-            e.currentTarget.setPointerCapture(e.pointerId)
-            s.setIDs(from.current.initial)
-          }}
-          onPointerMove={(e) => {
-            if (!from.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return
-            const el = e.currentTarget,
-              r = el.getBoundingClientRect()
-            if (e.clientY >= r.bottom - 28) el.scrollTop += 16
-            if (e.clientY <= r.top + 28) el.scrollTop -= 16
-            const a = from.current,
-              x = e.clientX - r.left,
-              y = e.clientY - r.top + el.scrollTop
-            const b = { x: Math.min(a.x, x), y: Math.min(a.y, y), w: Math.abs(x - a.x), h: Math.abs(y - a.y) }
-            showBox(b)
-            const ids = [...a.initial]
-            for (
-              let i = Math.floor(Math.max(0, b.y - 8) / height) * cols;
-              i < Math.min(items.length, (Math.floor((b.y + b.h) / height) + 1) * cols);
-              i++
-            ) {
-              const left = 10 + (i % cols) * (tileW + g),
-                top = Math.floor(i / cols) * height + 8
+    <>
+      <ResultsBar />
+      <Context.Root>
+        <Context.Trigger asChild>
+          <div
+            className={'canvas' + (wide ? ' spacious' : '') + (folderGrid ? ' folder-view' : '')}
+            ref={container}
+            onWheelCapture={releaseLanding}
+            onPointerDownCapture={releaseLanding}
+            onKeyDownCapture={releaseLanding}
+            style={{ '--gutter': g + 'px' } as React.CSSProperties}
+            onPointerDown={(e) => {
+              // A portalled menu is a React child, but never a physical drag origin.
               if (
-                left < b.x + b.w &&
-                left + tileW > b.x &&
-                top < b.y + b.h &&
-                top + height - (prefs.list ? 0 : 42) > b.y
+                !e.currentTarget.contains(e.target as Node) ||
+                (e.target as Element).closest('.file,button,input,video,[role=menu]') ||
+                e.button !== 0 ||
+                e.pointerType !== 'mouse'
               )
-                ids.push(items[i].id)
-            }
-            s.setIDs(Array.from(new Set(ids)).slice(0, 300))
-          }}
-          onLostPointerCapture={() => {
-            from.current = null
-            showBox(undefined)
-          }}
-        >
-          {!items.length ? (
-            msg()
-          ) : (
-            <div className="virtual" style={{ height: virtual.getTotalSize() + 8 }}>
-              {visible.map((row) => (
-                <div
-                  key={row.index}
-                  className="grid-row"
-                  style={{
-                    transform: 'translateY(' + (row.start + 8) + 'px)',
-                    gridTemplateColumns: 'repeat(' + cols + ',minmax(0,1fr))',
-                    gap: g + 'px',
-                  }}
-                >
-                  {items.slice(row.index * cols, (row.index + 1) * cols).map((a, i) => {
-                    const k = row.index * cols + i,
-                      selected = s.ids.includes(a.id)
-                    return (
-                      <Context.Root key={a.id}>
-                        <Context.Trigger asChild>
-                          <div
-                            data-asset={a.id}
-                            className={
-                              'file ' +
-                              (prefs.list ? 'list-file' : 'grid-file') +
-                              (selected ? ' selected' : '')
-                            }
-                            title={a.name}
-                            role="button"
-                            tabIndex={0}
-                            aria-label={a.name}
-                            aria-pressed={selected}
-                            draggable={false}
-                            onPointerDown={(e) => startMove(e, s, { assets: contextFiles(s, a) })}
-                            onClick={(e) => {
-                              if (!blockClick.current) pick(e, a, k)
-                            }}
-                            onKeyDown={(e) => keyboard(e, a, k)}
-                            onDoubleClick={() => s.reveal(a)}
-                            onContextMenu={() => {
-                              if (!selected) {
-                                last.current = k
-                                s.setIDs([a.id])
-                              }
-                              if (s.mobile) {
-                                blockClick.current = true
-                                setTimeout(() => (blockClick.current = false), 500)
-                              }
-                            }}
-                          >
-                            {prefs.list ? (
-                              <Row asset={a} />
-                            ) : (
-                              <>
-                                <Tile file={a} />
-                                <div className="filename ellipsis">{a.name}</div>
-                                {selected && s.selected.length > 1 && (
-                                  <span className="check">
-                                    <Check size={15} />
-                                  </span>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        </Context.Trigger>
-                        <Context.Portal>
-                          <FileMenu file={a} />
-                        </Context.Portal>
-                      </Context.Root>
-                    )
-                  })}
-                </div>
-              ))}
-              {box && (
-                <div className="rubber" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />
-              )}
-              {assets.isFetchNextPageError && (
-                <button
-                  className="pill"
-                  style={{ position: 'absolute', bottom: 0 }}
-                  onClick={() => assets.fetchNextPage()}
-                >
-                  重新载入下一页
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </Context.Trigger>
-      <Context.Portal>
-        <Context.Content className="menu surface">
-          <Context.Item
-            className="choice"
-            onSelect={() => s.ask({ type: 'create', parent: s.filter.folder })}
+                return
+              const r = e.currentTarget.getBoundingClientRect()
+              if (e.clientX >= r.left + e.currentTarget.clientWidth) return
+              from.current = {
+                x: e.clientX - r.left,
+                y: e.clientY - r.top + e.currentTarget.scrollTop,
+                initial: e.metaKey || e.ctrlKey ? s.ids : [],
+              }
+              e.currentTarget.setPointerCapture(e.pointerId)
+              s.setIDs(from.current.initial)
+            }}
+            onPointerMove={(e) => {
+              if (!from.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return
+              const el = e.currentTarget,
+                r = el.getBoundingClientRect()
+              if (e.clientY >= r.bottom - 28) el.scrollTop += 16
+              if (e.clientY <= r.top + 28) el.scrollTop -= 16
+              const a = from.current,
+                x = e.clientX - r.left,
+                y = e.clientY - r.top + el.scrollTop
+              const b = {
+                x: Math.min(a.x, x),
+                y: Math.min(a.y, y),
+                w: Math.abs(x - a.x),
+                h: Math.abs(y - a.y),
+              }
+              showBox(b)
+              const ids = [...a.initial]
+              for (
+                let i = Math.floor(Math.max(0, b.y - 8) / height) * cols;
+                i < Math.min(entries.length, (Math.floor((b.y + b.h) / height) + 1) * cols);
+                i++
+              ) {
+                const left = 10 + (folderGrid ? w * 0.111 : 0) + (i % cols) * (tileW + g),
+                  top = Math.floor(i / cols) * height + 8
+                if (
+                  left < b.x + b.w &&
+                  left + tileW > b.x &&
+                  top < b.y + b.h &&
+                  top + height - (prefs.list ? 0 : 42) > b.y
+                )
+                  if (i >= count) ids.push(entries[i].id)
+              }
+              s.setIDs(Array.from(new Set(ids)))
+            }}
+            onLostPointerCapture={() => {
+              from.current = null
+              showBox(undefined)
+            }}
           >
-            <FolderPlus size={18} />
-            新建文件夹
-          </Context.Item>
-          <Context.Item className="choice" onSelect={() => s.pick(false)}>
-            <CloudUpload size={18} />
-            上传文件…
-          </Context.Item>
-          <Context.Item className="choice" onSelect={() => s.pick(true)}>
-            <FolderOpen size={18} />
-            上传文件夹…
-          </Context.Item>
-          <Context.Item className="choice" onSelect={() => s.layout({ list: !prefs.list })}>
-            {prefs.list ? '网格显示' : '列表显示'}
-          </Context.Item>
-          <Context.Item className="choice" onSelect={() => s.panel('filter')}>
-            筛选…
-          </Context.Item>
-        </Context.Content>
-      </Context.Portal>
-    </Context.Root>
+            {!entries.length || s.catalog.isError || (assets.isError && !assets.isFetchNextPageError) ? (
+              msg()
+            ) : (
+              <div className="virtual" style={{ height: virtual.getTotalSize() + 8 }}>
+                {visible.map((row) => (
+                  <div
+                    key={row.index}
+                    className="grid-row"
+                    style={{
+                      transform: 'translateY(' + (row.start + 8) + 'px)',
+                      gridTemplateColumns: 'repeat(' + cols + ',minmax(0,1fr))',
+                      gap: g + 'px',
+                    }}
+                  >
+                    {entries.slice(row.index * cols, (row.index + 1) * cols).map((a, i) => {
+                      const pos = row.index * cols + i
+                      if (!('kind' in a))
+                        return <FolderTile key={a.id} folder={a} arrow={(e) => keyboard(e, pos)} />
+                      const k = pos - count,
+                        selected = selectedIDs.has(a.id)
+                      return (
+                        <Context.Root key={a.id}>
+                          <Context.Trigger asChild>
+                            <div
+                              data-asset={a.id}
+                              data-move-target={
+                                s.collection?.edit && !s.filtered && !s.filter.sort
+                                  ? 'sort:' + a.id
+                                  : undefined
+                              }
+                              className={
+                                'file ' +
+                                (prefs.list ? 'list-file' : 'grid-file') +
+                                (selected ? ' selected' : '') +
+                                (s.drop === 'sort:' + a.id ? ' insert-before' : '')
+                              }
+                              title={a.title ? a.title + ' · ' + a.name : a.name}
+                              role="button"
+                              tabIndex={0}
+                              aria-label={a.name}
+                              aria-pressed={selected}
+                              draggable={false}
+                              onPointerDown={(e) => startMove(e, s, { assets: contextFiles(s, a) })}
+                              onClick={(e) => {
+                                if (!blockClick.current) pick(e, a, k)
+                              }}
+                              onKeyDown={(e) => keyboard(e, pos)}
+                              onDoubleClick={() => {
+                                s.reveal(a)
+                                if (beforeClick.current.includes(a.id) && beforeClick.current.length > 1)
+                                  s.setIDs(beforeClick.current)
+                              }}
+                              onContextMenu={() => {
+                                if (!selected) {
+                                  last.current = k
+                                  s.setIDs([a.id])
+                                }
+                                if (s.mobile) {
+                                  blockClick.current = true
+                                  setTimeout(() => (blockClick.current = false), 500)
+                                }
+                              }}
+                            >
+                              {prefs.list ? (
+                                <Row asset={a} />
+                              ) : (
+                                <>
+                                  <Tile file={a} />
+                                  <div className="filename ellipsis">{a.title || a.name}</div>
+                                  {selected && s.selected.length > 1 && (
+                                    <span className="check">
+                                      <Check size={15} />
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          </Context.Trigger>
+                          <Context.Portal>
+                            <FileMenu file={a} />
+                          </Context.Portal>
+                        </Context.Root>
+                      )
+                    })}
+                  </div>
+                ))}
+                {box && (
+                  <div className="rubber" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />
+                )}
+                {assets.isFetchNextPageError && (
+                  <button
+                    className="pill"
+                    style={{ position: 'absolute', bottom: 0 }}
+                    onClick={() => assets.fetchNextPage()}
+                  >
+                    重新载入下一页
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </Context.Trigger>
+        <Context.Portal>
+          <Context.Content className="menu surface" collisionPadding={8}>
+            <Context.Item
+              className="choice"
+              onSelect={() => s.ask({ type: 'create', parent: s.filter.folder })}
+            >
+              <FolderPlus size={18} />
+              新建文件夹
+            </Context.Item>
+            <Context.Item className="choice" onSelect={() => s.pick(false)}>
+              <CloudUpload size={18} />
+              上传文件…
+            </Context.Item>
+            <Context.Item className="choice" onSelect={() => s.pick(true)}>
+              <FolderOpen size={18} />
+              上传文件夹…
+            </Context.Item>
+            <Context.Item className="choice" onSelect={() => s.layout({ list: !prefs.list })}>
+              {prefs.list ? '网格显示' : '列表显示'}
+            </Context.Item>
+            <Context.Item className="choice" onSelect={() => s.panel('filter')}>
+              筛选…
+            </Context.Item>
+          </Context.Content>
+        </Context.Portal>
+      </Context.Root>
+    </>
   )
 }
 
@@ -469,7 +652,7 @@ function FileMenu({ file: a }: { file: Asset }) {
       {one && (
         <Context.Item className="choice" onSelect={() => s.reveal(a)}>
           <Eye size={18} />
-          <span>快速查看</span>
+          <span className="ellipsis">快速查看</span>
           <kbd>空格</kbd>
         </Context.Item>
       )}
@@ -481,44 +664,58 @@ function FileMenu({ file: a }: { file: Asset }) {
         <Download size={18} />
         {one ? '下载原件' : '批量下载'}
       </Context.Item>
+      <CollectionMenu rows={rows} file={a} />
       <div className="rule" />
       <Context.Item className="choice" onSelect={() => run(s.batch(rows, 'favorite', '', !starred))}>
         <Heart size={18} />
         {starred ? '取消收藏' : '收藏'}
       </Context.Item>
-      <Context.Sub>
-        <Context.SubTrigger className="choice">
+      {s.width < 600 ? (
+        <Context.Item className="choice" onSelect={() => s.ask({ type: 'changeTags', items: rows })}>
           <Tag size={17} />
-          <span>标签</span>
-          <ChevronRight size={16} />
-        </Context.SubTrigger>
-        <Context.Portal>
-          <Context.SubContent className="menu surface">
-            {s.tree.tags.map((t) => {
-              const on = rows.every((x) => x.tags.includes(t.id))
-              return (
-                <Context.Item
-                  className="choice"
-                  key={t.id}
-                  onSelect={() => run(s.batch(rows, 'tag', t.id, !on))}
-                >
-                  <TagName tag={t} />
-                  {on && <Check size={16} />}
-                </Context.Item>
-              )
-            })}
-            <div className="rule" />
-            <Context.Item className="choice" onSelect={() => s.ask({ type: 'newTag', items: rows })}>
-              <Plus size={16} />
-              新建标签…
-            </Context.Item>
-          </Context.SubContent>
-        </Context.Portal>
-      </Context.Sub>
+          <span className="ellipsis">标签…</span>
+        </Context.Item>
+      ) : (
+        <Context.Sub>
+          <Context.SubTrigger className="choice">
+            <Tag size={17} />
+            <span className="ellipsis">标签</span>
+            <ChevronRight size={16} />
+          </Context.SubTrigger>
+          <Context.Portal>
+            <Context.SubContent className="menu surface tag-submenu" collisionPadding={8} sideOffset={8}>
+              {s.tree.tags.map((t) => {
+                const on = rows.every((x) => x.tags.includes(t.id))
+                return (
+                  <Context.Item
+                    className="choice"
+                    key={t.id}
+                    onSelect={() => run(s.batch(rows, 'tag', t.id, !on))}
+                  >
+                    <TagName tag={t} />
+                    {on && <Check size={16} />}
+                  </Context.Item>
+                )
+              })}
+              <div className="rule" />
+              <Context.Item className="choice" onSelect={() => s.ask({ type: 'newTag', items: rows })}>
+                <Plus size={16} />
+                新建标签…
+              </Context.Item>
+            </Context.SubContent>
+          </Context.Portal>
+        </Context.Sub>
+      )}
       {one && (
         <Context.Item className="choice" onSelect={() => s.ask({ type: 'rename', items: rows })}>
           <Pencil size={17} />
           重命名
+        </Context.Item>
+      )}
+      {!one && (
+        <Context.Item className="choice" onSelect={() => s.ask({ type: 'renameBatch', items: rows })}>
+          <Pencil size={17} />
+          批量重命名
         </Context.Item>
       )}
       <Context.Item className="choice" onSelect={() => s.ask({ type: 'move', items: rows })}>
@@ -532,6 +729,16 @@ function FileMenu({ file: a }: { file: Asset }) {
           在文件夹中显示
         </Context.Item>
       )}
+      {one &&
+        a.status !== 'blocked' &&
+        a.variants.includes('thumb') &&
+        locationPath(s.tree.folders, a.folder).map((f) => (
+          <Context.Item key={f.id} className="choice" onSelect={() => run(saveFolder(f, { cover: a.id }))}>
+            <span className="ellipsis" title={'用作「' + f.name + '」封面'}>
+              用作「{f.name}」封面
+            </span>
+          </Context.Item>
+        ))}
       <Context.Item className="choice" onSelect={() => s.showRight(true)}>
         <Info size={17} />
         详细信息
@@ -550,6 +757,9 @@ export function SelectionBar() {
     rows = s.selected,
     count = rows.filter((a) => s.admin || a.status !== 'blocked').length
   const fav = rows.every((a) => a.favorite)
+  const more = s.total > s.items.length
+  const shortPath = s.fpath.length > (s.mobile ? (more ? 1 : 2) : s.compact ? 4 : 6)
+  const loadLabel = '已载入 ' + s.items.length + ' 项 / 全部结果 ' + s.total + ' 项'
   return (
     <div className="bottom-bar">
       <AnimatePresence mode="wait">
@@ -561,44 +771,114 @@ export function SelectionBar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
           >
-            <span>已选 {rows.length} 项</span>
-            <i />
-            <button onClick={() => run(s.batch(rows, 'favorite', '', !fav))}>
-              <Heart size={20} fill={fav ? 'currentColor' : 'none'} />
-              {fav ? '取消收藏' : '收藏'}
-            </button>
-            <button onClick={() => s.ask({ type: 'changeTags', items: rows })}>
-              <Tag size={20} />
-              标签
-            </button>
-            <button onClick={() => s.ask({ type: 'move', items: rows })}>
-              <Folder size={20} />
-              移动
-            </button>
-            <i />
-            <button disabled={!count} onClick={() => run(download(rows, s.admin))}>
-              <Download size={20} />
-              下载 {count} 项
-            </button>
-            {s.admin && (
-              <Icon title="移到回收站" onClick={() => s.ask({ type: 'delete', items: rows })}>
-                <Trash2 size={20} />
+            <div className="selection-status">
+              <span>已选 {rows.length} 项</span>
+              {more && (
+                <button className="blue" aria-label={loadLabel} onClick={() => run(s.selectAll())}>
+                  <span>已载入 {s.items.length} 项</span>
+                  <span aria-hidden>/</span>
+                  <span>全部结果 {s.total} 项</span>
+                </button>
+              )}
+            </div>
+            <div className="selection-actions">
+              <i />
+              <button data-explore-tip="multi" onClick={() => s.ask({ type: 'addCollection', items: rows })}>
+                <Layers size={19} />
+                加入选集
+              </button>
+              <button onClick={() => s.ask({ type: 'changeTags', items: rows })}>
+                <Tag size={20} />
+                标签
+              </button>
+              <button onClick={() => s.ask({ type: 'move', items: rows })}>
+                <Folder size={20} />
+                移动
+              </button>
+              <i />
+              <button onClick={() => s.ask({ type: 'renameBatch', items: rows })}>
+                <Pencil size={18} />
+                重命名
+              </button>
+              <button disabled={!count} onClick={() => run(download(rows, s.admin))}>
+                <Download size={20} />
+                下载 {count} 项
+              </button>
+            </div>
+            <div className="selection-tools">
+              <Dropdown
+                label="更多操作"
+                trigger={<MoreHorizontal size={19} />}
+                options={[
+                  { text: fav ? '取消收藏' : '收藏', do: () => run(s.batch(rows, 'favorite', '', !fav)) },
+                  ...(s.collection?.edit && !s.filter.global
+                    ? [
+                        {
+                          text: '移出选集',
+                          do: () =>
+                            run(
+                              changeItems(
+                                s.collection!,
+                                'remove',
+                                rows.map((a) => a.id),
+                              ).then(() => s.setIDs([])),
+                            ),
+                        },
+                      ]
+                    : []),
+                  { text: '全选所有结果', do: () => run(s.selectAll()) },
+                ]}
+              />
+              {s.admin && (
+                <Icon title="移到回收站" onClick={() => s.ask({ type: 'delete', items: rows })}>
+                  <Trash2 size={20} />
+                </Icon>
+              )}
+              <Icon title="取消选择" onClick={() => s.setIDs([])}>
+                <X size={19} />
               </Icon>
-            )}
-            <Icon title="取消选择" onClick={() => s.setIDs([])}>
-              <X size={19} />
-            </Icon>
+            </div>
           </motion.div>
         ) : (
           <motion.div key="normal" className="zoom-row" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <span className="crumbs ellipsis">
-              {s.fpath.length > 0 &&
-                s.fpath.map((f, i) => (
-                  <button className="ellipsis" key={f.id} onClick={() => s.folderGo(f.id)}>
-                    {i > 0 ? '›  ' : ''}
-                    {f.name}
-                  </button>
-                ))}
+              {more && (
+                <button
+                  className="blue ellipsis"
+                  title={loadLabel}
+                  aria-label={loadLabel}
+                  onClick={() => run(s.selectAll())}
+                >
+                  {s.mobile && s.fpath.length ? (
+                    s.items.length + ' / ' + s.total
+                  ) : s.mobile && !s.prefs.list && s.width < 425 ? (
+                    <>
+                      <span>已载入 {s.items.length} 项</span>
+                      <span>全部结果 {s.total} 项</span>
+                    </>
+                  ) : (
+                    loadLabel
+                  )}
+                </button>
+              )}
+              {shortPath && (
+                <Dropdown
+                  label="查看文件夹路径"
+                  align="start"
+                  trigger={<MoreHorizontal size={18} />}
+                  options={s.fpath.map((f) => ({
+                    text: f.name,
+                    on: f.id === s.filter.folder,
+                    do: () => s.folderGo(f.id),
+                  }))}
+                />
+              )}
+              {(shortPath ? s.fpath.slice(-1) : s.fpath).map((f, i) => (
+                <button className="ellipsis" key={f.id} title={f.name} onClick={() => s.folderGo(f.id)}>
+                  {i > 0 || shortPath ? '›  ' : ''}
+                  {f.name}
+                </button>
+              ))}
             </span>
             {!s.prefs.list && (
               <>
@@ -623,27 +903,14 @@ export function SelectionBar() {
 }
 
 import { ChevronDown } from 'lucide-react'
-function Notes({ a }: { a: Asset }) {
-  const s = useLib()
-  const [note, write] = useState(a.note)
-  useEffect(() => write(a.note), [a.note])
-  return (
-    <textarea
-      className="note"
-      value={note}
-      placeholder="添加备注"
-      aria-label="备注"
-      maxLength={1200}
-      onChange={(e) => write(e.target.value)}
-      onBlur={() => {
-        if (a.note !== note) run(s.batch([a], 'note', note))
-      }}
-    />
-  )
-}
+import { Metadata } from './Metadata'
 export function Inspector() {
   const s = useLib()
   const [a] = s.selected
+  const collection = !a && !s.filter.global ? s.collection : undefined
+  const folder = !s.trash && !a && !collection ? s.inspected : undefined
+  // Switching to a drawer must not discard the current folder's description or rule edits.
+  if (!s.right && !folder) return null
   const banned = s.selected.filter((x) => x.status === 'blocked')
   const map = new Map<string, number>()
   for (const x of s.selected) map.set(kinds[x.kind], (map.get(kinds[x.kind]) || 0) + 1)
@@ -695,7 +962,7 @@ export function Inspector() {
       </header>
       <div className="tag-line">
         {currentTags.map((t) => (
-          <button key={t.id} className="token" onClick={() => s.goto({ ...clean, tags: [t.id] })}>
+          <button key={t.id} className="token" onClick={() => s.toggleTag(t.id)}>
             <TagName tag={t} />
           </button>
         ))}
@@ -703,11 +970,15 @@ export function Inspector() {
     </div>
   )
   return (
-    <aside className="inspector">
+    <aside className="inspector" hidden={!s.right}>
       {!s.compact && <Resizer side="right" />}
       <div className="details-body">
         {s.trash ? (
           <TrashDetails />
+        ) : collection ? (
+          <CollectionDetails collection={collection} />
+        ) : folder ? (
+          <FolderDetails key={folder.id} folder={folder} />
         ) : !a ? (
           <div className="location">
             <Folder size={60} strokeWidth={1.1} />
@@ -731,7 +1002,8 @@ export function Inspector() {
                 </span>
               )}
             </button>
-            <h2>{a.name}</h2>
+            <h2>{a.title || a.name}</h2>
+            {a.title && <p className="muted">{a.name}</p>}
             <button className="muted path" onClick={() => s.openInFolder(a)}>
               {folderLabel(s.tree.folders, a.folder)}
             </button>
@@ -761,7 +1033,7 @@ export function Inspector() {
             </dl>
             {pickStatus}
             {tagArea}
-            <Notes a={a} />
+            <Metadata file={a} />
             {s.compact && (
               <div className="row">
                 <button

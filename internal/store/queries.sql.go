@@ -114,13 +114,17 @@ func (q *Queries) ClaimJob(ctx context.Context) (ClaimJobRow, error) {
 }
 
 const listTags = `-- name: ListTags :many
-SELECT id,name,color FROM folio_tags ORDER BY created_at
+SELECT id,name,color,coalesce(group_id,'')::text AS "group",position,revision
+FROM folio_tags ORDER BY position,created_at,id
 `
 
 type ListTagsRow struct {
-	ID    string `json:"id"`
-	Name  string `json:"name"`
-	Color string `json:"color"`
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Color    string `json:"color"`
+	Group    string `json:"group"`
+	Position int32  `json:"position"`
+	Revision int64  `json:"revision"`
 }
 
 func (q *Queries) ListTags(ctx context.Context) ([]ListTagsRow, error) {
@@ -132,7 +136,14 @@ func (q *Queries) ListTags(ctx context.Context) ([]ListTagsRow, error) {
 	items := []ListTagsRow{}
 	for rows.Next() {
 		var i ListTagsRow
-		if err := rows.Scan(&i.ID, &i.Name, &i.Color); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Color,
+			&i.Group,
+			&i.Position,
+			&i.Revision,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

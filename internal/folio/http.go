@@ -53,6 +53,7 @@ type problem struct {
 func (p problem) Error() string { return p.msg }
 func bad(s string) error        { return problem{400, s} }
 
+var stale = problem{409, "内容已变更，请核对最新信息后重试"}
 var denied = problem{403, "当前账号没有此操作权限"}
 var expired = problem{401, "请重新登录"}
 var missing = problem{404, "项目不存在或已移入回收站"}
@@ -189,6 +190,7 @@ func (s *Server) Handler() http.Handler {
 		add("POST", "/logout", s.logout, 1)
 		add("POST", "/me/password", s.password, 1)
 		add("PATCH", "/me", s.profile, 1)
+		add("POST", "/me/explore", s.explore, 1)
 		add("POST", "/me/avatar", s.setAvatar, 1)
 		add("GET", "/avatars/{id}", s.avatar, 1)
 		add("POST", "/me/revoke", s.revoke, 1)
@@ -198,14 +200,32 @@ func (s *Server) Handler() http.Handler {
 		add("GET", "/activity", s.activity, 2)
 		add("GET", "/catalog", s.catalog, 1)
 		add("GET", "/assets", s.assets, 1)
+		add("GET", "/assets/{id}", s.asset, 1)
 		add("POST", "/folders", s.folder, 1)
+		add("GET", "/folders/{id}/rules", s.rules, 1)
+		add("PUT", "/folders/{id}/rules", s.rules, 2)
+		add("POST", "/groups", s.group, 2)
+		add("PATCH", "/groups/{id}", s.group, 2)
+		add("DELETE", "/groups/{id}", s.group, 2)
+		add("PATCH", "/assets/{id}", s.metadata, 1)
+		add("POST", "/assets/{id}/preview", s.retryPreview, 1)
 		add("PATCH", "/folders/{id}", s.folder, 1)
 		add("POST", "/tags", s.tag, 1)
+		add("PATCH", "/tags/group", s.groupTags, 2)
 		add("PATCH", "/tags/{id}", s.tag, 2)
 		add("DELETE", "/tags/{id}", s.tag, 2)
+		add("GET", "/collections", s.collection, 1)
+		add("GET", "/collections/{id}", s.collection, 1)
+		add("POST", "/collections", s.changeCollection, 1)
+		add("PATCH", "/collections/{id}", s.changeCollection, 1)
+		add("DELETE", "/collections/{id}", s.changeCollection, 1)
+		add("POST", "/collections/{id}/items", s.collectionItems, 1)
 		add("POST", "/batch", s.batch, 1)
+		add("POST", "/batch/names", s.batchNames, 1)
+		add("POST", "/batch/undo", s.undoMoves, 1)
 		add("GET", "/trash", s.trash, 2)
 		add("POST", "/trash", s.restore, 2)
+		add("POST", "/uploads/plan", s.planUploads, 1)
 		add("POST", "/uploads", s.start, 1)
 		add("GET", "/uploads/{id}", s.progress, 1)
 		add("POST", "/uploads/{id}/sign/{n}", s.sign, 1)
@@ -216,13 +236,14 @@ func (s *Server) Handler() http.Handler {
 		add("POST", "/assets/{id}/download", s.download, 1)
 		add("GET", "/assets/{id}/original", s.original, 1)
 		add("POST", "/bundle", s.bundle, 1)
+		add("POST", "/bundles/plan", s.planBundle, 1)
 		add("POST", "/bundles", s.prepareBundle, 1)
 		add("GET", "/bundles/{ticket}", s.takeBundle, 1)
 		add("GET", "/assets/{id}/archive", s.archive, 1)
 		a.NotFound(func(w http.ResponseWriter, r *http.Request) { reply(w, missing) })
 	})
 	static := func(w http.ResponseWriter, r *http.Request) {
-		p := strings.TrimPrefix(r.URL.Path, "/")
+		p := strings.TrimPrefix(strings.TrimPrefix(r.URL.Path, "/folio/"), "/")
 		if p == "" {
 			p = "index.html"
 		}

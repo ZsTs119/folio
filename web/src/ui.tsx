@@ -1,4 +1,4 @@
-import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import * as Pop from '@radix-ui/react-dropdown-menu'
 import { AnimatePresence, motion } from 'motion/react'
@@ -61,11 +61,25 @@ export function Modal({
   close: () => void
   className?: string
 }) {
+  const previous = useRef(document.activeElement)
   return (
     <Dialog.Root open onOpenChange={(v) => !v && close()}>
       <Dialog.Portal>
         <Dialog.Overlay className="shade" />
-        <Dialog.Content aria-describedby={undefined} className={'surface modal ' + className}>
+        <Dialog.Content
+          onCloseAutoFocus={(e) => {
+            const node = previous.current
+            if (node instanceof HTMLElement && node.isConnected) {
+              e.preventDefault()
+              node.focus({ preventScroll: true })
+            }
+          }}
+          onEscapeKeyDown={(e) => {
+            if (e.isComposing || e.keyCode === 229) e.preventDefault()
+          }}
+          aria-describedby={undefined}
+          className={'surface modal ' + className}
+        >
           <Dialog.Title className="sr">{title}</Dialog.Title>
           {children}
         </Dialog.Content>
@@ -81,6 +95,7 @@ export function Prompt({
   submit,
   action = '确认',
   danger = false,
+  scrollBody = false,
 }: {
   title: string
   detail?: string
@@ -89,9 +104,16 @@ export function Prompt({
   submit: () => void
   action?: string
   danger?: boolean
+  scrollBody?: boolean
 }) {
+  const body = (
+    <>
+      {detail && <p className="muted">{detail}</p>}
+      {children}
+    </>
+  )
   return (
-    <Modal title={title} close={close} className="prompt">
+    <Modal title={title} close={close} className={scrollBody ? 'prompt picker-form' : 'prompt'}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -99,8 +121,7 @@ export function Prompt({
         }}
       >
         <h2 aria-hidden>{title}</h2>
-        {detail && <p className="muted">{detail}</p>}
-        {children}
+        {scrollBody ? <div className="picker-fields">{body}</div> : body}
         <footer>
           <button type="button" className="pill" onClick={close}>
             取消
@@ -147,10 +168,12 @@ export function Dropdown({
                 aria-label={text}
                 className={'choice ' + (red ? 'red' : '')}
                 disabled={disabled}
-                onSelect={act}
+                onSelect={() => act?.()}
               >
                 {icon}
-                <span>{text}</span>
+                <span className="ellipsis" title={text}>
+                  {text}
+                </span>
                 {on && <Check size={16} />}
               </Pop.Item>
             </div>

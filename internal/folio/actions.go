@@ -48,6 +48,8 @@ type mutation struct {
 	IDs                         []string
 	Action, Value, Reason, Type string
 	Enabled                     bool
+	Revisions                   map[string]int64
+	Add, Remove                 []string
 }
 
 func (s *Server) batch(w http.ResponseWriter, r *http.Request, u user) error {
@@ -65,9 +67,22 @@ func (s *Server) batch(w http.ResponseWriter, r *http.Request, u user) error {
 		return denied
 	}
 	ctx := r.Context()
+	moves := []moveReceipt{}
 	e := txDo(ctx, s.DB, func(tx pgx.Tx) error {
 		if in.Action == "move" {
 			if e := activeFolder(ctx, tx, in.Value); e != nil {
+				return e
+			}
+		}
+		if !uniqueIDs(in.IDs, 300) {
+			return bad("请重新选择项目")
+		}
+		if in.Action == "tags" {
+			tags := append(append([]string{}, in.Add...), in.Remove...)
+			if !uniqueIDs(tags, 256) {
+				return bad("请检查标签")
+			}
+			if e := validateTerms(ctx, tx, tags, nil); e != nil {
 				return e
 			}
 		}
@@ -83,10 +98,14 @@ func (s *Server) batch(w http.ResponseWriter, r *http.Request, u user) error {
 			}
 			var name, digest, folder, old string
 			var blocked bool
-			e := tx.QueryRow(ctx, `select name,digest,coalesce(folder_id,''),status,exists(select from folio_restrictions x where x.digest=a.digest)
-      from folio_assets a where id=$1 and trashed_at is null for update`, id).Scan(&name, &digest, &folder, &old, &blocked)
+			var revision int64
+			e := tx.QueryRow(ctx, `select name,digest,coalesce(folder_id,''),status,revision,exists(select from folio_restrictions x where x.digest=a.digest)
+      from folio_assets a where id=$1 and trashed_at is null for update`, id).Scan(&name, &digest, &folder, &old, &revision, &blocked)
 			if e != nil {
 				return e
+			}
+			if in.Revisions != nil && in.Revisions[id] != revision {
+				return stale
 			}
 			var detail string
 			switch in.Action {
@@ -116,18 +135,27 @@ func (s *Server) batch(w http.ResponseWriter, r *http.Request, u user) error {
 				if next != name {
 					detail += " · " + next
 				}
-				_, e = tx.Exec(ctx, "update folio_assets set folder_id=nullif($1,''),name=$2,updated_at=now() where id=$3", in.Value, next, id)
+				_, e = tx.Exec(ctx, "update folio_assets set folder_id=nullif($1,''),name=$2,code=coalesce(nullif(code,''),$4),updated_at=now() where id=$3", in.Value, next, id, sourceCode.FindString(name))
+				moves = append(moves, moveReceipt{id, folder, name, in.Value, next, revision + 1})
 			case "rename":
 				if !validName(in.Value) || !strings.EqualFold(filepath.Ext(in.Value), filepath.Ext(name)) {
 					return bad("请输入有效名称并保留原扩展名")
 				}
 				detail = name + " → " + in.Value
-				_, e = tx.Exec(ctx, "update folio_assets set name=$1,updated_at=now() where id=$2", in.Value, id)
+				_, e = tx.Exec(ctx, "update folio_assets set name=$1,code=coalesce(nullif(code,''),$3),updated_at=now() where id=$2", in.Value, id, sourceCode.FindString(name))
 			case "note":
 				if len(in.Value) > 4000 {
 					return bad("备注过长")
 				}
-				_, e = tx.Exec(ctx, "update folio_assets set note=$1,updated_at=now() where id=$2", in.Value, id)
+				// Older clients may still add the first note, but cannot
+				// overwrite an existing one without an edit revision.
+				res, err := tx.Exec(ctx, "update folio_assets set note=$1,updated_at=now() where id=$2 and (revision=$3 or note='')", in.Value, id, in.Revisions[id])
+				if err != nil {
+					return err
+				}
+				if res.RowsAffected() == 0 {
+					return stale
+				}
 			case "favorite":
 				if in.Enabled {
 					_, e = tx.Exec(ctx, "insert into folio_favorites(user_id,asset_id) values($1,$2) on conflict do nothing", u.ID, id)
@@ -138,11 +166,22 @@ func (s *Server) batch(w http.ResponseWriter, r *http.Request, u user) error {
 					return e
 				}
 				continue
+			case "tags":
+				if _, e = tx.Exec(ctx, "delete from folio_asset_tags where asset_id=$1 and tag_id=any($2::text[])", id, in.Remove); e != nil {
+					return e
+				}
+				if _, e = tx.Exec(ctx, "insert into folio_asset_tags(asset_id,tag_id) select $1,k from unnest($2::text[]) k on conflict do nothing", id, in.Add); e != nil {
+					return e
+				}
+				_, e = tx.Exec(ctx, "update folio_assets set updated_at=now() where id=$1", id)
 			case "tag":
 				if in.Enabled {
 					_, e = tx.Exec(ctx, "insert into folio_asset_tags(asset_id,tag_id) values($1,$2) on conflict do nothing", id, in.Value)
 				} else {
 					_, e = tx.Exec(ctx, "delete from folio_asset_tags where asset_id=$1 and tag_id=$2", id, in.Value)
+				}
+				if e == nil {
+					_, e = tx.Exec(ctx, "update folio_assets set updated_at=now() where id=$1", id)
 				}
 			case "status":
 				if blocked {
@@ -157,6 +196,9 @@ func (s *Server) batch(w http.ResponseWriter, r *http.Request, u user) error {
 					}
 					_, e = tx.Exec(ctx, `insert into folio_restrictions(digest,reason,user_id) values($1,$2,$3)
       on conflict(digest) do update set reason=excluded.reason,user_id=excluded.user_id,updated_at=now()`, digest, in.Reason, u.ID)
+					if e == nil {
+						_, e = tx.Exec(ctx, "update folio_assets set updated_at=now() where id=$1", id)
+					}
 				} else {
 					if blocked {
 						if !in.Enabled {
@@ -184,7 +226,7 @@ func (s *Server) batch(w http.ResponseWriter, r *http.Request, u user) error {
 	if e != nil {
 		return e
 	}
-	return ok(w, nil)
+	return ok(w, M{"moves": moves})
 }
 
 func trashTree(ctx context.Context, tx pgx.Tx, id, uid string) error {
@@ -291,7 +333,8 @@ func (s *Server) restore(w http.ResponseWriter, r *http.Request, u user) error {
 					}
 				}
 				_, e = tx.Exec(ctx, `update folio_assets set trashed_at=null,trash_group=null,deleted_by=null,original_path='',
-    name=case when id=$1 then $2 else name end,folder_id=case when id=$1 then nullif($3,'') else folder_id end where trash_group=$1`, id, next, parent)
+    name=case when id=$1 then $2 else name end,folder_id=case when id=$1 then nullif($3,'') else folder_id end,
+    code=case when id=$1 and code='' then $4 else code end where trash_group=$1`, id, next, parent, sourceCode.FindString(name))
 				if e != nil {
 					return e
 				}

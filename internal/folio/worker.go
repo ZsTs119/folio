@@ -131,10 +131,14 @@ func (s *Server) maintenance(ctx context.Context) error {
 type probeResult struct {
 	Streams []struct {
 		Width, Height, Channels int
-		Codec                   string `json:"codec_name"`
-		Kind                    string `json:"codec_type"`
-		Rate                    string `json:"sample_rate"`
-		Flags                   struct {
+		Side                    []struct {
+			Rotation int `json:"rotation"`
+		} `json:"side_data_list"`
+		Tags  struct{ Rotate string } `json:"tags"`
+		Codec string                  `json:"codec_name"`
+		Kind  string                  `json:"codec_type"`
+		Rate  string                  `json:"sample_rate"`
+		Flags struct {
 			Cover int `json:"attached_pic"`
 		} `json:"disposition"`
 	}
@@ -147,7 +151,7 @@ func probe(ctx context.Context, file string) (probeResult, error) {
 	var res probeResult
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	data, e := exec.CommandContext(ctx, "ffprobe", "-v", "error", "-threads", "1", "-protocol_whitelist", "file", "-format_whitelist", formats, "-show_entries", "stream=width,height,codec_name,codec_type,channels,sample_rate:stream_disposition=attached_pic:format=duration", "-of", "json", file).Output()
+	data, e := exec.CommandContext(ctx, "ffprobe", "-v", "error", "-threads", "1", "-protocol_whitelist", "file", "-format_whitelist", formats, "-show_entries", "stream=width,height,codec_name,codec_type,channels,sample_rate:stream_disposition=attached_pic:stream_side_data=rotation:stream_tags=rotate:format=duration", "-of", "json", file).Output()
 	if e != nil {
 		return res, e
 	}
@@ -240,19 +244,33 @@ func (s *Server) preview(ctx context.Context, digest string) error {
 	var width, height int
 	var cover bool
 	details := M{}
+	tracks := 0
 	for _, st := range p.Streams {
-		if st.Kind == "video" && width == 0 {
+		if st.Kind == "video" && (width == 0 || cover && st.Flags.Cover == 0) {
 			width = st.Width
 			height = st.Height
 			cover = st.Flags.Cover == 1
+			rotation, _ := strconv.Atoi(st.Tags.Rotate)
+			for _, side := range st.Side {
+				if side.Rotation != 0 {
+					rotation = side.Rotation
+					break
+				}
+			}
+			if rotation%180 == 90 || rotation%180 == -90 {
+				width, height = height, width
+			}
+			details["rotation"] = rotation
 			details["video"] = st.Codec
 		}
 		if st.Kind == "audio" {
+			tracks++
 			details["codec"] = st.Codec
 			details["rate"] = st.Rate
 			details["channels"] = st.Channels
 		}
 	}
+	details["tracks"] = tracks
 	if width > 32000 || height > 32000 || int64(width)*int64(height) > 100000000 {
 		return errors.New("pixel limit")
 	}

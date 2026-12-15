@@ -158,7 +158,7 @@
   height: 35px;
 }
 .tool-group i,
-.selected-bar > i,
+.selection-actions > i,
 .preview-controls > i {
   width: 1px;
   height: 20px;
@@ -626,8 +626,21 @@ html[data-theme='dark'] .sidebar {
   overflow: auto;
   scrollbar-width: none;
 }
-.selected-bar span {
+.selection-status,
+.selection-actions,
+.selection-tools {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+.selection-status > span {
   font-weight: 550;
+}
+.selection-status > button {
+  gap: 4px;
+}
+.bottom-bar {
+  container: selection / inline-size;
 }
 .selected-bar i {
   margin: 0 9px;
@@ -760,6 +773,8 @@ html[data-theme='dark'] .sidebar {
   user-select: text;
 }
 .tag-line {
+  min-width: 0;
+  max-width: 100%;
   gap: 7px;
   flex-wrap: wrap;
 }
@@ -967,6 +982,8 @@ html[data-theme='dark'] .sidebar {
 }
 .filters .tag-line {
   justify-content: flex-end;
+  max-width: 78%;
+  padding-block: 7px;
 }
 .filters > div > span {
   white-space: nowrap;
@@ -1535,9 +1552,6 @@ select option {
   }
   .nav-main > .nav-row {
     height: 39px;
-  }
-  .filters .tag-line {
-    max-width: 78%;
   }
   .filters > div.dates {
     gap: 3px;

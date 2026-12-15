@@ -19,6 +19,8 @@ import {
   PanelLeft,
 } from 'lucide-react'
 import { api, clock, download, ext, human, run, notify, url, type Asset } from './model'
+import { share } from './links'
+import { Link } from 'lucide-react'
 import { useLib } from './Workspace'
 import { FileThumb, Icon } from './ui'
 import './viewer.css'
@@ -210,7 +212,7 @@ function TextPreview({ file: a, side, restricted }: { file: Asset; side: boolean
 export default function Viewer() {
   const s = useLib()
   const i = s.items.findIndex((v) => v.id === s.viewID)
-  const a = s.items[i]
+  const a = s.visibleItem
   const ref = useRef<HTMLDivElement>(null)
   const player = useRef<HTMLMediaElement | null>(null)
   const strip = useRef<HTMLDivElement>(null)
@@ -220,7 +222,7 @@ export default function Viewer() {
   const [full, setFull] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => {
-    const active = document.activeElement
+    const active = s.returnFocus.current || document.activeElement
     ref.current?.focus({ preventScroll: true })
     return () => {
       if (active instanceof HTMLElement && active.isConnected) active.focus({ preventScroll: true })
@@ -234,8 +236,8 @@ export default function Viewer() {
     const r = el.getBoundingClientRect()
     return r.left + r.width / 2 + 'px ' + (r.top + r.height / 2) + 'px'
   })
-  const doc = ['text', 'zip', 'pdf'].includes(a?.kind)
-  const av = ['audio', 'video'].includes(a?.kind)
+  const doc = ['text', 'zip', 'pdf'].includes(a?.kind || '')
+  const av = ['audio', 'video'].includes(a?.kind || '')
   const blocked = a?.status === 'blocked' && !s.admin
   function wake() {
     hide(false)
@@ -245,11 +247,13 @@ export default function Viewer() {
   }
   function close() {
     s.view('')
+    if (location.hash.startsWith('#/asset/')) history.replaceState(null, '', location.pathname)
   }
   function go(n: number) {
+    if (i < 0) return
     const f = s.items[n]
     if (f) {
-      s.setIDs([f.id])
+      s.seek(null)
       s.view(f.id)
       show(false)
       wake()
@@ -268,6 +272,14 @@ export default function Viewer() {
   }, [a?.id])
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (
+        e.isComposing ||
+        e.defaultPrevented ||
+        e.keyCode === 229 ||
+        s.dialog ||
+        document.querySelector('[role=menu],.modal[role=dialog]')
+      )
+        return
       if (e.key === 'Tab') {
         const controls = Array.from(
           ref.current?.querySelectorAll<HTMLElement>('button:enabled,input:not(:disabled),select') ?? [],
@@ -313,10 +325,11 @@ export default function Viewer() {
   })
   if (!a) return null
   function content() {
+    if (!a) return null
     if (blocked && a.kind === 'pdf') return <Missing file={a} />
     if (a.kind === 'image' && (!blocked || a.variants.includes('medium')))
       return <Picture file={a} restricted={blocked} />
-    if (av && a.variants.includes('preview')) return <Media file={a} target={player} />
+    if (av && a.variants.includes('preview')) return <Media file={a} target={player} start={s.previewTime} />
     if ((av && a.state === 'queued') || (blocked && a.state === 'queued'))
       return (
         <div className="center-state">
@@ -343,7 +356,7 @@ export default function Viewer() {
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.87 }}
-      transition={{ duration: 0.24, ease: [0.21, 0.75, 0.18, 1] }}
+      transition={{ duration: 0.28, ease: [0.21, 0.75, 0.18, 1] }}
       onPointerMove={wake}
       onPointerDown={wake}
     >
@@ -357,9 +370,7 @@ export default function Viewer() {
               <PanelLeft />
             </Icon>
           ) : (
-            <span>
-              {i + 1} / {s.total}
-            </span>
+            <span>{i >= 0 ? i + 1 + ' / ' + s.total : '定位中…'}</span>
           )}
         </div>
         <b className="ellipsis">{a.name}</b>
@@ -369,6 +380,24 @@ export default function Viewer() {
             onClick={() => run(s.batch([a], 'favorite', '', !a.favorite))}
           >
             <Heart fill={a.favorite ? 'currentColor' : 'none'} />
+          </Icon>
+          <Icon
+            title={a.kind === 'video' ? '复制当前时间链接' : '复制站内链接'}
+            data-explore-tip={a.kind === 'video' ? 'time' : undefined}
+            onClick={() => {
+              if (a.kind === 'video' && player.current) s.guide.used('time')
+              run(
+                share(
+                  'asset',
+                  a.id,
+                  a.kind === 'video' && player.current
+                    ? Math.min(player.current.currentTime, Math.max(0, a.duration / 1000 - 0.001))
+                    : undefined,
+                ),
+              )
+            }}
+          >
+            <Link size={20} />
           </Icon>
           <Icon title="信息" onClick={() => show(!info)}>
             <Info />
@@ -418,10 +447,15 @@ export default function Viewer() {
       </div>
       {!doc && (
         <>
-          <Icon className="prev" title="上一项" disabled={i === 0} onClick={() => go(i - 1)}>
+          <Icon className="prev" title="上一项" disabled={i <= 0} onClick={() => go(i - 1)}>
             <ChevronLeft size={30} />
           </Icon>
-          <Icon className="next" title="下一项" disabled={i === s.items.length - 1} onClick={() => go(i + 1)}>
+          <Icon
+            className="next"
+            title="下一项"
+            disabled={i < 0 || i === s.items.length - 1}
+            onClick={() => go(i + 1)}
+          >
             <ChevronRight size={30} />
           </Icon>
           <div ref={strip} className="film">

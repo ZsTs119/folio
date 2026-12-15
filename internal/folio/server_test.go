@@ -89,7 +89,7 @@ func (b *browser) login(account, pw string) {
 	b.post("/login", M{"account": account, "password": pw})
 }
 
-func TestLibraryIntegration(t *testing.T) {
+func isolatedConfig(t *testing.T) Config {
 	// A unique temporary database in an explicit loopback-only cluster. Never a live profile.
 	dir := t.TempDir()
 	pgpass := os.Getenv("FOLIO_CI_KEY")
@@ -112,17 +112,24 @@ func TestLibraryIntegration(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	defer initDB.Close(ctx)
+	t.Cleanup(func() { initDB.Close(ctx) })
 	dbName := "folio_ci_" + randomID()
 	if _, e = initDB.Exec(ctx, "create database "+dbName); e != nil {
 		t.Fatal(e)
 	}
-	defer func() {
+	t.Cleanup(func() {
 		if _, e := initDB.Exec(ctx, "drop database "+dbName); e != nil {
 			t.Error(e)
 		}
-	}()
+	})
 	c.Postgres.Database = dbName
+	return c
+}
+
+func TestLibraryIntegration(t *testing.T) {
+	c := isolatedConfig(t)
+	ctx := context.Background()
+	var e error
 	if e = Migrate(c); e != nil {
 		t.Fatal(e)
 	}
@@ -192,14 +199,14 @@ func TestLibraryIntegration(t *testing.T) {
 	if done, e := s.RunOne(ctx); !done || e != nil {
 		t.Fatal("old avatar cleanup")
 	}
-	interrupted := u.post("/uploads", M{"name": "进度.txt", "bytes": 1, "digest": sum("x")})["id"].(string)
+	interrupted := u.post("/uploads", M{"pending": true, "title": "进度", "source": "合成", "naming": "original", "name": "进度.txt", "bytes": 1, "digest": sum("x")})["id"].(string)
 	a.req("GET", "/uploads/"+interrupted, nil, 404)
 	u.req("POST", "/uploads/"+interrupted+"/sign/1", nil, 409)
 	u.req("POST", "/uploads/"+interrupted+"/finish", nil, 400)
 	u.req("PUT", "/uploads/"+interrupted+"/parts/1", []byte("y"), 200)
 	u.req("POST", "/uploads/"+interrupted+"/finish", nil, 400)
 	u.req("GET", "/uploads/"+interrupted, nil, 404)
-	abandoned := u.post("/uploads", M{"name": "取消.txt", "bytes": 1, "digest": sum("x")})["id"].(string)
+	abandoned := u.post("/uploads", M{"pending": true, "title": "取消", "source": "合成", "naming": "original", "name": "取消.txt", "bytes": 1, "digest": sum("x")})["id"].(string)
 	u.req("DELETE", "/uploads/"+abandoned, nil, 200)
 	u.req("GET", "/uploads/"+abandoned, nil, 404)
 	p := u.post("/folders", M{"name": "品牌片"})["id"].(string)
@@ -212,7 +219,7 @@ func TestLibraryIntegration(t *testing.T) {
 	doc := []byte("海浪拍摄清单")
 	uploadFile := func(name, folder, mode string, data []byte) M {
 		t.Helper()
-		start := M{"name": name, "bytes": len(data), "digest": sum(string(data)), "folder": folder, "mode": mode}
+		start := M{"pending": folder == "", "title": "测试素材", "source": "合成", "naming": "original", "name": name, "bytes": len(data), "digest": sum(string(data)), "folder": folder, "mode": mode}
 		task := u.post("/uploads", start)
 		if task["conflict"] != nil || task["state"] == "done" {
 			return task

@@ -20,7 +20,8 @@ LEFT JOIN folio_restrictions r ON r.digest=a.digest WHERE a.id=$1;
 SELECT object_key,mime,bytes FROM folio_asset_variants WHERE digest=$1 AND variant=$2;
 
 -- name: ListTags :many
-SELECT id,name,color FROM folio_tags ORDER BY created_at;
+SELECT id,name,color,coalesce(group_id,'')::text AS "group",position,revision
+FROM folio_tags ORDER BY position,created_at,id;
 
 -- name: ClaimJob :one
 UPDATE folio_jobs SET run_at=now()+interval '45 minutes', attempts=attempts+1

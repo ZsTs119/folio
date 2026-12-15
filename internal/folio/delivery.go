@@ -55,7 +55,7 @@ func (s *Server) download(w http.ResponseWriter, r *http.Request, u user) error 
 			return e
 		}
 	}
-	return ok(w, M{"url": out})
+	return ok(w, M{"url": out, "bytes": a.Bytes, "name": a.Name})
 }
 func (s *Server) original(w http.ResponseWriter, r *http.Request, u user) error {
 	a, e := s.getFile(r.Context(), param(r, "id"), u, true)
@@ -209,14 +209,14 @@ func (s *Server) stream(w http.ResponseWriter, r *http.Request, key, m string, n
 type bundleTicket struct {
 	session string
 	expires time.Time
-	ids     []string
+	request bundleRequest
 }
 type bundleQueue struct {
 	mu      sync.Mutex
 	tickets map[string]bundleTicket
 }
 
-func (q *bundleQueue) save(session string, ids []string) (string, error) {
+func (q *bundleQueue) save(session string, request bundleRequest) (string, error) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	if q.tickets == nil {
@@ -232,75 +232,74 @@ func (q *bundleQueue) save(session string, ids []string) (string, error) {
 		return "", problem{429, "下载任务繁忙，请稍后重试"}
 	}
 	key := randomID()
-	q.tickets[key] = bundleTicket{session, now.Add(90 * time.Second), ids}
+	q.tickets[key] = bundleTicket{session, now.Add(90 * time.Second), request}
 	return key, nil
 }
-func (q *bundleQueue) take(key, session string) ([]string, error) {
+func (q *bundleQueue) take(key, session string) (bundleRequest, error) {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	t, ok := q.tickets[key]
 	if !ok || session != t.session || session == "" {
-		return nil, missing
+		return bundleRequest{}, missing
 	}
 	delete(q.tickets, key)
 	if !t.expires.After(time.Now()) {
-		return nil, problem{410, "下载已过期，请重新选择"}
+		return bundleRequest{}, problem{410, "下载已过期，请重新选择"}
 	}
-	return t.ids, nil
+	return t.request, nil
 }
-func (s *Server) bundleAssets(ctx context.Context, u user, ids []string) ([]store.AssetObjectRow, error) {
-	if len(ids) == 0 || len(ids) > 100 {
+func (s *Server) bundleAssets(ctx context.Context, u user, request bundleRequest) ([]packageFile, error) {
+	if len(request.IDs) == 0 || len(request.IDs) > 100 {
 		return nil, bad("每批最多下载 100 项")
 	}
-	list := make([]store.AssetObjectRow, 0, len(ids))
-	seen := map[string]bool{}
+	files, e := s.packageFiles(ctx, u, request)
+	if e != nil {
+		return nil, e
+	}
+	if len(files) != len(request.IDs) {
+		return nil, missing
+	}
 	var size int64
-	for _, id := range ids {
-		if seen[id] || len(id) != 32 {
-			return nil, bad("请重新选择文件")
+	for _, v := range files {
+		if v.Restricted {
+			return nil, denied
 		}
-		seen[id] = true
-		a, e := s.getFile(ctx, id, u, true)
-		if e != nil {
-			return nil, e
-		}
-		size += a.Bytes
-		if size > 10<<30 {
+		size += v.Bytes
+		if size > packLimit {
 			return nil, bad("打包总量超过 10 GiB，请分批下载")
 		}
-		list = append(list, a)
 	}
-	return list, nil
+	return files, nil
 }
 func (s *Server) prepareBundle(w http.ResponseWriter, r *http.Request, u user) error {
-	var in struct{ IDs []string }
+	var in bundleRequest
 	if e := read(r, &in); e != nil {
 		return e
 	}
-	if _, e := s.bundleAssets(r.Context(), u, in.IDs); e != nil {
+	if _, e := s.bundleAssets(r.Context(), u, in); e != nil {
 		return e
 	}
-	ticket, e := s.downloads.save(sessionKey(r), in.IDs)
+	ticket, e := s.downloads.save(sessionKey(r), in)
 	if e != nil {
 		return e
 	}
 	return ok(w, M{"url": Base + "/bundles/" + ticket})
 }
 func (s *Server) takeBundle(w http.ResponseWriter, r *http.Request, u user) error {
-	ids, e := s.downloads.take(param(r, "ticket"), sessionKey(r))
+	request, e := s.downloads.take(param(r, "ticket"), sessionKey(r))
 	if e != nil {
 		return e
 	}
-	return s.streamBundle(w, r, u, ids)
+	return s.streamBundle(w, r, u, request)
 }
 func (s *Server) bundle(w http.ResponseWriter, r *http.Request, u user) error {
-	var in struct{ IDs []string }
+	var in bundleRequest
 	if e := read(r, &in); e != nil {
 		return e
 	}
-	return s.streamBundle(w, r, u, in.IDs)
+	return s.streamBundle(w, r, u, in)
 }
-func (s *Server) streamBundle(w http.ResponseWriter, r *http.Request, u user, ids []string) error {
+func (s *Server) streamBundle(w http.ResponseWriter, r *http.Request, u user, request bundleRequest) error {
 	select {
 	case s.heavy <- struct{}{}:
 		defer func() { <-s.heavy }()
@@ -308,7 +307,7 @@ func (s *Server) streamBundle(w http.ResponseWriter, r *http.Request, u user, id
 		return problem{429, "下载任务繁忙，请稍后再试"}
 	}
 	ctx := r.Context()
-	list, e := s.bundleAssets(ctx, u, ids)
+	list, e := s.bundleAssets(ctx, u, request)
 	if e != nil {
 		return e
 	}
@@ -328,19 +327,21 @@ func (s *Server) streamBundle(w http.ResponseWriter, r *http.Request, u user, id
 	z := zip.NewWriter(w)
 	names := map[string]bool{}
 	for _, a := range list {
-		if _, e := s.getFile(ctx, a.ID, u, true); e != nil {
+		object, err := s.getFile(ctx, a.ID, u, true)
+		if err != nil || object.Name != a.Name {
 			panic(http.ErrAbortHandler)
 		}
-		n := a.Name
+		n := archiveName(a)
+		dir, name := path.Split(n)
 		for j := 2; names[strings.ToLower(n)]; j++ {
-			n = fmt.Sprintf("(%d) %s", j, a.Name)
+			n = dir + fmt.Sprintf("(%d) %s", j, name)
 		}
 		names[strings.ToLower(n)] = true
 		part, e := z.CreateHeader(&zip.FileHeader{Name: n, Method: zip.Store})
 		if e != nil {
 			panic(http.ErrAbortHandler)
 		}
-		f, e := s.Objects.Open(ctx, a.ObjectKey, "")
+		f, e := s.Objects.Open(ctx, object.ObjectKey, "")
 		if e != nil {
 			panic(http.ErrAbortHandler)
 		}

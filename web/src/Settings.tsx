@@ -1,3 +1,4 @@
+import { Choice } from './Choices'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -47,7 +48,11 @@ export default function Settings() {
   const [tab, set] = useState<Tab>('profile')
   const close = () => s.setSettings(false)
   const link = (key: Tab, icon: React.ReactNode) => (
-    <button className={'nav-row ' + (key === tab ? 'current' : '')} onClick={() => set(key)}>
+    <button
+      className={'nav-row ' + (key === tab ? 'current' : '')}
+      aria-current={key === tab ? 'page' : undefined}
+      onClick={() => set(key)}
+    >
       {icon}
       {entries[key]}
     </button>
@@ -58,24 +63,28 @@ export default function Settings() {
         <Icon title="关闭设置" onClick={close}>
           <X size={21} />
         </Icon>
-        <button className="account-button" onClick={() => set('profile')}>
-          <Avatar person={s.user} size={59} />
-          <span>
-            <b className="ellipsis">{s.user.name}</b>
-            <small>{s.admin ? '管理员' : '成员'}</small>
-          </span>
-        </button>
-        <small>个人</small>
-        {link('profile', <User />)}
-        {link('look', <Brush />)}
-        {link('security', <Shield />)}
-        {s.admin && (
-          <>
-            <small>团队</small>
-            {link('members', <Users />)}
-            {link('activity', <Clock3 />)}
-          </>
-        )}
+        <nav aria-label="设置分类">
+          <button className="account-button" onClick={() => set('profile')}>
+            <Avatar person={s.user} size={59} />
+            <span>
+              <b className="ellipsis" title={s.user.name}>
+                {s.user.name}
+              </b>
+              <small>{s.admin ? '管理员' : '成员'}</small>
+            </span>
+          </button>
+          <small>个人</small>
+          {link('profile', <User />)}
+          {link('look', <Brush />)}
+          {link('security', <Shield />)}
+          {s.admin && (
+            <>
+              <small>团队</small>
+              {link('members', <Users />)}
+              {link('activity', <Clock3 />)}
+            </>
+          )}
+        </nav>
       </aside>
       <main key={tab}>
         <h1>{entries[tab]}</h1>
@@ -214,6 +223,7 @@ function EditAvatar({ close }: { close: () => void }) {
             title={c}
             aria-label={c}
             className={n === color && !photo ? 'color-on' : ''}
+            aria-pressed={n === color && !photo}
             onClick={() => {
               choose(n)
               set('')
@@ -294,18 +304,12 @@ function Appearance() {
       </div>
       <div className="setting">
         <h3>登录壁纸</h3>
-        <select
-          aria-label="登录壁纸"
+        <Choice
+          label="登录壁纸"
+          options={{ auto: '跟随时间', ...Object.fromEntries(choices.map((f) => [f, schedule[f]])) }}
           value={p.wallpaper || 'auto'}
-          onChange={(e) => run(prefs({ wallpaper: e.target.value as Scene | 'auto' }))}
-        >
-          <option value="auto">跟随时间</option>
-          {choices.map((f) => (
-            <option key={f} value={f}>
-              {schedule[f]}
-            </option>
-          ))}
-        </select>
+          set={(v) => run(prefs({ wallpaper: v as Scene | 'auto' }))}
+        />
       </div>
       <div className="theme-grid wall-grid">
         {choices.map((f) => (
@@ -327,6 +331,16 @@ function Appearance() {
           role="switch"
           checked={!!p.reduce}
           onChange={(e) => run(prefs({ reduce: e.target.checked }))}
+        />
+      </label>
+      <label className="setting">
+        <h3>显示使用提示</h3>
+        <input
+          type="checkbox"
+          role="switch"
+          checked={!p.hideTips}
+          disabled={busy}
+          onChange={(e) => run(prefs({ hideTips: !e.target.checked }))}
         />
       </label>
     </div>
@@ -421,6 +435,9 @@ function Members() {
   const data = useQuery({ queryKey: ['library', 'members'], queryFn: () => api<Member[]>('/members') })
   const [q, set] = useState('')
   const [edit, change] = useState<{ mode: 'add' | 'edit' | 'toggle' | 'reset'; member?: Member }>()
+  const visible = data.data?.filter((v) =>
+    (v.name + v.account).toLowerCase().includes(q.trim().toLowerCase()),
+  )
   return (
     <>
       <button className="pill add-user" onClick={() => change({ mode: 'add' })}>
@@ -429,10 +446,15 @@ function Members() {
       </button>
       <label className="field settings-search">
         <Search size={18} />
-        <input value={q} onChange={(e) => set(e.target.value)} placeholder="搜索姓名或账号" />
+        <input
+          value={q}
+          onChange={(e) => set(e.target.value)}
+          aria-label="搜索姓名或账号"
+          placeholder="搜索姓名或账号"
+        />
       </label>
       <div className="settings-table">
-        <div className="member-row muted">
+        <div className="member-row muted settings-columns">
           <span>成员</span>
           <span>账号</span>
           <span>角色</span>
@@ -443,46 +465,53 @@ function Members() {
             载入失败，重试
           </button>
         )}
-        {data.data
-          ?.filter((v) => (v.name + v.account).toLowerCase().includes(q.trim().toLowerCase()))
-          .map((v) => (
-            <div key={v.id} className={'member-row ' + (v.disabled ? 'muted' : '')}>
-              <span className="row">
-                <Avatar person={v} size={37} />
-                <span className="ellipsis">{v.name}</span>
+        {visible?.length === 0 && (
+          <p role="status" className="list-empty muted">
+            没有找到匹配的成员
+          </p>
+        )}
+        {visible?.map((v) => (
+          <div key={v.id} className={'member-row ' + (v.disabled ? 'muted' : '')}>
+            <span className="row member-identity">
+              <Avatar person={v} size={37} />
+              <span className="ellipsis" title={v.name}>
+                {v.name}
               </span>
-              <span className="ellipsis selectable">{v.account}</span>
-              <span>{v.role === 'admin' ? '管理员' : '成员'}</span>
-              <span>
-                <i className={'led ' + (v.disabled ? 'off' : '')} />
-                {v.disabled ? '已禁用' : '正常'}
-              </span>
-              {s.user.id !== v.id && (
-                <Dropdown
-                  label={'管理 ' + v.name}
-                  trigger={<MoreHorizontal size={20} />}
-                  options={[
-                    {
-                      text: '修改资料与角色…',
-                      icon: <Pencil size={17} />,
-                      do: () => change({ mode: 'edit', member: v }),
-                    },
-                    {
-                      text: '重置密码…',
-                      icon: <KeyRound size={17} />,
-                      do: () => change({ mode: 'reset', member: v }),
-                    },
-                    {
-                      text: v.disabled ? '启用账号' : '禁用账号',
-                      red: !v.disabled,
-                      line: true,
-                      do: () => change({ mode: 'toggle', member: v }),
-                    },
-                  ]}
-                />
-              )}
-            </div>
-          ))}
+            </span>
+            <span className="ellipsis selectable member-account" title={v.account}>
+              {v.account}
+            </span>
+            <span className="member-role">{v.role === 'admin' ? '管理员' : '成员'}</span>
+            <span className="member-status">
+              <i className={'led ' + (v.disabled ? 'off' : '')} />
+              {v.disabled ? '已禁用' : '正常'}
+            </span>
+            {s.user.id !== v.id && (
+              <Dropdown
+                label={'管理 ' + v.name}
+                trigger={<MoreHorizontal size={20} />}
+                options={[
+                  {
+                    text: '修改资料与角色…',
+                    icon: <Pencil size={17} />,
+                    do: () => change({ mode: 'edit', member: v }),
+                  },
+                  {
+                    text: '重置密码…',
+                    icon: <KeyRound size={17} />,
+                    do: () => change({ mode: 'reset', member: v }),
+                  },
+                  {
+                    text: v.disabled ? '启用账号' : '禁用账号',
+                    red: !v.disabled,
+                    line: true,
+                    do: () => change({ mode: 'toggle', member: v }),
+                  },
+                ]}
+              />
+            )}
+          </div>
+        ))}
       </div>
       {edit && <EditUser {...edit} close={() => change(undefined)} />}
     </>
@@ -580,10 +609,12 @@ function EditUser({
             value={name}
             onChange={(e) => label(e.target.value)}
           />
-          <select aria-label="成员角色" value={role} onChange={(e) => pick(e.target.value as Member['role'])}>
-            <option value="member">普通成员</option>
-            <option value="admin">管理员</option>
-          </select>
+          <Choice
+            label="成员角色"
+            options={{ member: '普通成员', admin: '管理员' }}
+            value={role}
+            set={(v) => pick(v as Member['role'])}
+          />
         </>
       )}
       {(mode === 'reset' || mode === 'add') && (
@@ -614,7 +645,13 @@ const actions: Record<string, string> = {
   expire: '到期清理',
   tag: '标签',
   createFolder: '新建文件夹',
-  note: '修改备注',
+  note: '修改素材说明',
+  tags: '批量标签',
+  rules: '上传规则',
+  group: '标签分组',
+  folderInfo: '文件夹信息',
+  preview: '预览重试',
+  collection: '团队选集',
   createUser: '添加成员',
   editUser: '修改账号',
   disableUser: '禁用账号',
@@ -648,31 +685,23 @@ function History() {
           <Search size={16} />
           <input placeholder="搜索文件名" value={q} onChange={(e) => set(e.target.value)} />
         </label>
-        <select aria-label="按成员筛选" value={who} onChange={(e) => person(e.target.value)}>
-          <option value="">全部成员</option>
-          {tree.people.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-        <select aria-label="按操作筛选" value={action} onChange={(e) => pick(e.target.value)}>
-          <option value="">全部操作</option>
-          {Object.entries(actions).map(([v, k]) => (
-            <option key={v} value={v}>
-              {k}
-            </option>
-          ))}
-        </select>
-        <select aria-label="按时间筛选" value={days} onChange={(e) => interval(e.target.value)}>
-          <option value="0">全部时间</option>
-          <option value="1">今天</option>
-          <option value="7">近 7 天</option>
-          <option value="30">近 30 天</option>
-        </select>
+        <Choice
+          label="按成员筛选"
+          options={{ '': '全部成员', ...Object.fromEntries(tree.people.map((p) => [p.id, p.name])) }}
+          value={who}
+          set={person}
+          people={tree.people}
+        />
+        <Choice label="按操作筛选" options={{ '': '全部操作', ...actions }} value={action} set={pick} />
+        <Choice
+          label="按时间筛选"
+          options={{ '0': '全部时间', '1': '今天', '7': '近 7 天', '30': '近 30 天' }}
+          value={days}
+          set={interval}
+        />
       </div>
       <div className="settings-table">
-        <div className="activity-row muted">
+        <div className="activity-row muted settings-columns">
           <span>时间</span>
           <span>成员</span>
           <span>操作</span>
@@ -687,6 +716,7 @@ function History() {
             <div key={v.id}>
               <button
                 className={'activity-row ' + (on ? 'chosen' : '')}
+                aria-expanded={on}
                 onClick={() => expand(on ? 0 : v.id)}
               >
                 <time className="muted">
@@ -698,12 +728,16 @@ function History() {
                     hour12: false,
                   })}
                 </time>
-                <span className="row">
+                <span className="row activity-person">
                   {p && <Avatar person={p} size={28} />}
-                  <span className="ellipsis">{p?.name}</span>
+                  <span className="ellipsis" title={p?.name}>
+                    {p?.name}
+                  </span>
                 </span>
-                <span>{actions[v.action] || v.action}</span>
-                <span className="ellipsis">{v.name}</span>
+                <span className="activity-kind">{actions[v.action] || v.action}</span>
+                <span className="ellipsis activity-subject" title={v.name}>
+                  {v.name}
+                </span>
                 {on ? <ChevronDown size={17} /> : <ChevronRight size={17} />}
               </button>
               {on && (

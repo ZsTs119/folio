@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io"
 	"net/http"
 	"path/filepath"
@@ -13,9 +14,11 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type upload struct {
+	Plan                                                    uploadPlan
 	ID, UID, Key, Multi, Digest, Name, Folder, State, Asset string
 	Bytes, Chunk                                            int64
 }
@@ -23,10 +26,10 @@ type upload struct {
 func (t upload) count() int            { return int((t.Bytes + t.Chunk - 1) / t.Chunk) }
 func (t upload) chunkSize(n int) int64 { return min(t.Chunk, t.Bytes-int64(n-1)*t.Chunk) }
 
-const uploadCols = "id,user_id,object_key,multipart_id,digest,name,folder_id,state,coalesce(asset_id,''),bytes,part_size"
+const uploadCols = "id,user_id,object_key,multipart_id,digest,name,folder_id,state,coalesce(asset_id,''),bytes,part_size,plan"
 
 func (t *upload) scan(row pgx.Row) error {
-	return row.Scan(&t.ID, &t.UID, &t.Key, &t.Multi, &t.Digest, &t.Name, &t.Folder, &t.State, &t.Asset, &t.Bytes, &t.Chunk)
+	return row.Scan(&t.ID, &t.UID, &t.Key, &t.Multi, &t.Digest, &t.Name, &t.Folder, &t.State, &t.Asset, &t.Bytes, &t.Chunk, &t.Plan)
 }
 func (s *Server) getUpload(r *http.Request, u user) (upload, error) {
 	var t upload
@@ -40,68 +43,108 @@ func (t upload) info(direct bool) M {
 var shaRX = regexp.MustCompile("^[a-f0-9]{64}$")
 
 func (s *Server) start(w http.ResponseWriter, r *http.Request, u user) error {
-	var in struct {
-		Name, Digest, Folder, Relative, Mode string
-		Bytes                                int64
-	}
+	var in uploadInput
 	if e := read(r, &in); e != nil {
 		return e
 	}
-	if in.Mode != "" && in.Mode != "keep" {
-		return bad("无效的上传方式")
-	}
-	if !shaRX.MatchString(in.Digest) || in.Bytes < 1 || in.Bytes > s.C.MaxBytes || !validName(in.Name) {
-		return bad("请检查文件名、大小和校验值")
-	}
 	ctx := r.Context()
 	var result M
-	var folder string
+	t := upload{ID: randomID(), UID: u.ID, Digest: in.Digest, Folder: in.Folder, Name: in.Name, State: "open", Bytes: in.Bytes, Chunk: 16 << 20}
+	t.Key = "originals/" + t.ID[:2] + "/" + t.ID
 	e := txDo(ctx, s.DB, func(tx pgx.Tx) error {
-		var e error
-		folder, e = ensureFolders(ctx, tx, u.ID, in.Folder, in.Relative)
+		var old upload
+		var err error
+		if in.ItemKey != "" {
+			err = old.scan(tx.QueryRow(ctx, "select "+uploadCols+" from folio_uploads where user_id=$1 and item_key=$2 for update", u.ID, in.ItemKey))
+		} else {
+			err = old.scan(tx.QueryRow(ctx, "select "+uploadCols+` from folio_uploads where user_id=$1 and folder_id=$2 and name=$3 and digest=$4 and bytes=$5 and state='open' and item_key='' and coalesce(plan->'input'->>'relative','')=$6 order by touched_at desc limit 1 for update`, u.ID, in.Folder, in.Name, in.Digest, in.Bytes, in.Relative))
+		}
+		if err != nil && err != pgx.ErrNoRows {
+			return err
+		}
+		if err == nil {
+			if old.Digest != in.Digest || old.Bytes != in.Bytes || old.State == "cancelled" || old.Plan.Input.Name != "" && old.Plan.Input.Name != in.Name {
+				return problem{409, "与原任务不符，请重新选择同一文件"}
+			}
+			if old.State == "done" {
+				result = old.info(s.directAllowed(r))
+				result["reused"] = old.Key == "reuse/"+old.ID
+				return nil
+			}
+		}
+		p, e := s.planOne(ctx, tx, in, true, nil)
 		if e != nil {
 			return e
 		}
-		var t upload
-		e = t.scan(tx.QueryRow(ctx, "select "+uploadCols+` from folio_uploads where user_id=$1 and folder_id=$2 and name=$3 and digest=$4 and bytes=$5 and state='open' order by touched_at desc limit 1`, u.ID, folder, in.Name, in.Digest, in.Bytes))
-		if e == nil {
-			result = t.info(s.directAllowed(r))
-			return nil
+		if len(p.Missing) > 0 {
+			return bad("请补充或调整：" + strings.Join(p.Missing, "、"))
 		}
-		if e != pgx.ErrNoRows {
-			return e
-		}
-		var existing, id, existingFolder string
-		e = tx.QueryRow(ctx, `select id,name,coalesce(folder_id,'') from folio_assets where digest=$1 and trashed_at is null order by (coalesce(folder_id,'')=$2) desc limit 1`, in.Digest, folder).Scan(&id, &existing, &existingFolder)
-		if e != nil && e != pgx.ErrNoRows {
-			return e
-		}
-		next, e := uniqueName(ctx, tx, folder, in.Name, false)
-		if e != nil {
-			return e
-		}
-		if id != "" && in.Mode != "keep" {
-			p, err := trail(ctx, tx, existingFolder)
-			if err != nil {
-				return err
+		// A confirmed name collision only authorizes numbering. If another
+		// session has since inserted the digest, ask again before reusing it.
+		if p.Conflict == "same" && in.Mode != "keep" {
+			result = p.conflictInfo()
+			if err == nil {
+				result["id"] = old.ID
 			}
-			result = M{"conflict": "same", "existing": id, "existingName": existing, "path": p, "next": next, "folder": folder}
 			return nil
 		}
-		if next != in.Name && in.Mode != "keep" {
-			result = M{"conflict": "name", "next": next, "folder": folder}
-			return nil
+		if p.Conflict != "same" && p.Input.Mode == "keep" {
+			p.Input.Mode = "number"
 		}
-		if id != "" {
-			var matches bool
-			if e = tx.QueryRow(ctx, "select bytes=$1 from folio_blobs where digest=$2", in.Bytes, in.Digest).Scan(&matches); e != nil || !matches {
-				return bad("校验与原件不一致")
-			}
-			id = randomID()
-			if e = createAsset(ctx, tx, id, folder, next, in.Digest, u.ID); e != nil {
+		t.Plan = p.uploadPlan
+		// V1.0 stored the fully resolved destination before the first part.
+		// Adopt only an exact, owner-scoped match after validating today's rules.
+		if err == pgx.ErrNoRows && in.ItemKey != "" {
+			dest, suffix, e := plannedFolder(ctx, tx, in)
+			if e != nil {
 				return e
 			}
-			result = M{"state": "done", "asset": id, "name": next, "reused": true}
+			if len(suffix) == 0 {
+				err = old.scan(tx.QueryRow(ctx, "select "+uploadCols+` from folio_uploads where user_id=$1 and folder_id=$2 and name=$3 and digest=$4 and bytes=$5
+             and item_key='' and state='open' and plan='{}'::jsonb order by touched_at desc limit 1 for update`, u.ID, dest, in.Name, in.Digest, in.Bytes))
+				if err != nil && err != pgx.ErrNoRows {
+					return err
+				}
+			}
+		}
+		if err == nil {
+			old.Plan = t.Plan
+			if _, e = tx.Exec(ctx, "update folio_uploads set plan=$2,folder_id=$3,item_key=$4,touched_at=now() where id=$1", old.ID, old.Plan, in.Folder, in.ItemKey); e != nil {
+				return e
+			}
+			old.Folder = in.Folder
+			result = old.info(s.directAllowed(r))
+			return nil
+		}
+		if p.Conflict == "name" && in.Mode == "" {
+			result = p.conflictInfo()
+			return nil
+		}
+		if p.Existing != "" {
+			var matches bool
+			if e = tx.QueryRow(ctx, "select bytes=$1 from folio_blobs where digest=$2", in.Bytes, in.Digest).Scan(&matches); e != nil {
+				return e
+			}
+			if !matches {
+				return bad("校验与原件不一致")
+			}
+			t.State = "done"
+			t.Asset = randomID()
+			t.Name = p.Next
+			t.Key = "reuse/" + t.ID
+			if t.Folder, e = ensureFolders(ctx, tx, u.ID, in.Folder, in.Relative, in.Pending); e != nil {
+				return e
+			}
+			if e = createAsset(ctx, tx, t); e != nil {
+				return e
+			}
+			if in.ItemKey != "" {
+				if e = saveUpload(ctx, tx, t); e != nil {
+					return e
+				}
+			}
+			result = t.info(s.directAllowed(r))
+			result["reused"] = true
 			return nil
 		}
 		var active int
@@ -119,29 +162,51 @@ func (s *Server) start(w http.ResponseWriter, r *http.Request, u user) error {
 	if result != nil {
 		return ok(w, result)
 	}
-	id := randomID()
-	t := upload{ID: id, UID: u.ID, Digest: in.Digest, Folder: folder, Name: in.Name, Key: "originals/" + id[:2] + "/" + id, State: "open", Bytes: in.Bytes, Chunk: 16 << 20}
 	if t.Multi, e = s.Objects.Start(ctx, t.Key); e != nil {
 		return e
 	}
-	_, e = s.DB.Exec(ctx, `insert into folio_uploads(id,user_id,object_key,multipart_id,digest,name,folder_id,bytes,part_size,mode) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, id, u.ID, t.Key, t.Multi, t.Digest, t.Name, t.Folder, t.Bytes, t.Chunk, in.Mode)
-	if e != nil {
+	if e = saveUpload(ctx, s.DB, t); e != nil {
 		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 		defer cancel()
 		_ = s.Objects.Abort(cleanup, t)
+		var pg *pgconn.PgError
+		if errors.As(e, &pg) && pg.Code == "23505" && in.ItemKey != "" {
+			var old upload
+			if old.scan(s.DB.QueryRow(ctx, "select "+uploadCols+" from folio_uploads where user_id=$1 and item_key=$2", u.ID, in.ItemKey)) == nil && old.Digest == t.Digest && old.Bytes == t.Bytes && old.Plan.Input.Name == in.Name {
+				return ok(w, old.info(s.directAllowed(r)))
+			}
+		}
 		return e
 	}
 	return ok(w, t.info(s.directAllowed(r)))
 }
-func createAsset(ctx context.Context, tx pgx.Tx, id, folder, name, digest, uid string) error {
-	if _, e := tx.Exec(ctx, "insert into folio_assets(id,folder_id,name,digest,owner_id) values($1,nullif($2,''),$3,$4,$5)", id, folder, name, digest, uid); e != nil {
+func saveUpload(ctx context.Context, db interface {
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+}, t upload) error {
+	_, e := db.Exec(ctx, `insert into folio_uploads(id,user_id,object_key,multipart_id,digest,name,folder_id,bytes,part_size,mode,item_key,plan,state,asset_id)
+ values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,nullif($14,''))`, t.ID, t.UID, t.Key, t.Multi, t.Digest, t.Name, t.Folder, t.Bytes, t.Chunk, t.Plan.Input.Mode, t.Plan.Input.ItemKey, t.Plan, t.State, t.Asset)
+	return e
+}
+func createAsset(ctx context.Context, tx pgx.Tx, t upload) error {
+	in := t.Plan.Input
+	code := sourceCode.FindString(in.Name)
+	if code == "" {
+		if e := tx.QueryRow(ctx, "select 'F-'||nextval('folio_asset_number')::text").Scan(&code); e != nil {
+			return e
+		}
+	}
+	if _, e := tx.Exec(ctx, `insert into folio_assets(id,folder_id,name,digest,owner_id,original_name,title,source,code,status)
+ values($1,nullif($2,''),$3,$4,$5,$6,$7,$8,$9,$10)`, t.Asset, t.Folder, t.Name, t.Digest, t.UID, in.Name, in.Title, in.Source, code, t.Plan.Status); e != nil {
 		return e
 	}
-	path, e := trail(ctx, tx, folder)
+	if _, e := tx.Exec(ctx, "insert into folio_asset_tags(asset_id,tag_id) select $1,k from unnest($2::text[]) k", t.Asset, in.Tags); e != nil {
+		return e
+	}
+	location, e := trail(ctx, tx, t.Folder)
 	if e != nil {
 		return e
 	}
-	return audit(ctx, tx, uid, "upload", id, name, path)
+	return audit(ctx, tx, t.UID, "upload", t.Asset, t.Name, location)
 }
 func (s *Server) progress(w http.ResponseWriter, r *http.Request, u user) error {
 	t, e := s.getUpload(r, u)
@@ -152,14 +217,13 @@ func (s *Server) progress(w http.ResponseWriter, r *http.Request, u user) error 
 	parts := []int{}
 	if t.State == "open" {
 		ps, e := s.Objects.parts(r.Context(), t)
-		if e != nil {
-			// A previous finalize call may already have assembled a complete object.
-			if !s.Objects.assembled(r.Context(), t) {
-				return e
-			}
+		if (e != nil || len(ps) == 0) && s.Objects.assembled(r.Context(), t) {
+			// A previous finalize may have assembled the bytes before a rule conflict.
 			for i := 1; i <= t.count(); i++ {
 				parts = append(parts, i)
 			}
+		} else if e != nil {
+			return e
 		} else {
 			for _, p := range ps {
 				parts = append(parts, p.PartNumber)
@@ -309,6 +373,7 @@ func (s *Server) finish(w http.ResponseWriter, r *http.Request, u user) error {
 		return bad("文件校验失败，请重新选择")
 	}
 	kind, mime := mediaType(t.Name, head)
+	var conflict M
 	e = txDo(ctx, s.DB, func(tx pgx.Tx) error {
 		if e := t.scan(tx.QueryRow(ctx, "select "+uploadCols+" from folio_uploads where id=$1 for update", t.ID)); e != nil {
 			return e
@@ -319,12 +384,33 @@ func (s *Server) finish(w http.ResponseWriter, r *http.Request, u user) error {
 		if t.State != "open" {
 			return bad("上传已取消")
 		}
-		if e := activeFolder(ctx, tx, t.Folder); e != nil {
+		input := t.Plan.Input
+		if input.Name == "" {
+			// A V1.0 in-flight transfer has no stored plan. Do not rewrite its
+			// name or infer missing facts. Require a fresh review if needed.
+			input = uploadInput{Name: t.Name, Bytes: t.Bytes, Digest: t.Digest, Folder: t.Folder, Naming: "original"}
+		}
+		p, e := s.planOne(ctx, tx, input, true, nil)
+		if e != nil {
 			return e
 		}
-		var valid bool
-		if e := tx.QueryRow(ctx, "select exists(select from folio_users where id=$1 and not disabled)", u.ID).Scan(&valid); e != nil || !valid {
-			return denied
+		if len(p.Missing) > 0 {
+			return problem{409, "请重新整理：" + strings.Join(p.Missing, "、")}
+		}
+		if p.Conflict == "same" && input.Mode != "keep" {
+			// The verified bytes are still private and resumable. Do not create
+			// the directory or a second asset until the uploader opts in.
+			conflict = p.conflictInfo()
+			conflict["id"] = t.ID
+			return nil
+		}
+		t.Plan = p.uploadPlan
+		t.Name = p.Next
+		if t.Folder, e = ensureFolders(ctx, tx, u.ID, input.Folder, input.Relative, input.Pending); e != nil {
+			return e
+		}
+		if e = activeSession(ctx, tx, r, u); e != nil {
+			return e
 		}
 		res, e := tx.Exec(ctx, `insert into folio_blobs(digest,object_key,bytes,mime,kind) values($1,$2,$3,$4,$5) on conflict(digest) do nothing`, t.Digest, t.Key, t.Bytes, mime, kind)
 		if e != nil {
@@ -339,19 +425,19 @@ func (s *Server) finish(w http.ResponseWriter, r *http.Request, u user) error {
 				return e
 			}
 		}
-		if t.Name, e = uniqueName(ctx, tx, t.Folder, t.Name, false); e != nil {
-			return e
-		}
 		t.Asset = randomID()
 		t.State = "done"
-		if e = createAsset(ctx, tx, t.Asset, t.Folder, t.Name, t.Digest, u.ID); e != nil {
+		if e = createAsset(ctx, tx, t); e != nil {
 			return e
 		}
-		_, e = tx.Exec(ctx, "update folio_uploads set state='done',asset_id=$1,name=$2,touched_at=now() where id=$3", t.Asset, t.Name, t.ID)
+		_, e = tx.Exec(ctx, "update folio_uploads set state='done',asset_id=$1,name=$2,folder_id=$4,plan=$5,touched_at=now() where id=$3", t.Asset, t.Name, t.ID, t.Folder, t.Plan)
 		return e
 	})
 	if e != nil {
 		return e
+	}
+	if conflict != nil {
+		return ok(w, conflict)
 	}
 	return ok(w, t.info(s.directAllowed(r)))
 }

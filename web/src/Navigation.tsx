@@ -8,21 +8,17 @@ import {
   CloudUpload,
   Clock3,
   FolderClosed,
-  FolderOpen,
-  FolderPlus,
   Heart,
   LayoutGrid,
   List,
   LogOut,
   PanelLeft,
   PanelRight,
-  Pencil,
   Plus,
-  Search,
   Settings2,
+  Sparkles,
   SlidersHorizontal,
   Trash2,
-  X,
 } from 'lucide-react'
 import * as Context from '@radix-ui/react-context-menu'
 import { useQuery } from '@tanstack/react-query'
@@ -35,8 +31,8 @@ import {
   kinds,
   statuses,
   scopes,
-  locationPath,
-  dayInput,
+  clearFilter,
+  dayRange,
   download,
   run,
   type Filter as QueryFilter,
@@ -48,6 +44,12 @@ import { useLib } from './Workspace'
 import { startMove } from './drag'
 import { transfers } from './transfer'
 import { Progress, UploadMenu } from './Transfers'
+import { CollectionNav } from './Collections'
+import { TagSidebar, TagTokens } from './Tags'
+import { FolderMenu } from './Folders'
+import { SearchBox } from './Search'
+import { Choice, Directory, Calendar } from './Choices'
+export { FolderSelect } from './Choices'
 
 export function Toolbar() {
   const s = useLib()
@@ -56,14 +58,6 @@ export function Toolbar() {
     (v) => v.phase === 'uploading' || v.phase === 'checking' || v.phase === 'finishing',
   )
   const failed = tasks.some((v) => v.phase === 'failed' || v.phase === 'conflict')
-  const [focus, setFocus] = useState(false)
-  const matches = s.tree.tags.filter(
-    (t) =>
-      !s.filter.tags.includes(t.id) && t.name.toLocaleLowerCase().includes(s.q.trim().toLocaleLowerCase()),
-  )
-  function toggleTag(id: string) {
-    s.goto({ ...s.filter, tags: [...s.filter.tags, id], q: '' })
-  }
   const controls = (
     <>
       <Icon
@@ -97,84 +91,11 @@ export function Toolbar() {
           <h1 className="ellipsis" title={s.folder ? s.fpath.map((f) => f.name).join(' / ') : s.title}>
             {s.title}
           </h1>
-          <span className="muted">{s.total} 项</span>
-        </div>
-        <div className="search">
-          <Search size={20} />
-          {s.filter.tags.slice(0, 2).map((id) => {
-            const t = s.tree.tags.find((t) => t.id === id)
-            return (
-              t && (
-                <button
-                  className="token"
-                  key={id}
-                  onClick={() => s.goto({ ...s.filter, tags: s.filter.tags.filter((i) => i !== id) })}
-                >
-                  <TagName tag={t} />
-                  <X size={14} />
-                </button>
-              )
-            )
-          })}
-          {s.filter.tags.length > 2 && (
-            <button onClick={() => s.panel('filter')}>+{s.filter.tags.length - 2}</button>
-          )}
-          <input
-            id="find"
-            aria-label="搜索素材"
-            value={s.q}
-            placeholder={
-              s.trash
-                ? '搜索回收站'
-                : s.mobile && s.filter.tags.length
-                  ? s.tree.tags
-                      .filter((t) => s.filter.tags.includes(t.id))
-                      .map((t) => t.name)
-                      .join('、')
-                  : s.filter.tags.length
-                    ? ''
-                    : '搜索素材'
-            }
-            onFocus={() => setFocus(true)}
-            onBlur={() => setFocus(false)}
-            onChange={(e) => s.setQ(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Backspace' && !s.q && s.filter.tags.length)
-                s.goto({ ...s.filter, tags: s.filter.tags.slice(0, -1) })
-              if (e.key === 'Escape') {
-                s.setQ('')
-                e.currentTarget.blur()
-              }
-              if (e.key === 'Enter') {
-                s.goto({ ...s.filter, q: s.q })
-                e.currentTarget.blur()
-              }
-            }}
-          />
-          {(s.q || activeFilters(s.filter)) && (
-            <Icon
-              title="清除搜索"
-              onClick={() => s.goto({ ...clean, scope: s.filter.scope, folder: s.filter.folder })}
-            >
-              <X size={16} />
-            </Icon>
-          )}
-          {focus && s.q && !s.trash && matches.length > 0 && (
-            <div className="menu surface search-suggest">
-              <small>标签</small>
-              {matches.slice(0, 6).map((t) => (
-                <button
-                  key={t.id}
-                  className="choice"
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => toggleTag(t.id)}
-                >
-                  <TagName tag={t} />
-                </button>
-              ))}
-            </div>
+          {(!s.folder || s.filtered || s.filter.deep) && (
+            <span className="muted">{s.assets.isSuccess || s.trash ? s.total + ' 项' : '…'}</span>
           )}
         </div>
+        <SearchBox />
         {!s.trash && (
           <div data-pop className="tools">
             <div className="tool-group">
@@ -200,14 +121,23 @@ export function Toolbar() {
                     on: s.prefs.aspect,
                     do: () => s.layout({ aspect: !s.prefs.aspect }),
                   },
-                  ...Object.entries({ '': '最新上传', old: '最早上传', name: '名称', size: '大小' }).map(
-                    ([sort, text], i) => ({
-                      text,
-                      on: s.filter.sort === sort,
-                      line: i === 0,
-                      do: () => s.goto({ ...s.filter, sort }),
-                    }),
-                  ),
+                  {
+                    text: '经典文件夹',
+                    on: s.prefs.classic,
+                    do: () => s.layout({ classic: !s.prefs.classic }),
+                  },
+                  ...Object.entries({
+                    '': s.collection ? '手动排序' : '最新上传',
+                    ...(s.collection ? { new: '最新上传' } : {}),
+                    old: '最早上传',
+                    name: '名称',
+                    size: '大小',
+                  }).map(([sort, text], i) => ({
+                    text,
+                    on: s.filter.sort === sort,
+                    line: i === 0,
+                    do: () => s.goto({ ...s.filter, sort }),
+                  })),
                 ]}
               />
               <Icon
@@ -222,6 +152,7 @@ export function Toolbar() {
               <i />
               <Icon
                 title="上传"
+                data-explore-tip="upload"
                 className={'cloud ' + (s.popup === 'upload' || s.uploadOpen ? 'active' : '')}
                 onClick={() => s.panel('upload')}
               >
@@ -283,48 +214,27 @@ export function TagName({ tag: t }: { tag: Tag }) {
   return (
     <>
       <i className="dot" style={{ background: t.color }} />
-      <span className="ellipsis">{t.name}</span>
+      <span className="ellipsis" title={t.name}>
+        {t.name}
+      </span>
     </>
-  )
-}
-
-export function FolderSelect({
-  value,
-  set,
-  root = '未分类',
-  exclude = '',
-  id = 'folder-picker',
-}: {
-  value: string
-  set: (v: string) => void
-  root?: string
-  exclude?: string
-  id?: string
-}) {
-  const s = useLib()
-  return (
-    <select
-      className="native"
-      id={id}
-      aria-label="选择文件夹"
-      value={value}
-      onChange={(e) => set(e.target.value)}
-    >
-      <option value="">{root}</option>
-      {s.tree.folders
-        .filter((x) => !exclude || !locationPath(s.tree.folders, x.id).some((a) => a.id === exclude))
-        .map((f) => (
-          <option key={f.id} value={f.id}>
-            {folderLabel(s.tree.folders, f.id)}
-          </option>
-        ))}
-    </select>
   )
 }
 
 function Filters() {
   const s = useLib()
-  const [v, set] = useState<QueryFilter>({ ...s.filter, q: s.q })
+  const [v, set] = useState<QueryFilter>({ ...s.current })
+  const [choosing, choose] = useState(false)
+  const wrap = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    const trigger = document.querySelector<HTMLButtonElement>('[aria-label="筛选"]')
+    wrap.current?.querySelector<HTMLElement>('button')?.focus()
+    return () => trigger?.focus({ preventScroll: true })
+  }, [])
+  const goBack = () => {
+    choose(false)
+    requestAnimationFrame(() => wrap.current?.querySelector<HTMLButtonElement>('.place-trigger')?.focus())
+  }
   const change = (q: Partial<QueryFilter>) => set((prev) => ({ ...prev, ...q }))
   const query = params(v)
   const { data, isError } = useQuery({
@@ -334,160 +244,142 @@ function Filters() {
   const valid = !v.before || !v.after || v.after <= v.before
   return (
     <form
-      className="surface floating filters"
+      ref={wrap}
+      role="dialog"
+      aria-label="筛选"
+      onKeyDown={(e) => {
+        if (!e.currentTarget.contains(e.target as Node) || e.nativeEvent.isComposing || e.keyCode === 229)
+          return
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          e.stopPropagation()
+          if (choosing) goBack()
+          else s.dismiss()
+        }
+        if (e.key === 'Tab') {
+          const all = Array.from(
+            e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled)'),
+          )
+          if (e.target === (e.shiftKey ? all[0] : all.at(-1))) {
+            e.preventDefault()
+            ;(e.shiftKey ? all.at(-1) : all[0])?.focus()
+          }
+        }
+      }}
+      className={'surface floating filters ' + (choosing ? 'pick-place' : '')}
       onSubmit={(e) => {
         e.preventDefault()
-        s.goto(v)
+        if (!choosing && valid && data) s.goto(v)
       }}
     >
-      <header className="row">
-        <h2 className="grow">筛选</h2>
-        <button className="blue" type="button" onClick={() => set({ ...clean })}>
-          重置
-        </button>
-      </header>
-      <div>
-        <span>范围</span>
-        <FolderSelect
-          value={v.folder}
-          root={v.scope === 'all' ? '全部素材' : scopes[v.scope]}
-          set={(folder) => change({ scope: folder ? 'all' : v.scope, folder, deep: !!folder })}
-        />
-      </div>
-      {v.folder && (
-        <label>
-          <input type="checkbox" checked={v.deep} onChange={(e) => change({ deep: e.target.checked })} />
-          包含子文件夹
-        </label>
-      )}
-      <div>
-        <span>类型</span>
-        <select aria-label="类型" value={v.type} onChange={(e) => change({ type: e.target.value })}>
-          <option value="">不限</option>
-          {Object.entries(kinds).map(([id, n]) => (
-            <option key={id} value={id}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div>
-        <span>标签</span>
-        <div className="tag-line">
-          {v.tags.map((id) => {
-            const t = s.tree.tags.find((t) => t.id === id)
-            return (
-              t && (
-                <button
-                  className="token"
-                  type="button"
-                  key={id}
-                  onClick={() => change({ tags: v.tags.filter((i) => i !== id) })}
-                >
-                  <TagName tag={t} />
-                  <X size={13} />
-                </button>
-              )
-            )
-          })}
-          <Dropdown
-            trigger={<Plus size={18} />}
-            label="选择标签"
-            options={
-              s.tree.tags.length
-                ? s.tree.tags.map((t) => ({
-                    text: t.name,
-                    on: v.tags.includes(t.id),
-                    do: () =>
-                      change({
-                        tags: v.tags.includes(t.id) ? v.tags.filter((k) => k !== t.id) : [...v.tags, t.id],
-                      }),
-                  }))
-                : [{ text: '暂无标签', disabled: true }]
-            }
-          />
-        </div>
-      </div>
-      {v.tags.length > 1 && (
-        <div>
-          <span>匹配模式</span>
-          <select
-            aria-label="匹配模式"
-            value={v.any ? 'any' : 'all'}
-            onChange={(e) => change({ any: e.target.value === 'any' })}
-          >
-            <option value="all">全部满足</option>
-            <option value="any">满足任意</option>
-          </select>
-        </div>
-      )}
-      <div>
-        <span>使用状态</span>
-        <select aria-label="使用状态" value={v.status} onChange={(e) => change({ status: e.target.value })}>
-          <option value="">不限</option>
-          {Object.entries(statuses).map(([id, n]) => (
-            <option key={id} value={id}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div>
-        <span>上传人</span>
-        <select aria-label="上传人" value={v.owner} onChange={(e) => change({ owner: e.target.value })}>
-          <option value="">不限</option>
-          {s.tree.people.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div>
-        <span>上传时间</span>
-        <select
-          aria-label="上传时间"
-          value={v.after || v.before ? 'range' : ''}
-          onChange={(e) => {
-            const d = new Date()
-            const n = e.target.value
-            if (n && n !== 'range') d.setDate(d.getDate() - Number(n) + 1)
-            change({ after: n ? dayInput(d) : '', before: n && n !== 'range' ? dayInput(new Date()) : '' })
+      {choosing ? (
+        <Directory
+          title="选择范围"
+          value={v.global ? '' : v.folder}
+          root="全部素材"
+          deep={!v.shallow}
+          set={(folder, sub) => {
+            change({
+              folder,
+              shallow: !sub,
+              global: false,
+              collection: '',
+              scope: 'all',
+              deep: !!folder && !!sub,
+            })
+            goBack()
           }}
-        >
-          <option value="">不限</option>
-          <option value="1">今天</option>
-          <option value="7">近 7 天</option>
-          <option value="30">近 30 天</option>
-          <option value="range">自定义日期</option>
-        </select>
-      </div>
-      {(v.after || v.before) && (
-        <div className="dates">
-          <input
-            type="date"
-            aria-label="起始日期"
-            value={v.after}
-            onChange={(e) => change({ after: e.target.value })}
-          />
-          <span>至</span>
-          <input
-            type="date"
-            aria-label="结束日期"
-            value={v.before}
-            onChange={(e) => change({ before: e.target.value })}
-          />
-        </div>
+          back={goBack}
+        />
+      ) : (
+        <>
+          <header className="row">
+            <h2 className="grow">筛选</h2>
+            <button className="blue" type="button" onClick={() => set(clearFilter(s.filter))}>
+              重置
+            </button>
+          </header>
+          <div>
+            <span>范围</span>
+            <button type="button" className="place-trigger" onClick={() => choose(true)}>
+              <span className="ellipsis">
+                {v.global
+                  ? '全部素材'
+                  : v.folder
+                    ? folderLabel(s.tree.folders, v.folder)
+                    : v.collection
+                      ? s.collection?.name
+                      : scopes[v.scope]}
+              </span>
+              <ChevronRight size={16} />
+            </button>
+          </div>
+          <div>
+            <span>类型</span>
+            <Choice
+              label="类型"
+              options={{ '': '不限', ...kinds }}
+              value={v.type}
+              set={(type) => change({ type })}
+            />
+          </div>
+          <div>
+            <span>标签</span>
+            <TagTokens value={v.tags} set={(tags) => change({ tags })} label="选择标签" />
+          </div>
+          {v.tags.length > 1 && (
+            <div>
+              <span>匹配模式</span>
+              <Choice
+                label="匹配模式"
+                options={{ all: '全部满足', any: '满足任意' }}
+                value={v.any ? 'any' : 'all'}
+                set={(val) => change({ any: val === 'any' })}
+              />
+            </div>
+          )}
+          <div>
+            <span>使用状态</span>
+            <Choice
+              label="使用状态"
+              options={{ '': '不限', ...statuses }}
+              value={v.status}
+              set={(status) => change({ status })}
+            />
+          </div>
+          <div>
+            <span>上传人</span>
+            <Choice
+              label="上传人"
+              options={{ '': '不限', ...Object.fromEntries(s.tree.people.map((p) => [p.id, p.name])) }}
+              value={v.owner}
+              set={(owner) => change({ owner })}
+              people={s.tree.people}
+            />
+          </div>
+          <div>
+            <span>上传时间</span>
+            <Choice
+              label="上传时间"
+              options={{ '': '不限', '1': '今天', '7': '近 7 天', '30': '近 30 天', range: '自定义日期' }}
+              value={v.dateMode || ''}
+              set={(mode) => change(dayRange(mode))}
+            />
+          </div>
+          {v.dateMode === 'range' && (
+            <Calendar start={v.after} end={v.before} set={(after, before) => change({ after, before })} />
+          )}
+          <button className="pill primary" disabled={!valid || isError || !data}>
+            {!valid
+              ? '请检查日期'
+              : isError
+                ? '筛选暂不可用'
+                : data
+                  ? '显示 ' + data.total + ' 项结果'
+                  : '正在查找…'}
+          </button>
+        </>
       )}
-      <button className="pill primary" disabled={!valid || isError || !data}>
-        {!valid
-          ? '请检查日期'
-          : isError
-            ? '筛选暂不可用'
-            : data
-              ? '显示 ' + data.total + ' 项结果'
-              : '正在查找…'}
-      </button>
     </form>
   )
 }
@@ -509,22 +401,38 @@ function Branch({ f, level }: { f: Folder; level: number }) {
     open = s.openNodes.includes(f.id),
     sub = s.tree.folders.some((v) => v.parent === f.id)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const row = useRef<HTMLDivElement>(null)
+  const current = !s.filter.global && s.filter.folder === f.id
+  useEffect(() => {
+    if (!current) return
+    const frame = requestAnimationFrame(() =>
+      row.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' }),
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [current])
   function stop() {
     clearTimeout(timer.current)
     timer.current = undefined
   }
   useEffect(() => () => stop(), [])
+  useEffect(() => {
+    if (s.drop !== f.id) stop()
+  }, [s.drop, f.id])
   return (
     <>
       <Context.Root>
         <Context.Trigger asChild>
           <div
+            ref={row}
             data-move-target={f.id}
             draggable={false}
             className={
-              'nav-row branch ' + (s.folder?.id === f.id ? 'current ' : '') + (s.drop === f.id ? 'over' : '')
+              'nav-row branch ' +
+              (!s.filter.global && s.folder?.id === f.id ? 'current ' : '') +
+              (s.drop === f.id ? 'over' : '')
             }
-            style={{ paddingLeft: Math.min(16 + level * 17, 92) }}
+            data-deep={level >= 3 ? '' : undefined}
+            style={{ '--folder-depth': Math.min(5, level) } as React.CSSProperties}
             title={folderLabel(s.tree.folders, f.id)}
             onPointerDown={(e) => {
               setOutside(false)
@@ -561,7 +469,12 @@ function Branch({ f, level }: { f: Folder; level: number }) {
             >
               {sub && (open ? <ChevronDown size={17} /> : <ChevronRight size={17} />)}
             </button>
-            <button className="grow" onClick={() => s.folderGo(f.id)} onDoubleClick={() => s.expand(f.id)}>
+            <button
+              className="grow"
+              aria-current={current ? 'location' : undefined}
+              onClick={() => s.folderGo(f.id)}
+              onDoubleClick={() => s.expand(f.id)}
+            >
               <FolderClosed size={21} />
               <span className="ellipsis">{f.name}</span>
             </button>
@@ -573,43 +486,7 @@ function Branch({ f, level }: { f: Folder; level: number }) {
           </div>
         </Context.Trigger>
         <Context.Portal>
-          <Context.Content className="menu surface">
-            <Context.Item className="choice" onSelect={() => s.folderGo(f.id)}>
-              <FolderOpen size={17} />
-              打开
-            </Context.Item>
-            <Context.Item className="choice" onSelect={() => s.ask({ type: 'create', parent: f.id })}>
-              <FolderPlus size={17} />
-              新建子文件夹
-            </Context.Item>
-            <Context.Item
-              className="choice"
-              onSelect={() => {
-                transfers.setState({ destination: f.id })
-                s.setPopup('upload')
-              }}
-            >
-              <CloudUpload size={17} />
-              上传到此处
-            </Context.Item>
-            <Context.Item className="choice" onSelect={() => s.ask({ type: 'renameFolder', folder: f })}>
-              <Pencil size={17} />
-              重命名
-            </Context.Item>
-            <Context.Item className="choice" onSelect={() => s.ask({ type: 'moveFolder', folder: f })}>
-              <FolderClosed size={17} />
-              移动到…
-            </Context.Item>
-            {s.admin && (
-              <Context.Item
-                className="choice red"
-                onSelect={() => s.ask({ type: 'deleteFolder', folder: f })}
-              >
-                <Trash2 size={17} />
-                移到回收站
-              </Context.Item>
-            )}
-          </Context.Content>
+          <FolderMenu folder={f} />
         </Context.Portal>
       </Context.Root>
       {open && <Tree parent={f.id} level={level + 1} />}
@@ -618,15 +495,28 @@ function Branch({ f, level }: { f: Folder; level: number }) {
 }
 export function Sidebar() {
   const s = useLib()
+  const { foldersOpen: openFolders, showFolders: toggle } = s
   const item = (id: keyof typeof scopes, icon: React.ReactNode) => (
     <button
-      data-move-target={id === 'unfiled' ? '' : undefined}
+      data-move-target={
+        id === 'unfiled' ? '' : id === 'favorites' ? 'favorite' : id === 'trash' ? 'trash' : undefined
+      }
       className={
         'nav-row ' +
-        (s.filter.scope === id && !s.filter.folder ? 'current ' : '') +
-        (s.drop === '' && id === 'unfiled' ? 'over' : '')
+        ((s.filter.global ? id === 'all' : s.filter.scope === id && !s.filter.folder && !s.filter.collection)
+          ? 'current '
+          : '') +
+        ((s.drop === '' && id === 'unfiled') ||
+        (s.drop === 'favorite' && id === 'favorites') ||
+        (s.drop === 'trash' && id === 'trash')
+          ? 'over'
+          : '')
       }
-      onClick={() => s.goto({ ...clean, scope: id })}
+      onClick={() =>
+        id === 'all' && s.local && s.filtered
+          ? s.changeScope(true)
+          : s.goto({ ...clean, scope: id, sort: s.filter.sort })
+      }
       onDragOver={(e) => {
         if (id === 'unfiled' && !s.trash && s.external(e.dataTransfer)) {
           e.preventDefault()
@@ -640,12 +530,13 @@ export function Sidebar() {
       onDrop={(e) => {
         if (id === 'unfiled' && !s.trash && s.external(e.dataTransfer)) {
           e.preventDefault()
-          run(s.release(e.dataTransfer, ''))
+          run(s.release(e.dataTransfer, '', true))
         }
       }}
     >
       {icon}
       {scopes[id]}
+      {id === 'unfiled' && <small className="muted">{s.tree.pending}</small>}
     </button>
   )
   return (
@@ -656,54 +547,16 @@ export function Sidebar() {
           {item('recent', <Clock3 />)}
           {item('favorites', <Heart />)}
           <div className="nav-heading">
-            文件夹
+            <button className="grow" aria-expanded={openFolders} onClick={() => toggle(!openFolders)}>
+              文件夹{!openFolders && <ChevronRight size={16} />}
+            </button>
             <Icon title="新建文件夹" onClick={() => s.ask({ type: 'create', parent: s.filter.folder })}>
               <Plus size={18} />
             </Icon>
           </div>
-          <Tree />
-          <div className="nav-heading">
-            标签
-            <Icon title="新建标签" onClick={() => s.ask({ type: 'newTag' })}>
-              <Plus size={18} />
-            </Icon>
-          </div>
-          {s.tree.tags.map((t) => (
-            <Context.Root key={t.id}>
-              <Context.Trigger asChild>
-                <button
-                  className={'nav-row ' + (s.filter.tags.includes(t.id) ? 'current' : '')}
-                  onClick={(e) => {
-                    if (e.ctrlKey || e.metaKey || e.shiftKey)
-                      s.goto({
-                        ...s.filter,
-                        tags: s.filter.tags.includes(t.id)
-                          ? s.filter.tags.filter((v) => v !== t.id)
-                          : [...s.filter.tags, t.id],
-                      })
-                    else s.goto({ ...clean, tags: [t.id] })
-                  }}
-                >
-                  <TagName tag={t} />
-                </button>
-              </Context.Trigger>
-              {s.admin && (
-                <Context.Portal>
-                  <Context.Content className="menu surface">
-                    <Context.Item className="choice" onSelect={() => s.ask({ type: 'editTag', tag: t })}>
-                      编辑标签
-                    </Context.Item>
-                    <Context.Item
-                      className="choice red"
-                      onSelect={() => s.ask({ type: 'removeTag', tag: t })}
-                    >
-                      删除标签
-                    </Context.Item>
-                  </Context.Content>
-                </Context.Portal>
-              )}
-            </Context.Root>
-          ))}
+          {openFolders && <Tree />}
+          <CollectionNav />
+          <TagSidebar />
         </div>
         <div className="sidebar-bottom">
           {item('unfiled', <Archive />)}
@@ -722,6 +575,14 @@ export function Sidebar() {
             </>
           }
           options={[
+            {
+              text: '探索 Folio',
+              icon: <Sparkles size={18} />,
+              do: () => {
+                s.dismiss()
+                s.guide.open()
+              },
+            },
             { text: '设置', icon: <Settings2 size={18} />, do: () => s.setSettings(true) },
             { text: '退出登录', icon: <LogOut size={18} />, line: true, do: () => run(s.logout()) },
           ]}

@@ -1,3 +1,6 @@
+import { drafts } from './drafts'
+import { useLib } from './Workspace'
+import { Choice } from './Choices'
 import { useState } from 'react'
 import {
   ArrowUpFromLine,
@@ -16,7 +19,7 @@ import {
 } from 'lucide-react'
 import { Icon, Modal } from './ui'
 import { folderLabel, human, type Folder as F } from './model'
-import { transfers, type Task, resolveConflicts, clear, pause, resume } from './transfer'
+import { transfers, type Task, resolveConflicts, clear, pause, resume, revise } from './transfer'
 
 function uploadPath(folders: F[], task: Task) {
   if (!task.relative) return folderLabel(folders, task.folder)
@@ -39,6 +42,8 @@ export function UploadMenu({
   close: () => void
 }) {
   const tasks = transfers((s) => s.tasks)
+  const s = useLib()
+  const pending = drafts((s) => s.rows.filter((d) => !d.submitted).length)
   return (
     <div className="surface menu floating upload-menu" data-pop>
       <button className="choice" onClick={changeFolder}>
@@ -46,6 +51,12 @@ export function UploadMenu({
         <span className="ellipsis">{folderLabel(folders, folder)}</span>
         <ChevronRight size={15} />
       </button>
+      {s.lastUpload && s.lastUpload !== folder && folders.some((f) => f.id === s.lastUpload) && (
+        <button className="choice" onClick={() => transfers.setState({ destination: s.lastUpload })}>
+          <span className="muted">上次位置</span>
+          <span className="ellipsis">{folderLabel(folders, s.lastUpload)}</span>
+        </button>
+      )}
       <div className="rule" />
       <button className="choice" onClick={() => choose(false)}>
         <FileUp size={18} />
@@ -64,12 +75,14 @@ export function UploadMenu({
         }}
       >
         <ListChecks size={18} />
-        上传任务 {tasks.length || ''}
+        上传任务 {tasks.length + pending || ''}
       </button>
     </div>
   )
 }
 function TaskRow({ t }: { t: Task }) {
+  const s = useLib()
+  const asset = s.items.find((a) => a.id === t.asset)
   const live = ['waiting', 'uploading', 'checking'].includes(t.phase)
   return (
     <div className="task">
@@ -91,6 +104,18 @@ function TaskRow({ t }: { t: Task }) {
             }[t.phase]
           }
         </small>
+        {t.phase === 'done' && t.asset && (
+          <small className="muted">
+            原件已校验
+            {asset?.state === 'queued'
+              ? ' · 预览处理中'
+              : asset?.state === 'failed'
+                ? ' · 预览失败，可在详情重试'
+                : asset?.state === 'ready'
+                  ? ' · 预览就绪'
+                  : ''}
+          </small>
+        )}
         {t.phase === 'uploading' && <progress max={100} value={t.percent} />}
       </div>
       {live && (
@@ -104,9 +129,9 @@ function TaskRow({ t }: { t: Task }) {
         </Icon>
       )}
       {t.phase === 'failed' && (
-        <button className="blue" onClick={() => resume(t)}>
+        <button className="blue" onClick={() => (t.revise ? revise(t) : resume(t))}>
           <RotateCw size={16} />
-          重试
+          {t.revise ? '重新整理' : '重试'}
         </button>
       )}
       {t.phase === 'conflict' && (
@@ -118,7 +143,7 @@ function TaskRow({ t }: { t: Task }) {
         <CheckCircle2 size={19} className="muted" />
       ) : (
         t.phase !== 'finishing' && (
-          <Icon title="移除任务" onClick={() => clear(t)}>
+          <Icon title="取消上传" onClick={() => clear(t)}>
             <X size={15} />
           </Icon>
         )
@@ -128,6 +153,7 @@ function TaskRow({ t }: { t: Task }) {
 }
 export function Progress({ folders }: { folders: F[] }) {
   const tasks = transfers((s) => s.tasks)
+  const pending = drafts((s) => s.rows).filter((d) => !d.submitted)
   const done = tasks.filter((t) => ['done', 'skipped'].includes(t.phase))
   const current = tasks.find((t) => !done.includes(t)) || tasks.at(-1)
   return (
@@ -142,6 +168,18 @@ export function Progress({ folders }: { folders: F[] }) {
           <Minus size={20} />
         </Icon>
       </header>
+      {[...new Set(pending.map((d) => d.input.batchKey))].map((k) => (
+        <button
+          className="choice blue"
+          key={k}
+          onClick={() => {
+            transfers.setState({ open: false })
+            drafts.setState({ active: k })
+          }}
+        >
+          继续整理 · {pending.filter((d) => d.input.batchKey === k).length} 项
+        </button>
+      ))}
       {current ? (
         <div className="row muted">
           <Folder size={17} />
@@ -150,13 +188,27 @@ export function Progress({ folders }: { folders: F[] }) {
       ) : (
         <div className="center-state">
           <ArrowUpFromLine size={26} />
-          没有上传任务
+          {pending.length ? '待整理草稿尚未提交' : '没有上传任务'}
         </div>
       )}
       <div className="task-list">
-        {tasks.map((t) => (
-          <TaskRow t={t} key={t.key} />
-        ))}
+        {[...new Set(tasks.map((t) => t.batch))].map((k) => {
+          const rows = tasks.filter((t) => t.batch === k)
+          const n = (phase: Task['phase']) => rows.filter((t) => t.phase === phase).length
+          return (
+            <details key={k} open>
+              <summary>
+                {uploadPath(folders, rows[0])} · 共 {rows.length} 项<br />
+                <small className="muted">
+                  完成 {n('done')}　失败 {n('failed')}　冲突 {n('conflict')}　跳过 {n('skipped')}
+                </small>
+              </summary>
+              {rows.map((t) => (
+                <TaskRow t={t} key={t.key} />
+              ))}
+            </details>
+          )
+        })}
       </div>
       {done.length > 0 && (
         <button className="subtle" onClick={() => done.forEach(clear)}>
@@ -199,18 +251,17 @@ export function Conflicts({ folders }: { folders: F[] }) {
                       : '不上传此文件'}
                 </p>
               </div>
-              <select
+              <Choice
+                label="解决冲突"
                 value={v}
-                onChange={(e) => {
+                options={{ keep: same ? '复用原件' : '保留两份', skip: '跳过' }}
+                set={(choice) => {
                   const next = { ...values }
                   for (const x of tasks)
-                    if (t === x || (all && x.conflict === t.conflict)) next[x.key] = e.target.value
+                    if (t === x || (all && x.conflict === t.conflict)) next[x.key] = choice
                   set(next)
                 }}
-              >
-                <option value="keep">{same ? '复用原件' : '保留两份'}</option>
-                <option value="skip">跳过</option>
-              </select>
+              />
             </div>
           )
         })}
