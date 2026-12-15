@@ -16,8 +16,108 @@
   height: 100%;
   max-width: none;
   inset: 0;
-  object-fit: cover;
   z-index: -2;
+  pointer-events: none;
+}
+main.lock {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+.coast-layer,
+.coast-layer :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.coast-layer.waiting {
+  opacity: 0;
+}
+.coast-layer.entering {
+  animation: coast-reveal 1.05s cubic-bezier(0.36, 0, 0.28, 1);
+}
+@keyframes coast-reveal {
+  from {
+    opacity: 0;
+  }
+}
+.coast-film {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.coast-film.started {
+  opacity: 1;
+}
+.lock :is(.wall-toggle, .wall-close) {
+  position: absolute;
+  z-index: 1;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  right: max(18px, env(safe-area-inset-right));
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(#f7fbff15, #fff0), #03183054;
+  border: 1px solid #fff5;
+  box-shadow:
+    inset 0 1px 1px #fff3,
+    0 2px 7px #0019302b;
+  backdrop-filter: blur(18px) saturate(1.25);
+}
+.lock .wall-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+.lock :is(.wall-toggle, .wall-close):hover {
+  background-color: #06182b85;
+}
+.lock .wall-toggle:focus-visible,
+.lock .wall-close:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.lock[data-live='true'] .wall {
+  transform-origin: 50% 47%;
+  transition:
+    transform 0.62s cubic-bezier(0.29, 0.1, 0.11, 1),
+    filter 0.42s ease;
+}
+.lock[data-live='true']:has(.lock-input input:focus:not(:placeholder-shown)) .wall {
+  transform: scale(1.016);
+  filter: blur(3.5px);
+}
+.lock[data-live='true'] :is(.identity, .wall-clock, .wall-toggle) {
+  transition:
+    opacity 0.28s ease,
+    transform 0.48s cubic-bezier(0.32, 0.06, 0.24, 1);
+}
+.lock[data-live='true'][data-unlocking='true'] .wall {
+  transform: scale(1.068);
+  filter: blur(8px);
+}
+.lock[data-unlocking='true'] .wall-clock {
+  transform: translateY(-24px) scale(1.03);
+  opacity: 0;
+}
+.lock[data-unlocking='true'] .identity {
+  transform: translateY(15px);
+  opacity: 0;
+}
+.lock[data-unlocking='true'] .wall-toggle {
+  opacity: 0;
+}
+@media (max-aspect-ratio: 1/1) {
+  .coast-layer :is(img, video) {
+    object-position: 8% 50%;
+  }
+}
+@media (max-width: 480px), (max-height: 480px) {
+  .lock .wall-toggle {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    right: max(12px, env(safe-area-inset-right));
+  }
 }
 .lock:after {
   z-index: -1;
@@ -287,5 +387,36 @@
   .identity.change .avatar,
   .identity.change .lock-disc {
     display: none;
+  }
+  .identity.change .lock-input {
+    background-color: #0c294f80;
+  }
+}
+@media (max-height: 410px) {
+  main.lock:has(.change, .switch, .login-error) .wall-clock {
+    top: 6px;
+  }
+  main.lock:has(.change, .switch, .login-error) .wall-clock span {
+    display: none;
+  }
+  main.lock:has(.change, .switch, .login-error) .wall-clock time {
+    font-size: 8dvh;
+  }
+  .identity h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 310px) {
+  main.lock .wall-clock,
+  .identity form > :is(.lock-disc, .avatar) {
+    display: none;
+  }
+  .identity {
+    bottom: 0;
+    max-height: 100dvh;
+    padding-block: 10px;
+    overflow: auto;
   }
 }

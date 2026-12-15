@@ -1,20 +1,8 @@
 import { useEffect, useState, useRef, type FormEvent } from 'react'
 import { ArrowRight, LoaderCircle, UserRoundPlus, X } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
-import {
-  API,
-  client,
-  post,
-  setSession,
-  accountChanged,
-  preference,
-  recall,
-  save,
-  scene,
-  wall,
-  type User,
-  type Person,
-} from './model'
+import { AnimatePresence, motion, useIsPresent } from 'motion/react'
+import { LoginWall, useWallpaper } from './LoginWall'
+import { API, client, post, setSession, accountChanged, recall, save, type User, type Person } from './model'
 import { Avatar } from './ui'
 type Remembered = Person & { account: string; photo?: string }
 export async function rememberUser(u: User, include = false) {
@@ -52,7 +40,9 @@ export function forget(id: string) {
   )
 }
 export function Login({ user }: { user: User | null }) {
-  const [now, tick] = useState(() => new Date())
+  const present = useIsPresent()
+  const { mode, choice } = useWallpaper(user)
+  const moving = mode === 'hd' || mode === 'lite'
   const [known, setKnown] = useState(() => recall<Remembered[]>('accounts', []))
   const [chosen, choose] = useState<Remembered | undefined>(known[0])
   const [step, setStep] = useState<'account' | 'password' | 'switch' | 'change'>(
@@ -62,23 +52,13 @@ export function Login({ user }: { user: User | null }) {
   const [pass, setPass] = useState('')
   const [old, setOld] = useState('')
   const entered = useRef('')
+  const askInitial = step === 'change' && !entered.current
   const [again, setAgain] = useState('')
   const [remember, setRemember] = useState(!!chosen)
   const [busy, setBusy] = useState(false)
   const [editing, edit] = useState(false)
   const [error, setError] = useState('')
   const [attempt, bump] = useState(0)
-  const pref = preference(user, 'wallpaper')
-  const slot = pref === 'auto' ? scene(now) : pref
-  const time = now.toTimeString().slice(0, 5)
-  const date =
-    now.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' }) +
-    ' ' +
-    now.toLocaleDateString('zh-CN', { weekday: 'long' })
-  useEffect(() => {
-    const t = setInterval(() => tick(new Date()), 1000)
-    return () => clearInterval(t)
-  }, [])
   useEffect(() => {
     if (user?.mustChange) setStep('change')
     else if (!user && step === 'change') {
@@ -122,10 +102,9 @@ export function Login({ user }: { user: User | null }) {
       }
       const u = await post<User>('/login', { account: account.trim(), password: pass })
 
-      if (u.mustChange) {
-        entered.current = pass
-        setPass('')
-      } else if (remember) await rememberUser(u, true)
+      if (u.mustChange) entered.current = pass
+      else if (remember) await rememberUser(u, true)
+      setPass('')
       setSession(u)
       accountChanged()
     } catch (err) {
@@ -144,24 +123,18 @@ export function Login({ user }: { user: User | null }) {
     else select()
   }
   return (
-    <main className="lock" aria-label="Folio">
-      <AnimatePresence initial={false}>
-        <motion.img
-          draggable="false"
-          className="wall"
-          key={slot}
-          src={wall(slot)}
-          alt=""
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.25 }}
-        />
-      </AnimatePresence>
-      <section className="wall-clock">
-        <span>{date}</span>
-        <time dateTime={time}>{time}</time>
-      </section>
+    <motion.main
+      className="lock"
+      data-live={moving}
+      data-unlocking={!present}
+      inert={!present}
+      aria-label="Folio"
+      exit={{
+        opacity: 0,
+        transition: { type: 'tween', duration: moving ? 0.43 : 0, delay: moving ? 0.08 : 0, ease: 'easeOut' },
+      }}
+    >
+      <LoginWall choice={choice} mode={mode} leaving={!present} />
       <section className={'identity ' + step}>
         <AnimatePresence mode="wait" initial={false}>
           {step === 'switch' ? (
@@ -279,10 +252,11 @@ export function Login({ user }: { user: User | null }) {
                       name="username"
                       value={user?.account || account}
                     />
-                    {step === 'change' && !entered.current && (
+                    {askInitial && (
                       <div className="lock-input">
                         <input
                           required
+                          autoFocus={!old}
                           name="current"
                           aria-label="初始密码"
                           autoComplete="current-password"
@@ -296,7 +270,7 @@ export function Login({ user }: { user: User | null }) {
                     <div className="lock-input">
                       <input
                         required
-                        autoFocus
+                        autoFocus={!askInitial || !!old}
                         name={step === 'change' ? 'new-password' : 'password'}
                         autoComplete={step === 'change' ? 'new-password' : 'current-password'}
                         aria-label={step === 'change' ? '新密码' : 'Folio 密码'}
@@ -369,7 +343,7 @@ export function Login({ user }: { user: User | null }) {
           )}
         </AnimatePresence>
       </section>
-    </main>
+    </motion.main>
   )
 }
 function Next({ busy }: { busy: boolean }) {

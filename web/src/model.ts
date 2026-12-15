@@ -7,6 +7,7 @@ export type Scene = 'morning' | 'day' | 'evening' | 'night'
 export interface Prefs {
   theme?: Theme
   wallpaper?: Scene | 'auto'
+  liveWallpaper?: boolean
   reduce?: boolean
   hideTips?: boolean
   exploreV11?: import('./explore/guide').ExploreProgress

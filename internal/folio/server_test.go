@@ -177,7 +177,18 @@ func TestLibraryIntegration(t *testing.T) {
 	u.req("GET", "/members", nil, 403)
 	u.req("GET", "/activity", nil, 403)
 	a.req("GET", "/members", nil, 200)
-	u.obj("PATCH", "/me", M{"preferences": M{"theme": "dark", "wallpaper": "auto", "reduce": true}})
+	u.obj("PATCH", "/me", M{"preferences": M{"theme": "dark", "wallpaper": "auto", "reduce": true, "liveWallpaper": false}})
+	for _, v := range []any{"yes", nil, 1} {
+		u.req("PATCH", "/me", M{"preferences": M{"liveWallpaper": v}}, 400)
+	}
+	u.obj("PATCH", "/me", M{"preferences": M{"wallpaper": "night"}})
+	prefs := u.obj("GET", "/me", nil)["preferences"].(M)
+	if prefs["liveWallpaper"] != false || prefs["wallpaper"] != "night" || prefs["theme"] != "dark" || prefs["reduce"] != true {
+		t.Fatal("wallpaper settings were not merged independently")
+	}
+	if a.obj("GET", "/me", nil)["preferences"].(M)["liveWallpaper"] != nil {
+		t.Fatal("wallpaper preference leaked between members")
+	}
 	u.req("PATCH", "/me", M{"preferences": M{"theme": "unknown"}}, 400)
 	u.req("PATCH", "/me", M{"preferences": M{"reduce": "yes"}}, 400)
 	me := a.obj("GET", "/me", nil)

@@ -228,7 +228,117 @@
 }
 .wall-grid img {
   border-radius: 9px;
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
 }
+.wall-zoom {
+  padding: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.live-wall-setting > span > span {
+  font-weight: 550;
+}
+.live-wall-setting small {
+  display: block;
+  margin-top: 4px;
+}
+.live-wall-setting input {
+  flex: none;
+}
+.wall-preview.modal {
+  width: min(85vw, 1280px, 134dvh);
+  padding: 0;
+  aspect-ratio: 1.6;
+  overflow: hidden;
+}
+.wall-preview .lock {
+  height: 100%;
+  container-type: size;
+}
+.wall-preview .wall-clock {
+  top: 6%;
+}
+.wall-preview .wall-clock span {
+  font-size: clamp(15px, 3cqh, 31px);
+}
+.wall-preview .wall-clock time {
+  font-size: clamp(44px, 14.8cqh, 136px);
+}
+.wall-preview .wall-close {
+  top: 16px;
+  right: 16px;
+  bottom: auto;
+}
+.wall-preview .segment {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  padding: 4px;
+  gap: 1px;
+  border-radius: 30px;
+  height: 42px;
+  border: 1px solid #fff5;
+  background: #06193366;
+  backdrop-filter: blur(20px);
+}
+.wall-preview .segment button {
+  padding: 0 16px;
+  min-width: 0;
+  font-size: 14px;
+  color: #fff;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 30px;
+  transition-property: scale;
+}
+.wall-preview .segment button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.wall-preview .segment button:hover {
+  background: #ffffff26;
+}
+.wall-preview .segment button[aria-pressed='true'] {
+  background: #ffffffde;
+  color: #152d44;
+  text-shadow: none;
+}
+@media (max-width: 740px), (max-height: 430px) {
+  .wall-preview.modal {
+    width: min(94vw, 180dvh);
+    height: min(76dvh, 100vw);
+    aspect-ratio: auto;
+  }
+  .wall-preview .segment {
+    bottom: 13px;
+  }
+  .wall-preview .segment button {
+    padding: 0 10px;
+  }
+  .wall-preview .lock :is(.wall-toggle, .wall-close) {
+    width: 35px;
+    height: 35px;
+    top: 12px;
+    bottom: auto;
+    right: 12px;
+  }
+  .wall-preview .lock .wall-toggle {
+    left: 12px;
+    right: auto;
+  }
+  .wall-preview .wall-clock {
+    top: 17%;
+  }
+}
+@media (max-width: 390px) {
+  .wall-zoom span {
+    display: none;
+  }
+}
+
 .settings input[role='switch'] {
   margin: 0;
   width: 40px;

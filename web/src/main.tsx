@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
-import { MotionConfig } from 'motion/react'
+import { AnimatePresence, MotionConfig } from 'motion/react'
 import {
   api,
   client,
@@ -65,9 +65,11 @@ function App() {
     if (user) {
       save('theme', user.preferences.theme || 'auto')
       save('wallpaper', user.preferences.wallpaper || 'auto')
+      save('liveWallpaper', user.preferences.liveWallpaper ?? true)
       save('reduce', reduce)
     }
   }, [night, user, reduce])
+  const showLogin = !query.isPending && !(query.isError && !user) && (!user || user.mustChange)
   const retry = (
     <div className="center-state">
       <strong>暂时无法连接 Folio</strong>
@@ -81,17 +83,16 @@ function App() {
       reducedMotion={reduce ? 'always' : 'user'}
       transition={{ type: 'spring', stiffness: 380, damping: 34 }}
     >
+      <AnimatePresence initial={false}>{showLogin && <Login key="login" user={user} />}</AnimatePresence>
       {query.isPending ? (
         <div className="splash" />
       ) : query.isError && !user ? (
         retry
-      ) : !user || user.mustChange ? (
-        <Login user={user} />
-      ) : (
+      ) : user && !user.mustChange ? (
         <Suspense fallback={<div className="splash" />}>
           <Workspace key={user.id} user={user} />
         </Suspense>
-      )}
+      ) : null}
       <Toast />
     </MotionConfig>
   )

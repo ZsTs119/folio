@@ -1,4 +1,6 @@
-import { Choice } from './Choices'
+import { Choice, Segment } from './Choices'
+import { LoginWall, useWallpaper } from './LoginWall'
+import { landscape, sceneKeys, scenes, wallpaperScene, type WallpaperMode } from './wallpaper'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -7,6 +9,7 @@ import {
   ChevronRight,
   Clock3,
   KeyRound,
+  Maximize2,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -25,7 +28,6 @@ import {
   refresh,
   notify,
   run,
-  wall,
   type Member,
   type Prefs,
   type Scene,
@@ -264,6 +266,29 @@ function EditAvatar({ close }: { close: () => void }) {
     </Modal>
   )
 }
+function WallpaperPreview({
+  choice,
+  mode,
+  close,
+}: {
+  choice: string
+  mode: WallpaperMode
+  close: () => void
+}) {
+  const [selected, select] = useState(() => wallpaperScene(choice, new Date()))
+  return (
+    <Modal title="登录壁纸预览" close={close} className="wall-preview">
+      <div className="lock">
+        <Icon title="关闭壁纸预览" onClick={close} className="wall-close">
+          <X size={20} />
+        </Icon>
+        <LoginWall choice={selected} mode={mode} />
+        <Segment<Scene> label="预览时段" options={scenes} value={selected} set={select} />
+      </div>
+    </Modal>
+  )
+}
+
 function Appearance() {
   const s = useLib(),
     p = s.user.preferences
@@ -277,8 +302,16 @@ function Appearance() {
       set(false)
     }
   }
-  const schedule: Record<Scene, string> = { morning: '清晨', day: '白天', evening: '傍晚', night: '夜晚' }
-  const choices = Object.keys(schedule) as Scene[]
+  const { live, mode, choice } = useWallpaper(s.user)
+  const [preview, showPreview] = useState(false)
+  const reduced = mode === 'reduced'
+  const note = reduced
+    ? p.reduce
+      ? '已开启减少动态效果，当前显示静态壁纸。'
+      : '系统已开启减少动态效果，当前显示静态壁纸。'
+    : mode === 'save'
+      ? '当前网络下默认暂停，可在登录页手动播放。'
+      : ''
   return (
     <div className="look">
       <h3>工作区主题</h3>
@@ -293,8 +326,8 @@ function Appearance() {
             <span className={'theme-mini ' + v}>
               <span />
               <div>
-                {[...choices, ...choices].map((f, j) => (
-                  <img key={j} src={wall(f)} alt="" />
+                {[...sceneKeys, ...sceneKeys].map((f, j) => (
+                  <img key={j} src={landscape(f, mode).poster} alt="" />
                 ))}
               </div>
             </span>
@@ -303,33 +336,64 @@ function Appearance() {
         ))}
       </div>
       <div className="setting">
-        <h3>登录壁纸</h3>
+        <h3 className="grow">登录壁纸</h3>
+        <button
+          type="button"
+          className="wall-zoom blue"
+          aria-label="预览登录壁纸"
+          title="预览登录壁纸"
+          onClick={() => showPreview(true)}
+        >
+          <Maximize2 size={15} />
+          <span>预览</span>
+        </button>
         <Choice
           label="登录壁纸"
-          options={{ auto: '跟随时间', ...Object.fromEntries(choices.map((f) => [f, schedule[f]])) }}
+          options={{ auto: '跟随时间', ...scenes }}
           value={p.wallpaper || 'auto'}
           set={(v) => run(prefs({ wallpaper: v as Scene | 'auto' }))}
         />
       </div>
       <div className="theme-grid wall-grid">
-        {choices.map((f) => (
+        {sceneKeys.map((f) => (
           <button
             key={f}
             aria-pressed={p.wallpaper === f}
             className={p.wallpaper === f ? 'chosen' : ''}
             onClick={() => run(prefs({ wallpaper: f }))}
           >
-            <img src={wall(f)} alt="" />
-            {schedule[f]}
+            <img src={landscape(f, mode).poster} alt="" />
+            {scenes[f]}
           </button>
         ))}
       </div>
+      {preview && <WallpaperPreview choice={choice} mode={mode} close={() => showPreview(false)} />}
+      <label className="setting live-wall-setting">
+        <span>
+          <span>动态壁纸</span>
+          {note && (
+            <small id="wall-note" className="muted">
+              {note}
+            </small>
+          )}
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label="动态壁纸"
+          aria-describedby={note ? 'wall-note' : undefined}
+          checked={live && !reduced}
+          disabled={busy || reduced}
+          onChange={(e) => run(prefs({ liveWallpaper: e.target.checked }))}
+        />
+      </label>
       <label className="setting">
         <h3>减少动态效果</h3>
         <input
           type="checkbox"
           role="switch"
           checked={!!p.reduce}
+          disabled={busy}
           onChange={(e) => run(prefs({ reduce: e.target.checked }))}
         />
       </label>
