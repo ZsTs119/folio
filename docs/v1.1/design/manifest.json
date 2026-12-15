@@ -1,0 +1,186 @@
+{
+  "version": "1.1",
+  "kind": "已确认的界面方向与场景概念图，非运行截图",
+  "batches": [
+    "Folio-V1.1-五组双主题设计稿.zip",
+    "Folio-V1.1-搜索与文件夹-六张原图.zip"
+  ],
+  "references": [
+    {
+      "scene": "01",
+      "title": "上传整理",
+      "theme": "light",
+      "file": "01-upload.light.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "7daae53a8622e0d26493aa0916467a59506d873152ab5fd9da4fa4c5abebb979",
+      "source": "01-上传整理-浅色.png",
+      "batch": 1
+    },
+    {
+      "scene": "01",
+      "title": "上传整理",
+      "theme": "dark",
+      "file": "01-upload.dark.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "baf58068ebcc794ff49c91aeea303bd260ff54b4d3a7096fa276a5c69c5a8755",
+      "source": "01-上传整理-深色.png",
+      "batch": 1
+    },
+    {
+      "scene": "02",
+      "title": "文件夹规则",
+      "theme": "light",
+      "file": "02-rules.light.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "376c0a70e57afffd0e2b95b8bd3de4fab79ab042ff28414f1d7f58469324b97e",
+      "source": "02-文件夹规则-浅色.png",
+      "batch": 1
+    },
+    {
+      "scene": "02",
+      "title": "文件夹规则",
+      "theme": "dark",
+      "file": "02-rules.dark.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "6ea2af111041251eff480920ec702aec9d858000eef6f014bec207c2b824207a",
+      "source": "02-文件夹规则-深色.png",
+      "batch": 1
+    },
+    {
+      "scene": "03",
+      "title": "目录选择器",
+      "theme": "light",
+      "file": "03-directory.light.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "41a932d6be4ab0350c5187a54e6e9e272ec5fce49ab0c7c96d34097357509a29",
+      "source": "03-目录选择器-浅色.png",
+      "batch": 1
+    },
+    {
+      "scene": "03",
+      "title": "目录选择器",
+      "theme": "dark",
+      "file": "03-directory.dark.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "1c45d494b92aa1c6d82bc16133c62b234928f15b72bc3338e2cb9c1d1f0a7d41",
+      "source": "03-目录选择器-深色.png",
+      "batch": 1
+    },
+    {
+      "scene": "04",
+      "title": "标签分组",
+      "theme": "light",
+      "file": "04-tags.light.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "334ae28d9877d09679ec084339ff2567b2fdf4c07540892df968a041e84ffb85",
+      "source": "04-标签分组-浅色.png",
+      "batch": 1
+    },
+    {
+      "scene": "04",
+      "title": "标签分组",
+      "theme": "dark",
+      "file": "04-tags.dark.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "ab163f33b832a74dcf7591e778c8139fa40281fe9e58cb3b321d189e42944686",
+      "source": "04-标签分组-深色.png",
+      "batch": 1
+    },
+    {
+      "scene": "05",
+      "title": "共享选集",
+      "theme": "light",
+      "file": "05-collection.light.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "ef4203bfd88baf9cd7a98c932977633a8fa94c527f4a0b2dd69e43871de38d7d",
+      "source": "05-共享选集-浅色.png",
+      "batch": 1
+    },
+    {
+      "scene": "05",
+      "title": "共享选集",
+      "theme": "dark",
+      "file": "05-collection.dark.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "9b46f2e62fe4222e420e9782b61ee6e6e1cc5f1dc3815c054c98d27b45750c8e",
+      "source": "05-共享选集-深色.png",
+      "batch": 1
+    },
+    {
+      "scene": "06",
+      "title": "键盘标签搜索",
+      "theme": "light",
+      "file": "06-search.light.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "a7eece81b1b8382784cbb78a356e9a57a5d91225721c068771b1e26d639a74f3",
+      "source": "01-键盘标签搜索-浅色.png",
+      "batch": 2
+    },
+    {
+      "scene": "06",
+      "title": "键盘标签搜索",
+      "theme": "dark",
+      "file": "06-search.dark.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "eecd47719c0999c1b8b6548adcfc516c24864189079c5eb6b3bb415c3b030534",
+      "source": "01-键盘标签搜索-深色.png",
+      "batch": 2
+    },
+    {
+      "scene": "07",
+      "title": "经典文件夹",
+      "theme": "light",
+      "file": "07-classic.light.png",
+      "width": 1585,
+      "height": 992,
+      "sha256": "093b6f05d6fdf48d679f3fd7ef6e7c0ead53c4216a546a3c959e798f9ea0e1b6",
+      "source": "02-经典文件夹-浅色.png",
+      "batch": 2
+    },
+    {
+      "scene": "07",
+      "title": "经典文件夹",
+      "theme": "dark",
+      "file": "07-classic.dark.png",
+      "width": 1584,
+      "height": 993,
+      "sha256": "72034023574aa34ba9b311d2d6203c99f1da2168946d6e77c6a2844d799d1ea3",
+      "source": "02-经典文件夹-深色.png",
+      "batch": 2
+    },
+    {
+      "scene": "08",
+      "title": "封面文件夹",
+      "theme": "light",
+      "file": "08-covers.light.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "1810bbe19f3a105c53fe435872b27243e37be5aa18e64f52ad7c50c971446ad2",
+      "source": "03-封面文件夹-浅色.png",
+      "batch": 2
+    },
+    {
+      "scene": "08",
+      "title": "封面文件夹",
+      "theme": "dark",
+      "file": "08-covers.dark.png",
+      "width": 1586,
+      "height": 992,
+      "sha256": "c5f406bcb24c85f7c67942ae5deb8f1523096e9b77fa62622488c49ded72189d",
+      "source": "03-封面文件夹-深色.png",
+      "batch": 2
+    }
+  ]
+}
