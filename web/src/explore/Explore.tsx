@@ -75,7 +75,15 @@ export default function Explore() {
             e.preventDefault()
             if (document.querySelector('.viewer')) return
             const el = focus.current
-            if (el?.isConnected) el.focus({ preventScroll: true })
+            focus.current = null
+            const target =
+              el?.isConnected && el.getClientRects().length
+                ? el
+                : document.querySelector<HTMLElement>('.profile .menu-trigger')
+            target?.focus({ preventScroll: true })
+            if (document.activeElement === document.body) {
+              document.querySelector<HTMLElement>('.toolbar button:enabled')?.focus({ preventScroll: true })
+            }
           }}
           onEscapeKeyDown={(e) => {
             if (e.isComposing || e.keyCode === 229 || (e.target as Element)?.closest?.('[data-escape]')) {

@@ -208,6 +208,37 @@ func createAsset(ctx context.Context, tx pgx.Tx, t upload) error {
 	}
 	return audit(ctx, tx, t.UID, "upload", t.Asset, t.Name, location)
 }
+
+// Follow only the signed-in uploader's unfinished previews. This projection
+// is independent of the page currently being browsed.
+func (s *Server) uploadStates(w http.ResponseWriter, r *http.Request, u user) error {
+	var request struct{ IDs []string }
+	if e := read(r, &request); e != nil {
+		return e
+	}
+	if len(request.IDs) == 0 || !uniqueIDs(request.IDs, 500) {
+		return bad("请检查上传任务范围")
+	}
+	rows, e := s.DB.Query(r.Context(), `select a.id,b.state from folio_assets a join folio_blobs b on a.digest=b.digest
+        where a.id=any($1::text[]) and a.owner_id=$2 and a.trashed_at is null`, request.IDs, u.ID)
+	if e != nil {
+		return e
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var id, state string
+		if e = rows.Scan(&id, &state); e != nil {
+			return e
+		}
+		out[id] = state
+	}
+	if e = rows.Err(); e != nil {
+		return e
+	}
+	return ok(w, out)
+}
+
 func (s *Server) progress(w http.ResponseWriter, r *http.Request, u user) error {
 	t, e := s.getUpload(r, u)
 	if e != nil {

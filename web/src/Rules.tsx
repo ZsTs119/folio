@@ -73,7 +73,7 @@ function RuleEditor({ f, saved }: { f: Folder; saved: RuleInfo }) {
       <div key={k} className="rule-field">
         <div className="rule-label">
           <span>{label}</span>
-          <small title={source} className="muted ellipsis">
+          <small data-full={source} className="muted ellipsis">
             {!own && origin && <Link2 size={13} />} {source}
           </small>
         </div>

@@ -96,7 +96,7 @@ export function Hints() {
     const eligible = () =>
       !document.hidden &&
       !location.hash &&
-      !document.querySelector('[role=menu],.modal[role=dialog],.explore-window,.moving-items')
+      !document.querySelector('[role=menu],.dialog-layer[open],.explore-window,.moving-items')
     const attempt = async () => {
       if (done || !eligible()) return
       const el = anchor(candidate)

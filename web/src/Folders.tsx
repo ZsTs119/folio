@@ -134,7 +134,6 @@ export function FolderTile({
           data-dir={f.id}
           data-move-target={f.id}
           aria-label={f.name}
-          title={folderLabel(s.tree.folders, f.id)}
           aria-pressed={selected}
           className={
             'file folder-tile ' +
@@ -187,7 +186,9 @@ export function FolderTile({
           ) : (
             <FolderSymbol folder={f} classic={s.prefs.classic} />
           )}
-          <span className="ellipsis">{f.name}</span>
+          <span className="ellipsis" data-full={folderLabel(s.tree.folders, f.id)}>
+            {f.name}
+          </span>
           <small className="muted">{f.total} 项</small>
           {s.drop === f.id && (
             <span className="droplabel">
@@ -207,6 +208,14 @@ export function saveFolder(f: Directory, patch: Partial<Directory>) {
     refresh()
     notify('已保存文件夹信息')
   })
+}
+function SearchRange() {
+  return (
+    <>
+      <h3>搜索范围</h3>
+      <ScopeSwitch />
+    </>
+  )
 }
 export function FolderDetails({ folder: f }: { folder: Directory }) {
   const s = useLib()
@@ -229,7 +238,7 @@ export function FolderDetails({ folder: f }: { folder: Directory }) {
           <h1>{f.name}</h1>
         </>
       )}
-      <p className="muted" title={path}>
+      <p className="muted" data-full={path}>
         {path}
       </p>
       <Segment
@@ -266,12 +275,7 @@ export function FolderDetails({ folder: f }: { folder: Directory }) {
             )}
           </dl>
           <small className="muted">含所有子文件夹</small>
-          {s.filtered && s.local && (
-            <>
-              <h3>搜索范围</h3>
-              <ScopeSwitch />
-            </>
-          )}
+          {s.filtered && s.local && <SearchRange />}
           {editing ? (
             <div className="folder-editor">
               <textarea
@@ -288,12 +292,33 @@ export function FolderDetails({ folder: f }: { folder: Directory }) {
                   纳入待整理
                 </label>
               )}
+              {revision !== f.revision && (
+                <div className="folder-conflict" role="status">
+                  <strong>文件夹信息已更新</strong>
+                  <p>当前说明　{f.description || '无'}</p>
+                  {s.admin && <p>纳入待整理　{f.inbox ? '是' : '否'}</p>}
+                  <button className="blue" onClick={() => setRev(f.revision)}>
+                    保留我的修改
+                  </button>
+                  <button
+                    className="blue"
+                    onClick={() => {
+                      write(f.description)
+                      mark(f.inbox)
+                      setRev(f.revision)
+                    }}
+                  >
+                    采用当前内容
+                  </button>
+                </div>
+              )}
               <div className="folder-editor-actions">
                 <button className="pill" onClick={() => edit(false)}>
                   取消
                 </button>
                 <button
                   className="pill primary"
+                  disabled={revision !== f.revision}
                   onClick={() =>
                     run(
                       saveFolder(

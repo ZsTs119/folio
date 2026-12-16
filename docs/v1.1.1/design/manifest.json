@@ -1,0 +1,261 @@
+{
+  "version": "1.1.1",
+  "revision": "v01",
+  "status": "candidate",
+  "width": 1586,
+  "height": 992,
+  "baseline": "6e34c8e",
+  "artwork": "prototype/scripts/plates.cjs",
+  "assets": [
+    "../../../web/src/explore/coast.webp"
+  ],
+  "templates": "prototype/src/story.js",
+  "images": [
+    {
+      "id": "C01L",
+      "group": "C01",
+      "slug": "names",
+      "mode": "light",
+      "name": "完整名称",
+      "states": "文字截断、双区悬停、单行与双行提示、键盘焦点",
+      "origin": "../../design/references/main/visualTargets.light.png",
+      "reference": "../../v1.1/design/06-search.light.png",
+      "path": "ui-generation/generated/C01-names.light_v01.png",
+      "source": "../../../web/src/Gallery.tsx",
+      "requires": [
+        "D01",
+        "D02",
+        "D03"
+      ],
+      "components": "C-001",
+      "dependsOn": [],
+      "sha256": "136a5e7676449f60f44f99ab56e4ed94257f227fc229f42fa05269ea4a5dd5f2",
+      "bytes": 398381
+    },
+    {
+      "id": "C01D",
+      "group": "C01",
+      "slug": "names",
+      "mode": "dark",
+      "name": "完整名称",
+      "states": "文字截断、双区悬停、单行与双行提示、键盘焦点",
+      "origin": "../../design/references/main/visualTargets.dark.png",
+      "reference": "../../v1.1/design/06-search.dark.png",
+      "path": "ui-generation/generated/C01-names.dark_v01.png",
+      "source": "../../../web/src/Gallery.tsx",
+      "requires": [
+        "D01",
+        "D02",
+        "D03"
+      ],
+      "components": "C-001",
+      "dependsOn": [],
+      "sha256": "b6d184d8c69a0bdde1ccc4be1e7d6aee02b8cfecfa055997704d099ac052382a",
+      "bytes": 402369
+    },
+    {
+      "id": "P02L",
+      "group": "P02",
+      "slug": "incoming",
+      "mode": "light",
+      "name": "有新素材",
+      "states": "12 份合并、选区保持、点击后接纳、失败重试",
+      "origin": "../../design/references/main/visualTargets.light.png",
+      "reference": "../../v1.1/design/06-search.light.png",
+      "path": "ui-generation/generated/P02-incoming.light_v01.png",
+      "source": "../../../web/src/Workspace.tsx",
+      "requires": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "B03"
+      ],
+      "components": "C-002、C-006",
+      "dependsOn": [
+        "C01L"
+      ],
+      "sha256": "eba085a49e4544501b2f6d63545e81ef86ad6e2be24937520120cf52d9e82745",
+      "bytes": 627094
+    },
+    {
+      "id": "P02D",
+      "group": "P02",
+      "slug": "incoming",
+      "mode": "dark",
+      "name": "有新素材",
+      "states": "12 份合并、选区保持、点击后接纳、失败重试",
+      "origin": "../../design/references/main/visualTargets.dark.png",
+      "reference": "../../v1.1/design/06-search.dark.png",
+      "path": "ui-generation/generated/P02-incoming.dark_v01.png",
+      "source": "../../../web/src/Workspace.tsx",
+      "requires": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "B03"
+      ],
+      "components": "C-002、C-006",
+      "dependsOn": [
+        "C01D"
+      ],
+      "sha256": "0e692d6fa701801a9461276b1754277fc347ca8e94033572bcdb8de6268b40b8",
+      "bytes": 629163
+    },
+    {
+      "id": "P03L",
+      "group": "P03",
+      "slug": "scrub",
+      "mode": "light",
+      "name": "扫片接续",
+      "states": "封面、扫至 3 秒、放大后暂停、返回",
+      "origin": "../../design/references/main/visualTargets.light.png",
+      "reference": "../../design/references/screens/scenes.video.png",
+      "path": "ui-generation/generated/P03-scrub.light_v01.png",
+      "source": "../../../web/src/Media.tsx",
+      "requires": [
+        "D04",
+        "D05",
+        "D06",
+        "D09",
+        "C02"
+      ],
+      "components": "C-003、M-001",
+      "dependsOn": [
+        "C01L"
+      ],
+      "sha256": "9ec937670e0527840b603e4bf186e10f73900886ea4737c865bb3db2a2f036c0",
+      "bytes": 723443
+    },
+    {
+      "id": "P03D",
+      "group": "P03",
+      "slug": "scrub",
+      "mode": "dark",
+      "name": "扫片接续",
+      "states": "封面、扫至 3 秒、放大后暂停、返回",
+      "origin": "../../design/references/main/visualTargets.dark.png",
+      "reference": "../../design/references/screens/scenes.video.png",
+      "path": "ui-generation/generated/P03-scrub.dark_v01.png",
+      "source": "../../../web/src/Media.tsx",
+      "requires": [
+        "D04",
+        "D05",
+        "D06",
+        "D09",
+        "C02"
+      ],
+      "components": "C-003、M-001",
+      "dependsOn": [
+        "C01D"
+      ],
+      "sha256": "d3c700fa1c5355e9770b467b594d679b23660f2757d0276d4ba6d77e1234c15e",
+      "bytes": 723575
+    },
+    {
+      "id": "S04L",
+      "group": "S04",
+      "slug": "images",
+      "mode": "light",
+      "name": "逐步清晰",
+      "states": "同尺寸占位、已有预览、清晰图、缓存命中",
+      "origin": "../../design/references/main/visualTargets.light.png",
+      "reference": "../../design/references/screens/lastRound.states.png",
+      "path": "ui-generation/generated/S04-images.light_v01.png",
+      "source": "../../../web/src/ui.tsx",
+      "requires": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A07",
+        "D08"
+      ],
+      "components": "C-004",
+      "dependsOn": [
+        "C01L"
+      ],
+      "sha256": "a2076d8a27dc6466eb15126de6d26154ce023d2f8fcae347846f7b114ef177c2",
+      "bytes": 330832
+    },
+    {
+      "id": "S04D",
+      "group": "S04",
+      "slug": "images",
+      "mode": "dark",
+      "name": "逐步清晰",
+      "states": "同尺寸占位、已有预览、清晰图、缓存命中",
+      "origin": "../../design/references/main/visualTargets.dark.png",
+      "reference": "../../design/references/screens/lastRound.states.png",
+      "path": "ui-generation/generated/S04-images.dark_v01.png",
+      "source": "../../../web/src/ui.tsx",
+      "requires": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A07",
+        "D08"
+      ],
+      "components": "C-004",
+      "dependsOn": [
+        "C01D"
+      ],
+      "sha256": "7be0212b0118ce13fb55bbeabfd252bdddbcd498fa335cfc17b073efa831d83f",
+      "bytes": 331951
+    },
+    {
+      "id": "S05L",
+      "group": "S05",
+      "slug": "recovery",
+      "mode": "light",
+      "name": "异常与恢复",
+      "states": "空、无结果、离线、预览失败、不可用、禁止使用",
+      "origin": "../../design/references/main/visualTargets.light.png",
+      "reference": "../../design/references/screens/lastRound.states.png",
+      "path": "ui-generation/generated/S05-recovery.light_v01.png",
+      "source": "../../../web/src/Viewer.tsx",
+      "requires": [
+        "D10",
+        "E05",
+        "A08",
+        "B07"
+      ],
+      "components": "C-005、X-001–X-006",
+      "dependsOn": [
+        "C01L"
+      ],
+      "sha256": "cf9af5d71b4d188edf5f5330c93555944535d6790ec629711a68761b8e474c72",
+      "bytes": 191940
+    },
+    {
+      "id": "S05D",
+      "group": "S05",
+      "slug": "recovery",
+      "mode": "dark",
+      "name": "异常与恢复",
+      "states": "空、无结果、离线、预览失败、不可用、禁止使用",
+      "origin": "../../design/references/main/visualTargets.dark.png",
+      "reference": "../../design/references/screens/lastRound.states.png",
+      "path": "ui-generation/generated/S05-recovery.dark_v01.png",
+      "source": "../../../web/src/Viewer.tsx",
+      "requires": [
+        "D10",
+        "E05",
+        "A08",
+        "B07"
+      ],
+      "components": "C-005、X-001–X-006",
+      "dependsOn": [
+        "C01D"
+      ],
+      "sha256": "6b1374d4a2a298d46fc9c8ec2726cf081d9dc6108ba321bed3004fe36289ae51",
+      "bytes": 193495
+    }
+  ]
+}

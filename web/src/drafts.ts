@@ -1,7 +1,8 @@
 import { create } from 'zustand'
-import { api, notify, recall, save, human } from './model'
+import { api, currentSession, notify, recall, save, human } from './model'
 import type { Rules } from './Rules'
 import type { Tag } from './model'
+import { releaseMedia } from './scrub'
 
 export interface UploadInput {
   name: string
@@ -59,15 +60,32 @@ const state = drafts.getState,
 const key = (uid: string) => 'upload-drafts-v11-' + uid
 let controller: AbortController | undefined
 export const newKey = () => crypto.randomUUID().replaceAll('-', '')
+// Each immutable row keeps only its metadata encoding, never a handle.
+// Reuse the unchanged ones while saving a single complete, V1.1-compatible
+// snapshot on every edit and each start/finish receipt.
+const metadata = new WeakMap<Draft, string>()
+function serializeDrafts(rows: Draft[]) {
+  return (
+    '[' +
+    rows
+      .map((row) => {
+        let json = metadata.get(row)
+        if (json === undefined) {
+          const { file: _, ...value } = row
+          json = JSON.stringify(value)
+          metadata.set(row, json)
+        }
+        return json
+      })
+      .join(',') +
+    ']'
+  )
+}
 function store(rows: Draft[]) {
   const uid = state().owner
   if (!uid) return
   change({ rows })
-  // Persist recovery metadata only. No file bytes, session cookies, URLs or handles.
-  const saved = rows.map(({ file: _, ...v }) => v)
-  save(key(uid), saved)
-  const stored = recall<Draft[]>(key(uid), [])
-  if (stored.length !== rows.length) change({ problem: '本机存储空间不足，离开页面前请完成上传。' })
+  if (!save(key(uid), rows, serializeDrafts)) change({ problem: '本机存储空间不足，离开页面前请完成上传。' })
 }
 export function openDrafts(uid: string) {
   if (uid === state().owner) return
@@ -79,13 +97,51 @@ export function leaveDrafts() {
   controller?.abort()
   change(initial)
 }
-export function updateRows(ids: string[], fn: (d: Draft) => Draft) {
+export function updateRows(ids: string[], fn: (d: Draft) => Draft | null) {
+  if (!ids.length) return
   const keys = new Set(ids)
-  store(state().rows.map((d) => (keys.has(d.input.itemKey) ? fn(d) : d)))
+  const rows: Draft[] = []
+  let changed = false
+  for (const row of state().rows) {
+    if (!keys.has(row.input.itemKey)) {
+      rows.push(row)
+      continue
+    }
+    changed = true
+    metadata.delete(row)
+    const next = fn(row)
+    if (next) rows.push(next)
+  }
+  if (changed) store(rows)
 }
 export function removeDraft(id: string) {
-  if (state().rows.some((d) => d.input.itemKey === id))
-    store(state().rows.filter((d) => d.input.itemKey !== id))
+  updateRows([id], () => null)
+}
+
+// Drop local-only rows together. A resumed upload stays recoverable until
+// its own cancellation is acknowledged. Never dismiss a different batch.
+export async function abandonReview(batch: string, rows: Draft[]) {
+  const session = currentSession(),
+    owner = state().owner
+  const active = () => owner === state().owner && session === currentSession() && batch === state().active
+  if (!active()) return
+  const local: string[] = []
+  for (const row of rows) {
+    if (row.submitted || row.input.batchKey !== batch) continue
+    if (!row.taskID) {
+      local.push(row.input.itemKey)
+      continue
+    }
+    if (!active()) return
+    await api('/uploads/' + row.taskID, 'DELETE').catch((e) => {
+      if (e?.code !== 404) throw e
+    })
+    if (!active()) return
+    removeDraft(row.input.itemKey)
+  }
+  if (!active()) return
+  updateRows(local, (row) => (row.submitted || row.taskID ? row : null))
+  change({ active: '' })
 }
 export function repairDraft(id: string) {
   const d = state().rows.find((x) => x.input.itemKey === id)
@@ -140,6 +196,42 @@ export function addFiles(files: File[], folder: string, max: number, pending = f
   change({ active: batchKey, paused: false })
   void checkFiles()
 }
+// Orientation affects automatic tags, even for a draft outside the visible
+// grid. Inspect local metadata one file at a time during the checksum pass.
+// A format the browser cannot open can still be uploaded and handled there.
+async function orientation(file: File, signal: AbortSignal): Promise<string | undefined> {
+  if (typeof document === 'undefined' || !file.type.match(/^(image|video)\//)) return
+  signal.throwIfAborted()
+  const el = file.type.startsWith('video/') ? document.createElement('video') : new Image()
+  const href = URL.createObjectURL(file)
+  try {
+    return await new Promise((resolve) => {
+      let timer: number
+      const done = () => {
+        clearTimeout(timer)
+        el.removeEventListener('error', done)
+        el.removeEventListener('load', done)
+        el.removeEventListener('loadedmetadata', done)
+        signal.removeEventListener('abort', done)
+        const w = el instanceof HTMLVideoElement ? el.videoWidth : el.naturalWidth
+        const h = el instanceof HTMLVideoElement ? el.videoHeight : el.naturalHeight
+        resolve(w > 0 && h > 0 && w !== h ? (w > h ? '横版' : '竖版') : undefined)
+      }
+      timer = window.setTimeout(done, 2500)
+      el.addEventListener('error', done, { once: true })
+      signal.addEventListener('abort', done, { once: true })
+      if (el instanceof HTMLVideoElement) {
+        el.preload = 'metadata'
+        el.muted = true
+        el.addEventListener('loadedmetadata', done, { once: true })
+      } else el.addEventListener('load', done, { once: true })
+      el.src = href
+    })
+  } finally {
+    if (el instanceof HTMLVideoElement) releaseMedia(el)
+    URL.revokeObjectURL(href)
+  }
+}
 export async function checkFiles() {
   if (state().checking) return
   const ctrl = new AbortController()
@@ -147,10 +239,33 @@ export async function checkFiles() {
   change({ checking: true, paused: false })
   try {
     while (!ctrl.signal.aborted) {
-      const d = state().rows.find((t) => !t.error && t.file && !t.input.digest && !t.submitted)
-      if (!d || !d.file) break
-      const digest = await fileDigest(d.file, ctrl.signal)
-      updateRows([d.input.itemKey], (v) => ({ ...v, input: { ...v.input, digest } }))
+      const next = state()
+        .rows.filter((t) => !t.error && t.file && !t.input.digest && !t.submitted)
+        .slice(0, 32)
+      if (!next.length) break
+      const done = new Map<string, { digest: string; orientation?: string }>()
+      const start = performance.now()
+      try {
+        for (const d of next) {
+          const digest = await fileDigest(d.file!, ctrl.signal)
+          const direction = d.orientation ?? (await orientation(d.file!, ctrl.signal))
+          ctrl.signal.throwIfAborted()
+          done.set(d.input.itemKey, { digest, orientation: direction })
+          if (performance.now() - start > 100) break
+        }
+      } finally {
+        // Persist editable fields immediately. Only coalesce derived checksums,
+        // which can be recomputed after an interrupted local read.
+        if (controller === ctrl && done.size)
+          updateRows([...done.keys()], (v) => {
+            const meta = done.get(v.input.itemKey)!
+            return {
+              ...v,
+              orientation: meta.orientation ?? v.orientation,
+              input: { ...v.input, digest: meta.digest },
+            }
+          })
+      }
     }
   } catch {
     if (!ctrl.signal.aborted) change({ problem: '读取文件失败，请重新选择或重试。', paused: true })
@@ -183,7 +298,14 @@ export async function reattach(batchKey: string, files: File[]) {
         candidates.find((x) => matchFile(x, file, digest)) ||
         candidates.find((x) => !x.input.digest && !x.taskID)
       if (!d) continue
-      updateRows([d.input.itemKey], (v) => ({ ...v, file, input: { ...v.input, digest } }))
+      const direction = d.orientation ?? (await orientation(file, ctrl.signal))
+      ctrl.signal.throwIfAborted()
+      updateRows([d.input.itemKey], (v) => ({
+        ...v,
+        file,
+        orientation: direction,
+        input: { ...v.input, digest },
+      }))
       matched++
     }
     notify('已匹配 ' + matched + ' 项' + (matched < files.length ? '，其余文件不匹配' : ''))

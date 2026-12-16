@@ -40,6 +40,7 @@ type Server struct {
 	heavy     chan struct{}
 	authSlots chan struct{}
 	downloads bundleQueue
+	views     viewStore
 }
 type attempt struct {
 	n     int
@@ -200,6 +201,9 @@ func (s *Server) Handler() http.Handler {
 		add("GET", "/activity", s.activity, 2)
 		add("GET", "/catalog", s.catalog, 1)
 		add("GET", "/assets", s.assets, 1)
+		add("POST", "/changes", s.changes, 1)
+		add("POST", "/selections", s.selections, 1)
+		add("POST", "/selections/check", s.preflight, 1)
 		add("GET", "/assets/{id}", s.asset, 1)
 		add("POST", "/folders", s.folder, 1)
 		add("GET", "/folders/{id}/rules", s.rules, 1)
@@ -219,13 +223,14 @@ func (s *Server) Handler() http.Handler {
 		add("POST", "/collections", s.changeCollection, 1)
 		add("PATCH", "/collections/{id}", s.changeCollection, 1)
 		add("DELETE", "/collections/{id}", s.changeCollection, 1)
-		add("POST", "/collections/{id}/items", s.collectionItems, 1)
-		add("POST", "/batch", s.batch, 1)
-		add("POST", "/batch/names", s.batchNames, 1)
+		add("POST", "/collections/{id}/items", s.withReceipt(s.collectionItems), 1)
+		add("POST", "/batch", s.withReceipt(s.batch), 1)
+		add("POST", "/batch/names", s.withReceipt(s.batchNames), 1)
 		add("POST", "/batch/undo", s.undoMoves, 1)
 		add("GET", "/trash", s.trash, 2)
 		add("POST", "/trash", s.restore, 2)
 		add("POST", "/uploads/plan", s.planUploads, 1)
+		add("POST", "/uploads/states", s.uploadStates, 1)
 		add("POST", "/uploads", s.start, 1)
 		add("GET", "/uploads/{id}", s.progress, 1)
 		add("POST", "/uploads/{id}/sign/{n}", s.sign, 1)
@@ -260,6 +265,9 @@ func (s *Server) Handler() http.Handler {
 		}
 		if strings.HasPrefix(p, "assets/") {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			if serveCompressedAsset(w, r, filepath.Join(s.C.Web, p)) {
+				return
+			}
 		} else if strings.HasPrefix(p, "wallpapers/") || strings.HasPrefix(p, "pdf/") || p == "folio.svg" {
 			w.Header().Set("Cache-Control", "public, max-age=86400")
 		}

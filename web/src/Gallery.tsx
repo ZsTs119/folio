@@ -1,10 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { memo, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import * as Context from '@radix-ui/react-context-menu'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   Ban,
   Check,
+  ChevronDown,
   ChevronRight,
   CloudOff,
   CloudUpload,
@@ -40,91 +42,76 @@ import {
   kinds,
   run,
   statuses,
-  url,
   type Asset,
   type Status,
+  type Picked,
 } from './model'
 import { FileThumb, StatusGlyph, Dropdown, Icon } from './ui'
 import { useLib } from './Workspace'
 import { startMove } from './drag'
 import { TagName, Resizer } from './Navigation'
+import { Metadata } from './Metadata'
 import { TrashDetails } from './Organize'
 import { gridMetrics } from './layout'
+import { useGridWindow } from './useGridWindow'
+import type { Priority } from './mediaPool'
+import { restrictedCaptions, type Picks } from './selection'
+import type { Presented } from './scrub'
 import { FolderTile, FolderDetails, saveFolder } from './Folders'
 import { CollectionMenu, CollectionDetails, changeItems } from './Collections'
 import { ResultsBar } from './Search'
+import { AssetName } from './AssetName'
+import { Incoming } from './Incoming'
+import { useMarquee } from './marquee'
 
-function Tile({ file: a }: { file: Asset }) {
-  const [hover, change] = useState(false)
-  const timer = useRef<number | undefined>(undefined)
-  const movie = useRef<HTMLVideoElement>(null)
-  const ratio = useRef(0)
-  const scrubStart = useRef<number | undefined>(undefined)
-  const line = useRef<HTMLSpanElement>(null)
+const Tile = memo(function Tile({
+  file: a,
+  width,
+  height,
+  priority,
+}: {
+  file: Asset
+  width: number
+  height: number
+  priority: Priority
+}) {
   const s = useLib()
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-  function scrub() {
-    const v = movie.current
-    if (v?.duration && !v.seeking && Math.abs(v.currentTime - v.duration * ratio.current) > 0.04)
-      v.currentTime = v.duration * ratio.current
-    if (line.current) line.current.style.width = ratio.current * 100 + '%'
-  }
+  const layer = useRef<HTMLSpanElement>(null)
+  const [shown, display] = useState<Presented>()
+  const video = a.kind === 'video'
+  const canScrub = video && a.duration > 0 && a.variants.includes('preview')
+  useLayoutEffect(() => () => s.scrub.end(a.id), [a.id, a.media, s.scrub])
   return (
     <div
       className={'tile ' + (s.prefs.aspect ? 'aspect' : '')}
-      data-explore-tip={a.kind === 'video' && a.variants.includes('preview') ? 'scrub' : undefined}
-      onPointerEnter={(e) => {
-        if (
-          !s.viewID &&
-          !s.guide.page &&
-          !s.dialog &&
-          a.kind === 'video' &&
-          a.variants.includes('preview') &&
-          e.pointerType === 'mouse'
-        )
-          timer.current = window.setTimeout(() => {
-            scrubStart.current = ratio.current
-            change(true)
-          }, 450)
-      }}
-      onPointerLeave={() => {
-        window.clearTimeout(timer.current)
-        change(false)
-      }}
+      data-explore-tip={canScrub ? 'scrub' : undefined}
       onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect()
-        ratio.current = Math.max(0, Math.min(0.999, (e.clientX - r.left) / r.width))
         if (
-          movie.current?.duration &&
-          scrubStart.current !== undefined &&
-          Math.abs(ratio.current - scrubStart.current) * r.width >= 8
-        ) {
-          scrubStart.current = undefined
-          s.guide.used('scrub')
-        }
-        scrub()
+          !canScrub ||
+          !layer.current ||
+          e.pointerType !== 'mouse' ||
+          e.buttons ||
+          !s.session.ready ||
+          s.viewID ||
+          s.guide.page ||
+          s.dialog ||
+          s.settings ||
+          s.popup ||
+          s.uploadOpen ||
+          s.reviewing ||
+          s.drop
+        )
+          return
+        s.scrub.move(a.id, layer.current, e.clientX, a.duration / 1000, display, () => s.guide.used('scrub'))
       }}
+      onPointerLeave={() => s.scrub.end(a.id)}
     >
-      <FileThumb file={a} medium={s.prefs.zoom > 215} />
-      {hover && !s.viewID && !s.dialog && !s.guide.page && (
-        <>
-          <video
-            ref={movie}
-            muted
-            preload="metadata"
-            onLoadedMetadata={scrub}
-            onSeeked={scrub}
-            src={url(a.id, 'preview')}
-          />
-          <span ref={line} className="scrub-line" />
-        </>
-      )}
-      {a.kind === 'video' && (
-        <span className="timing">
-          <Play fill="white" size={12} />
-          {a.duration ? clock(a.duration / 1000) : ext(a.name)}
-        </span>
-      )}
+      <FileThumb
+        file={a}
+        priority={priority}
+        box={{ width, height, contain: s.prefs.aspect, dpr: s.session.dpr }}
+      />
+      {video && <VideoTiming layer={layer} active={canScrub} file={a} shown={shown} width={width} />}
       {a.state === 'queued' && <LoaderCircle size={16} className="processing spinner" />}
       {a.status === 'blocked' && (
         <span className="blocked">
@@ -134,14 +121,54 @@ function Tile({ file: a }: { file: Asset }) {
       )}
     </div>
   )
+})
+function VideoTiming({
+  file,
+  layer,
+  active,
+  shown,
+  width,
+}: {
+  file: Asset
+  layer: React.RefObject<HTMLSpanElement | null>
+  active: boolean
+  shown?: Presented
+  width: number
+}) {
+  const total = file.duration ? clock(file.duration / 1000) : ext(file.name)
+  const stamped = shown ? clock(shown.at) + ' / ' + clock(shown.duration) : total
+  return (
+    <>
+      {active && (
+        <span
+          ref={layer}
+          className="scrub-layer"
+          aria-hidden
+          style={
+            shown
+              ? ({ '--progress': (100 * shown.at) / shown.duration + '%' } as React.CSSProperties)
+              : undefined
+          }
+        />
+      )}
+      <span className={'timing' + (shown ? ' reading' : '')} aria-label={stamped}>
+        <Play fill="white" size={12} aria-hidden />
+        <span>{shown && width < stamped.length * 7.4 + 28 ? clock(shown.at) : stamped}</span>
+      </span>
+    </>
+  )
 }
-function Row({ asset: a }: { asset: Asset }) {
+const Row = memo(function Row({ asset: a, priority }: { asset: Asset; priority: Priority }) {
   const s = useLib()
   const author = s.tree.people.find((x) => x.id === a.owner)
   return (
     <>
-      <FileThumb file={a} />
-      <span className="ellipsis">{a.title || a.name}</span>
+      <FileThumb
+        file={a}
+        priority={priority}
+        box={{ width: 51, height: 38, contain: false, dpr: s.session.dpr }}
+      />
+      <AssetName list name={a.name} title={a.title} />
       <span className="ellipsis muted">{kinds[a.kind]}</span>
       <span className="ellipsis muted">{human(a.bytes)}</span>
       <span className="ellipsis muted">{author?.name}</span>
@@ -149,23 +176,206 @@ function Row({ asset: a }: { asset: Asset }) {
       {a.status !== 'none' && <StatusGlyph status={a.status} />}
     </>
   )
-}
+})
 function contextFiles(s: ReturnType<typeof useLib>, item: Asset) {
-  return s.ids.includes(item.id) ? s.selected : [item]
+  return s.selectedIDs.has(item.id) ? s.selected : [item]
+}
+function GalleryState({ cols }: { cols: number }) {
+  const s = useLib()
+  const { assets, filtered } = s
+  if (!s.session.online)
+    return (
+      <div className="center-state" role="status">
+        <CloudOff size={46} />
+        <strong>网络已断开</strong>
+        <span>连接恢复后会自动更新当前位置</span>
+        <button className="pill" onClick={s.session.reconnect}>
+          <RefreshCw size={16} />
+          重新连接
+        </button>
+      </div>
+    )
+  if (assets.isLoading || s.catalog.isLoading)
+    return (
+      <div className="skeleton" style={{ gridTemplateColumns: 'repeat(' + cols + ',1fr)' }}>
+        {Array.from({ length: Math.min(cols * 3, 24) }, (_, i) => (
+          <i key={i} />
+        ))}
+      </div>
+    )
+  if (assets.error instanceof RequestError && [403, 404].includes(assets.error.code))
+    return (
+      <div className="center-state">
+        <strong>无法访问此位置</strong>
+        <button className="blue" onClick={() => s.folderGo('')}>
+          返回素材库
+        </button>
+      </div>
+    )
+  if (assets.isError || (s.catalog.isError && !s.catalog.data))
+    return (
+      <div className="center-state">
+        <CloudOff size={50} />
+        <strong>未能载入素材</strong>
+        <span>请检查网络连接后重试</span>
+        <button
+          className="pill"
+          onClick={() => {
+            assets.refetch()
+            s.catalog.refetch()
+          }}
+        >
+          <RefreshCw size={16} />
+          重新载入
+        </button>
+      </div>
+    )
+  if (filtered)
+    return (
+      <div className="center-state">
+        <Search size={47} />
+        <strong>
+          {s.local && !s.filter.global
+            ? (s.collection ? '当前选集' : s.folder ? '当前文件夹' : '当前位置') + '没有匹配项'
+            : '没有匹配的素材'}
+        </strong>
+        {s.local && !s.filter.global && s.globalCount.data?.total ? (
+          <button className="blue" onClick={() => s.changeScope(true)}>
+            在全部素材中查看 {s.globalCount.data.total} 项 <ChevronRight size={18} />
+          </button>
+        ) : (
+          <button className="pill" onClick={s.clearSearch}>
+            清除筛选条件
+          </button>
+        )}
+        {s.local && !s.filter.global && s.globalCount.isError && (
+          <button onClick={() => s.globalCount.refetch()}>重新查询全库数量</button>
+        )}
+      </div>
+    )
+  if (s.collection)
+    return (
+      <div className="center-state">
+        <strong>选集里还没有素材</strong>
+        <button className="blue" onClick={() => s.folderGo('')}>
+          浏览全部素材
+        </button>
+      </div>
+    )
+  if (s.folder && s.filter.deep && s.folder.children)
+    return (
+      <div className="center-state">
+        <strong>此目录树还没有素材</strong>
+        <button className="blue" onClick={() => s.goto({ ...s.filter, deep: false })}>
+          查看 {s.folder.children} 个子文件夹
+        </button>
+      </div>
+    )
+  if (s.filter.scope === 'favorites')
+    return (
+      <div className="center-state">
+        <Heart size={48} />
+        <strong>还没有收藏</strong>
+        <button className="pill" onClick={() => s.folderGo('')}>
+          浏览全部素材
+        </button>
+      </div>
+    )
+  return (
+    <div className="center-state">
+      <Folder size={56} />
+      <strong>
+        {s.filter.scope === 'recent' ? '最近 30 天没有新素材' : s.folder ? '文件夹是空的' : '还没有素材'}
+      </strong>
+      <span>将文件或文件夹拖到这里</span>
+      <button className="pill" onClick={() => s.pick(false)}>
+        选择文件
+      </button>
+    </div>
+  )
+}
+
+// Give replaceable trees their own lifetime. The outer canvas and scroll
+// observer stay mounted when the page, skeleton or empty state goes away.
+function PassingTile({ file }: { file: Asset }) {
+  return (
+    <>
+      <div className="tile in-transit">
+        {file.kind === 'video' && (
+          <span className="timing">
+            <Play fill="white" size={12} aria-hidden />
+            {file.duration ? clock(file.duration / 1000) : ext(file.name)}
+          </span>
+        )}
+        {file.status === 'blocked' && (
+          <span className="blocked">
+            <Ban size={13} />
+            禁止使用
+          </span>
+        )}
+      </div>
+      <span className="filename ellipsis" data-full={file.title || file.name}>
+        {file.title || file.name}
+      </span>
+    </>
+  )
+}
+function PendingCell({ list }: { list: boolean }) {
+  return (
+    <div aria-hidden className={'file page-placeholder ' + (list ? 'list-file' : 'grid-file')}>
+      <div className="tile" />
+    </div>
+  )
+}
+function SelectedBadge() {
+  return (
+    <span className="check">
+      <Check size={15} />
+    </span>
+  )
+}
+function WindowRows({ height, children }: { height: number; children: React.ReactNode }) {
+  return (
+    <div className="virtual" style={{ height }}>
+      {children}
+    </div>
+  )
+}
+function WindowRow({ style, children }: { style: React.CSSProperties; children: React.ReactNode }) {
+  return (
+    <div className="grid-row" style={style}>
+      {children}
+    </div>
+  )
+}
+function AssetCell(props: React.ComponentPropsWithoutRef<'div'> & { 'data-asset': string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const previous = useRef(props['data-asset'])
+  useLayoutEffect(() => {
+    // React restores focus during the commit. Release it after that restore
+    // if a virtual slot now represents a different asset.
+    if (previous.current !== props['data-asset'] && ref.current === document.activeElement)
+      ref.current?.blur()
+    previous.current = props['data-asset']
+  }, [props['data-asset']])
+  return <div ref={ref} {...props} />
 }
 export function Gallery() {
   const s = useLib()
   const [{ w, h }, setSize] = useState({ w: 0, h: 0 })
   const container = s.container
   const last = useRef(0)
-  const [box, showBox] = useState<{ x: number; y: number; w: number; h: number }>()
-  const from = useRef<{ x: number; y: number; initial: string[] } | null>(null)
-  const blockClick = useRef(false)
-  const selectedIDs = new Set(s.ids)
-  const beforeClick = useRef<string[]>([])
-  const { assets, items, prefs } = s
+  const pendingArrow = useRef<{ index: number; range: boolean } | undefined>(undefined)
+  const focusFrame = useRef(0)
+  const blockUntil = useRef(0)
+  const clickTimer = useRef<number | undefined>(undefined)
+  const target = useRef('')
+  const [menu, setMenu] = useState('')
+  const activeFile = menu ? s.items.find((a) => a.id === menu) : undefined
+  const beforeClick = useRef<Picks | undefined>(undefined)
+  const { assets, total, prefs, selectedIDs } = s
   const count = s.children.length
-  const folderGrid = !!count && !items.length && !prefs.list && s.width >= 1240
+  const folderGrid = !!count && !total && !prefs.list && s.width >= 1240
   const grid = gridMetrics(
     s.width,
     folderGrid ? w * 0.836 : w,
@@ -175,13 +385,24 @@ export function Gallery() {
   const { gap: g, cols, tileW } = grid
   const wide = !s.mobile && !prefs.list && (s.rules || (s.collection && !s.filter.global)) && !count
   const height =
-    count && !items.length && !prefs.list
+    count && !total && !prefs.list
       ? Math.round(Math.max(121, Math.min(235, tileW * 0.79 + 35)))
       : wide
         ? Math.round(tileW / 1.44 + 73)
         : grid.height
-  const rowCount = Math.ceil((items.length + count) / cols)
-  const entries = [...s.children, ...items]
+  const { drag, start: startBox } = useMarquee(s, {
+    columns: cols,
+    gap: g,
+    tileWidth: tileW,
+    rowHeight: height,
+    folders: count,
+    total,
+    list: prefs.list,
+  })
+  const box = drag?.box
+  const entries = total + count
+  const rowCount = Math.ceil(entries / cols)
+  const at = (i: number) => (i < count ? s.children[i] : assets.at(i - count))
   const virtual = useVirtualizer({
     count: rowCount,
     getScrollElement: () => container.current,
@@ -200,90 +421,45 @@ export function Gallery() {
   useLayoutEffect(() => {
     virtual.measure()
   }, [height])
-  const visible = virtual.getVirtualItems()
-  const lastIndex = visible.at(-1)?.index || 0
-  useEffect(() => {
-    if (
-      lastIndex >= rowCount - 2 &&
-      assets.hasNextPage &&
-      !assets.isFetchingNextPage &&
-      !assets.isFetchNextPageError
-    )
-      void assets.fetchNextPage({ cancelRefetch: false })
-  }, [lastIndex, rowCount, assets.hasNextPage, assets.isFetchingNextPage, assets.isFetchNextPageError])
-  const pendingOffset = useRef<number | null>(null)
+  const {
+    visible,
+    top,
+    forward,
+    rushing,
+    onScroll,
+    onFocus,
+    release: releaseLanding,
+  } = useGridWindow(s, virtual, { columns: cols, rowHeight: height, width: w, height: h, folders: count })
+  const retry = assets.pageError(
+    Math.floor(Math.max(0, top - 8) / height) * cols - count,
+    Math.ceil((top + h - 8) / height) * cols - count - 1,
+  )
+  const slots = Math.max(visible.length, Math.ceil(h / Math.max(1, height)) + 7)
   useLayoutEffect(() => {
     last.current = 0
-    pendingOffset.current = s.returnOffset
+    beforeClick.current = undefined
+    target.current = ''
+    pendingArrow.current = undefined
+    return () => {
+      clearTimeout(clickTimer.current)
+      cancelAnimationFrame(focusFrame.current)
+    }
   }, [s.filter, s.query])
-  useLayoutEffect(() => {
-    const el = container.current,
-      top = pendingOffset.current
-    if (!el || top === null || !w) return
-    if (s.anchor) {
-      pendingOffset.current = null
-      return
-    }
-    if (top && (s.catalog.isPending || assets.isPending)) return
-    if (top > el.scrollHeight - el.clientHeight && assets.hasNextPage && !assets.isFetchNextPageError) {
-      if (!assets.isFetching) void assets.fetchNextPage({ cancelRefetch: false })
-      return
-    }
-    el.scrollTop = top
-    pendingOffset.current = null
-  }, [
-    s.filter,
-    s.query,
-    s.anchor,
-    s.catalog.isPending,
-    assets.isPending,
-    assets.isFetching,
-    assets.hasNextPage,
-    assets.isFetchNextPageError,
-    items.length,
-    w,
-    height,
-  ])
-  // A linked item should survive a rotation or a panel resize. Once the user
-  // browses the grid, stop following it and respect their scroll position.
-  const landing = useRef('')
-  const releaseLanding = () => {
-    landing.current = ''
-  }
-  useLayoutEffect(() => {
-    if (s.ids.length !== 1 || s.ids[0] !== landing.current) releaseLanding()
-  }, [s.ids])
-  useEffect(() => {
-    const target = s.anchor || landing.current
-    if (!target || !w || !h || !height || s.catalog.isPending) return
-    const idx = entries.findIndex((a) => a.id === target)
-    if (idx >= 0) {
-      virtual.scrollToIndex(Math.floor(idx / cols), { align: 'center' })
-      if (s.anchor) {
-        landing.current = s.anchor
-        s.scrollAnchor('')
-      }
-    } else if (s.anchor && assets.hasNextPage && !assets.isFetching && !assets.isFetchNextPageError)
-      void assets.fetchNextPage({ cancelRefetch: false })
-  }, [
-    s.anchor,
-    entries.length,
-    cols,
-    w,
-    h,
-    height,
-    s.catalog.isPending,
-    assets.hasNextPage,
-    assets.isFetching,
-    assets.isFetchNextPageError,
-  ])
   function pick(e: MouseEvent, a: Asset, k: number) {
     const mod = e.ctrlKey || e.metaKey
-    if (e.detail === 1) beforeClick.current = s.ids
+    if (e.detail === 1) {
+      clearTimeout(clickTimer.current)
+      beforeClick.current = selectedIDs.has(a.id) && s.ids.length > 1 ? s.selection.picks : undefined
+      if (beforeClick.current)
+        clickTimer.current = window.setTimeout(() => {
+          beforeClick.current = undefined
+        }, 600)
+    }
     let ids = [a.id]
-    if (e.shiftKey)
-      ids = items.slice(Math.min(k, last.current), Math.max(k, last.current) + 1).map((i) => i.id)
-    else {
+    if (e.shiftKey) {
+      s.selectRange(last.current, k)
+      return
+    } else {
       last.current = k
       if (mod) ids = s.ids.includes(a.id) ? s.ids.filter((i) => i !== a.id) : [...s.ids, a.id]
     }
@@ -292,7 +468,8 @@ export function Gallery() {
   }
   function keyboard(e: React.KeyboardEvent, index: number) {
     if (e.nativeEvent.isComposing || e.defaultPrevented || s.dialog || s.viewID) return
-    const entry = entries[index]
+    const entry = at(index)
+    if (!entry) return
     if ('kind' in entry && (e.key === 'Enter' || e.key === ' ')) {
       e.preventDefault()
       e.stopPropagation()
@@ -308,334 +485,227 @@ export function Gallery() {
     }
     if (!(e.key in direction) || e.altKey || e.metaKey || e.ctrlKey) return
     e.preventDefault()
-    const next = Math.max(0, Math.min(index + direction[e.key], entries.length - 1))
-    const file = entries[next]
+    const next = Math.max(0, Math.min(index + direction[e.key], entries - 1))
+    focusAt(next, e.shiftKey)
+  }
+  function focusAt(next: number, range: boolean) {
+    const file = at(next)
+    virtual.scrollToIndex(Math.floor(next / cols), { align: 'auto' })
+    if (!file) {
+      pendingArrow.current = { index: next, range }
+      return
+    }
+    pendingArrow.current = undefined
     if ('kind' in file) {
       const k = next - count
-      if (e.shiftKey)
-        s.setIDs(items.slice(Math.min(last.current, k), Math.max(last.current, k) + 1).map((a) => a.id))
+      if (range) s.selectRange(last.current, k)
       else {
         last.current = k
         s.setIDs([file.id])
       }
     } else s.selectFolder(file.id)
-    virtual.scrollToIndex(Math.floor(next / cols), { align: 'auto' })
-    requestAnimationFrame(() =>
+    cancelAnimationFrame(focusFrame.current)
+    focusFrame.current = requestAnimationFrame(() =>
       container.current
         ?.querySelector<HTMLElement>('[data-asset="' + file.id + '"],[data-dir="' + file.id + '"]')
         ?.focus({ preventScroll: true }),
     )
   }
-  useEffect(() => {
-    if (!box) return
-    function cancel(e: KeyboardEvent) {
-      if (e.key === 'Escape' && from.current) {
-        e.stopImmediatePropagation()
-        s.setIDs(from.current.initial)
-        from.current = null
-        showBox(undefined)
-      }
+  useLayoutEffect(() => {
+    const pending = pendingArrow.current
+    if (!pending) return
+    if (s.viewID || pending.index >= entries) {
+      pendingArrow.current = undefined
+      return
     }
-    window.addEventListener('keydown', cancel, true)
-    return () => window.removeEventListener('keydown', cancel, true)
-  }, [box])
-  const filtered = s.filtered
-  function msg() {
-    if (assets.isLoading || s.catalog.isLoading)
-      return (
-        <div className="skeleton" style={{ gridTemplateColumns: 'repeat(' + cols + ',1fr)' }}>
-          {Array.from({ length: Math.min(cols * 3, 24) }, (_, i) => (
-            <i key={i} />
-          ))}
-        </div>
-      )
-    if (assets.error instanceof RequestError && [403, 404].includes(assets.error.code))
-      return (
-        <div className="center-state">
-          <strong>无法访问此位置</strong>
-          <button className="blue" onClick={() => s.folderGo('')}>
-            返回素材库
-          </button>
-        </div>
-      )
-    if (assets.isError || s.catalog.isError)
-      return (
-        <div className="center-state">
-          <CloudOff size={50} />
-          <strong>未能载入素材</strong>
-          <span>请检查网络连接后重试</span>
-          <button
-            className="pill"
-            onClick={() => {
-              assets.refetch()
-              s.catalog.refetch()
-            }}
-          >
-            <RefreshCw size={16} />
-            重新载入
-          </button>
-        </div>
-      )
-    if (filtered)
-      return (
-        <div className="center-state">
-          <Search size={47} />
-          <strong>
-            {s.local && !s.filter.global
-              ? (s.collection ? '当前选集' : s.folder ? '当前文件夹' : '当前位置') + '没有匹配项'
-              : '没有匹配的素材'}
-          </strong>
-          {s.local && !s.filter.global && s.globalCount.data?.total ? (
-            <button className="blue" onClick={() => s.changeScope(true)}>
-              在全部素材中查看 {s.globalCount.data.total} 项 <ChevronRight size={18} />
-            </button>
-          ) : (
-            <button className="pill" onClick={s.clearSearch}>
-              清除筛选条件
-            </button>
-          )}
-          {s.local && !s.filter.global && s.globalCount.isError && (
-            <button onClick={() => s.globalCount.refetch()}>重新查询全库数量</button>
-          )}
-        </div>
-      )
-    if (s.collection)
-      return (
-        <div className="center-state">
-          <strong>选集里还没有素材</strong>
-          <button className="blue" onClick={() => s.folderGo('')}>
-            浏览全部素材
-          </button>
-        </div>
-      )
-    if (s.folder && s.filter.deep && s.folder.children)
-      return (
-        <div className="center-state">
-          <strong>此目录树还没有素材</strong>
-          <button className="blue" onClick={() => s.goto({ ...s.filter, deep: false })}>
-            查看 {s.folder.children} 个子文件夹
-          </button>
-        </div>
-      )
-    if (s.filter.scope === 'favorites')
-      return (
-        <div className="center-state">
-          <Heart size={48} />
-          <strong>还没有收藏</strong>
-          <button className="pill" onClick={() => s.folderGo('')}>
-            浏览全部素材
-          </button>
-        </div>
-      )
-    return (
-      <div className="center-state">
-        <Folder size={56} />
-        <strong>
-          {s.filter.scope === 'recent' ? '最近 30 天没有新素材' : s.folder ? '文件夹是空的' : '还没有素材'}
-        </strong>
-        <span>将文件或文件夹拖到这里</span>
-        <button className="pill" onClick={() => s.pick(false)}>
-          选择文件
-        </button>
-      </div>
-    )
-  }
+    if (at(pending.index)) focusAt(pending.index, pending.range)
+  }, [assets.data, s.viewID, entries])
   return (
     <>
       <ResultsBar />
-      <Context.Root>
+      <Context.Root
+        onOpenChange={(open) => {
+          const id = open ? target.current : ''
+          setMenu(id)
+          if (!id) return
+          s.scrub.end()
+          if (!selectedIDs.has(id)) {
+            last.current = assets.index(id)
+            s.setIDs([id])
+          }
+          if (s.mobile) blockUntil.current = performance.now() + 500
+        }}
+      >
         <Context.Trigger asChild>
           <div
             className={'canvas' + (wide ? ' spacious' : '') + (folderGrid ? ' folder-view' : '')}
             ref={container}
-            onWheelCapture={releaseLanding}
-            onPointerDownCapture={releaseLanding}
+            onScroll={onScroll}
+            onFocusCapture={(e) => onFocus(e.target)}
+            onWheelCapture={() => {
+              pendingArrow.current = undefined
+              releaseLanding()
+            }}
+            onPointerDownCapture={(e) => {
+              pendingArrow.current = undefined
+              releaseLanding()
+              target.current = (e.target as Element).closest<HTMLElement>('[data-asset]')?.dataset.asset || ''
+            }}
+            onContextMenuCapture={(e) => {
+              target.current = (e.target as Element).closest<HTMLElement>('[data-asset]')?.dataset.asset || ''
+            }}
             onKeyDownCapture={releaseLanding}
             style={{ '--gutter': g + 'px' } as React.CSSProperties}
-            onPointerDown={(e) => {
-              // A portalled menu is a React child, but never a physical drag origin.
-              if (
-                !e.currentTarget.contains(e.target as Node) ||
-                (e.target as Element).closest('.file,button,input,video,[role=menu]') ||
-                e.button !== 0 ||
-                e.pointerType !== 'mouse'
-              )
-                return
-              const r = e.currentTarget.getBoundingClientRect()
-              if (e.clientX >= r.left + e.currentTarget.clientWidth) return
-              from.current = {
-                x: e.clientX - r.left,
-                y: e.clientY - r.top + e.currentTarget.scrollTop,
-                initial: e.metaKey || e.ctrlKey ? s.ids : [],
-              }
-              e.currentTarget.setPointerCapture(e.pointerId)
-              s.setIDs(from.current.initial)
-            }}
-            onPointerMove={(e) => {
-              if (!from.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return
-              const el = e.currentTarget,
-                r = el.getBoundingClientRect()
-              if (e.clientY >= r.bottom - 28) el.scrollTop += 16
-              if (e.clientY <= r.top + 28) el.scrollTop -= 16
-              const a = from.current,
-                x = e.clientX - r.left,
-                y = e.clientY - r.top + el.scrollTop
-              const b = {
-                x: Math.min(a.x, x),
-                y: Math.min(a.y, y),
-                w: Math.abs(x - a.x),
-                h: Math.abs(y - a.y),
-              }
-              showBox(b)
-              const ids = [...a.initial]
-              for (
-                let i = Math.floor(Math.max(0, b.y - 8) / height) * cols;
-                i < Math.min(entries.length, (Math.floor((b.y + b.h) / height) + 1) * cols);
-                i++
-              ) {
-                const left = 10 + (folderGrid ? w * 0.111 : 0) + (i % cols) * (tileW + g),
-                  top = Math.floor(i / cols) * height + 8
-                if (
-                  left < b.x + b.w &&
-                  left + tileW > b.x &&
-                  top < b.y + b.h &&
-                  top + height - (prefs.list ? 0 : 42) > b.y
-                )
-                  if (i >= count) ids.push(entries[i].id)
-              }
-              s.setIDs(Array.from(new Set(ids)))
-            }}
-            onLostPointerCapture={() => {
-              from.current = null
-              showBox(undefined)
-            }}
+            onPointerDown={startBox}
           >
-            {!entries.length || s.catalog.isError || (assets.isError && !assets.isFetchNextPageError) ? (
-              msg()
+            {!entries || (s.catalog.isError && !s.catalog.data) || assets.isError ? (
+              <GalleryState key={assets.isLoading || s.catalog.isLoading ? 'loading' : 'empty'} cols={cols} />
             ) : (
-              <div className="virtual" style={{ height: virtual.getTotalSize() + 8 }}>
+              <WindowRows height={virtual.getTotalSize() + 8}>
                 {visible.map((row) => (
-                  <div
-                    key={row.index}
-                    className="grid-row"
+                  <WindowRow
+                    // In a rapid reverse scan React would move every existing
+                    // sibling to recycle the last row as the first. Keep
+                    // decoded rows in reading order and recycle empty slots.
+                    key={rushing && !forward && at(row.index * cols) ? row.index : row.index % slots}
                     style={{
                       transform: 'translateY(' + (row.start + 8) + 'px)',
                       gridTemplateColumns: 'repeat(' + cols + ',minmax(0,1fr))',
                       gap: g + 'px',
                     }}
                   >
-                    {entries.slice(row.index * cols, (row.index + 1) * cols).map((a, i) => {
+                    {Array.from({ length: Math.min(cols, entries - row.index * cols) }, (_, i) => {
                       const pos = row.index * cols + i
+                      const a = at(pos)
+                      if (!a) return <PendingCell key={'empty-' + i} list={prefs.list} />
+                      const priority: Priority =
+                        row.start + row.size > top && row.start < top + h
+                          ? 1
+                          : row.start > top === forward
+                            ? 2
+                            : 3
                       if (!('kind' in a))
                         return <FolderTile key={a.id} folder={a} arrow={(e) => keyboard(e, pos)} />
                       const k = pos - count,
-                        selected = selectedIDs.has(a.id)
+                        selected = drag
+                          ? drag.range.includes(k) || (drag.append && selectedIDs.has(a.id))
+                          : selectedIDs.has(a.id)
                       return (
-                        <Context.Root key={a.id}>
-                          <Context.Trigger asChild>
-                            <div
-                              data-asset={a.id}
-                              data-move-target={
-                                s.collection?.edit && !s.filtered && !s.filter.sort
-                                  ? 'sort:' + a.id
-                                  : undefined
-                              }
-                              className={
-                                'file ' +
-                                (prefs.list ? 'list-file' : 'grid-file') +
-                                (selected ? ' selected' : '') +
-                                (s.drop === 'sort:' + a.id ? ' insert-before' : '')
-                              }
-                              title={a.title ? a.title + ' · ' + a.name : a.name}
-                              role="button"
-                              tabIndex={0}
-                              aria-label={a.name}
-                              aria-pressed={selected}
-                              draggable={false}
-                              onPointerDown={(e) => startMove(e, s, { assets: contextFiles(s, a) })}
-                              onClick={(e) => {
-                                if (!blockClick.current) pick(e, a, k)
-                              }}
-                              onKeyDown={(e) => keyboard(e, pos)}
-                              onDoubleClick={() => {
-                                s.reveal(a)
-                                if (beforeClick.current.includes(a.id) && beforeClick.current.length > 1)
-                                  s.setIDs(beforeClick.current)
-                              }}
-                              onContextMenu={() => {
-                                if (!selected) {
-                                  last.current = k
-                                  s.setIDs([a.id])
-                                }
-                                if (s.mobile) {
-                                  blockClick.current = true
-                                  setTimeout(() => (blockClick.current = false), 500)
-                                }
-                              }}
-                            >
-                              {prefs.list ? (
-                                <Row asset={a} />
+                        <AssetCell
+                          key={i}
+                          data-asset={a.id}
+                          data-move-target={
+                            s.collection?.edit && !s.filtered && !s.filter.sort ? 'sort:' + a.id : undefined
+                          }
+                          className={
+                            'file ' +
+                            (prefs.list ? 'list-file' : 'grid-file') +
+                            (selected ? ' selected' : '') +
+                            (s.drop === 'sort:' + a.id ? ' insert-before' : '')
+                          }
+                          role="button"
+                          tabIndex={0}
+                          aria-label={a.name}
+                          aria-description={a.title || undefined}
+                          aria-pressed={selected}
+                          draggable={false}
+                          onPointerDown={(e) => startMove(e, s, { assets: contextFiles(s, a) })}
+                          onClick={(e) => {
+                            if (performance.now() >= blockUntil.current) pick(e, a, k)
+                          }}
+                          onKeyDown={(e) => keyboard(e, pos)}
+                          onDoubleClick={(e) => {
+                            const time = (e.target as Element).closest('.tile') ? s.scrub.take(a.id) : null
+                            s.reveal(a, time, time !== null)
+                            if (beforeClick.current?.ids.includes(a.id) && beforeClick.current.ids.length > 1)
+                              s.selection.restore(beforeClick.current)
+                            beforeClick.current = undefined
+                          }}
+                        >
+                          {prefs.list ? (
+                            <Row asset={a} priority={priority} />
+                          ) : (
+                            <>
+                              {rushing && !s.session.media.pool.hasThumbnail(a) ? (
+                                <PassingTile file={a} />
                               ) : (
                                 <>
-                                  <Tile file={a} />
-                                  <div className="filename ellipsis">{a.title || a.name}</div>
-                                  {selected && s.selected.length > 1 && (
-                                    <span className="check">
-                                      <Check size={15} />
-                                    </span>
-                                  )}
+                                  <Tile
+                                    file={a}
+                                    width={tileW}
+                                    height={tileW / (wide ? 1.44 : 1.196)}
+                                    priority={priority}
+                                  />
+                                  <AssetName name={a.name} title={a.title} />
                                 </>
                               )}
-                            </div>
-                          </Context.Trigger>
-                          <Context.Portal>
-                            <FileMenu file={a} />
-                          </Context.Portal>
-                        </Context.Root>
+                              {selected && (drag ? drag.range.size > 1 : s.selected.length > 1) && (
+                                <SelectedBadge />
+                              )}
+                            </>
+                          )}
+                        </AssetCell>
                       )
                     })}
-                  </div>
+                  </WindowRow>
                 ))}
-                {box && (
-                  <div className="rubber" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />
-                )}
-                {assets.isFetchNextPageError && (
-                  <button
-                    className="pill"
-                    style={{ position: 'absolute', bottom: 0 }}
-                    onClick={() => assets.fetchNextPage()}
+                {box && drag && (
+                  <div
+                    className="rubber"
+                    aria-hidden
+                    style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
                   >
-                    重新载入下一页
+                    {drag.range.size > 0 && <span>{drag.range.size}</span>}
+                  </div>
+                )}
+                {retry !== undefined && s.session.ready && !s.viewID && (
+                  <button
+                    className="surface page-retry"
+                    style={{
+                      top: Math.min(
+                        top + h - 24,
+                        Math.max(top + 24, (Math.floor((retry + count) / cols) + 0.5) * height + 8),
+                      ),
+                    }}
+                    onClick={() => assets.retryPage(retry)}
+                  >
+                    <RefreshCw size={15} aria-hidden />
+                    重新载入此页
                   </button>
                 )}
-              </div>
+              </WindowRows>
             )}
           </div>
         </Context.Trigger>
+        <Incoming boxing={!!box} />
         <Context.Portal>
-          <Context.Content className="menu surface" collisionPadding={8}>
-            <Context.Item
-              className="choice"
-              onSelect={() => s.ask({ type: 'create', parent: s.filter.folder })}
-            >
-              <FolderPlus size={18} />
-              新建文件夹
-            </Context.Item>
-            <Context.Item className="choice" onSelect={() => s.pick(false)}>
-              <CloudUpload size={18} />
-              上传文件…
-            </Context.Item>
-            <Context.Item className="choice" onSelect={() => s.pick(true)}>
-              <FolderOpen size={18} />
-              上传文件夹…
-            </Context.Item>
-            <Context.Item className="choice" onSelect={() => s.layout({ list: !prefs.list })}>
-              {prefs.list ? '网格显示' : '列表显示'}
-            </Context.Item>
-            <Context.Item className="choice" onSelect={() => s.panel('filter')}>
-              筛选…
-            </Context.Item>
-          </Context.Content>
+          {activeFile ? (
+            <FileMenu file={activeFile} />
+          ) : (
+            <Context.Content className="menu surface" collisionPadding={8}>
+              <Context.Item
+                className="choice"
+                onSelect={() => s.ask({ type: 'create', parent: s.filter.folder })}
+              >
+                <FolderPlus size={18} />
+                新建文件夹
+              </Context.Item>
+              <Context.Item className="choice" onSelect={() => s.pick(false)}>
+                <CloudUpload size={18} />
+                上传文件…
+              </Context.Item>
+              <Context.Item className="choice" onSelect={() => s.pick(true)}>
+                <FolderOpen size={18} />
+                上传文件夹…
+              </Context.Item>
+              <Context.Item className="choice" onSelect={() => s.layout({ list: !prefs.list })}>
+                {prefs.list ? '网格显示' : '列表显示'}
+              </Context.Item>
+              <Context.Item className="choice" onSelect={() => s.panel('filter')}>
+                筛选…
+              </Context.Item>
+            </Context.Content>
+          )}
         </Context.Portal>
       </Context.Root>
     </>
@@ -734,7 +804,7 @@ function FileMenu({ file: a }: { file: Asset }) {
         a.variants.includes('thumb') &&
         locationPath(s.tree.folders, a.folder).map((f) => (
           <Context.Item key={f.id} className="choice" onSelect={() => run(saveFolder(f, { cover: a.id }))}>
-            <span className="ellipsis" title={'用作「' + f.name + '」封面'}>
+            <span className="ellipsis" data-full={'用作「' + f.name + '」封面'}>
               用作「{f.name}」封面
             </span>
           </Context.Item>
@@ -752,16 +822,24 @@ function FileMenu({ file: a }: { file: Asset }) {
     </Context.Content>
   )
 }
+function PathButton(props: React.ComponentPropsWithoutRef<'button'>) {
+  return <button type="button" {...props} />
+}
 export function SelectionBar() {
   const s = useLib(),
     rows = s.selected,
-    count = rows.filter((a) => s.admin || a.status !== 'blocked').length
-  const fav = rows.every((a) => a.favorite)
+    count = rows.length - (s.admin ? 0 : s.selection.summary.banned.length)
+  const fav = s.selection.summary.favorite
   const more = s.total > s.items.length
   const shortPath = s.fpath.length > (s.mobile ? (more ? 1 : 2) : s.compact ? 4 : 6)
   const loadLabel = '已载入 ' + s.items.length + ' 项 / 全部结果 ' + s.total + ' 项'
   return (
     <div className="bottom-bar">
+      {s.selection.selecting && (
+        <button className="selecting pill surface" onClick={s.selection.cancel}>
+          正在选择，取消
+        </button>
+      )}
       <AnimatePresence mode="wait">
         {rows.length > 1 ? (
           <motion.div
@@ -772,7 +850,9 @@ export function SelectionBar() {
             exit={{ opacity: 0, y: 12 }}
           >
             <div className="selection-status">
-              <span>已选 {rows.length} 项</span>
+              <span>
+                已选 {rows.length} 项{s.fixed && <small className="muted fixed-label">已固定范围</small>}
+              </span>
               {more && (
                 <button className="blue" aria-label={loadLabel} onClick={() => run(s.selectAll())}>
                   <span>已载入 {s.items.length} 项</span>
@@ -817,11 +897,9 @@ export function SelectionBar() {
                           text: '移出选集',
                           do: () =>
                             run(
-                              changeItems(
-                                s.collection!,
-                                'remove',
-                                rows.map((a) => a.id),
-                              ).then(() => s.setIDs([])),
+                              changeItems(s.collection!, 'remove', rows, '', s.retainUnfinished).then(() =>
+                                s.setIDs([]),
+                              ),
                             ),
                         },
                       ]
@@ -843,9 +921,9 @@ export function SelectionBar() {
           <motion.div key="normal" className="zoom-row" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <span className="crumbs ellipsis">
               {more && (
-                <button
+                <PathButton
                   className="blue ellipsis"
-                  title={loadLabel}
+                  data-full={loadLabel}
                   aria-label={loadLabel}
                   onClick={() => run(s.selectAll())}
                 >
@@ -859,7 +937,7 @@ export function SelectionBar() {
                   ) : (
                     loadLabel
                   )}
-                </button>
+                </PathButton>
               )}
               {shortPath && (
                 <Dropdown
@@ -874,17 +952,22 @@ export function SelectionBar() {
                 />
               )}
               {(shortPath ? s.fpath.slice(-1) : s.fpath).map((f, i) => (
-                <button className="ellipsis" key={f.id} title={f.name} onClick={() => s.folderGo(f.id)}>
+                <PathButton
+                  className="ellipsis"
+                  key={f.id}
+                  data-full={f.name}
+                  onClick={() => s.folderGo(f.id)}
+                >
                   {i > 0 || shortPath ? '›  ' : ''}
                   {f.name}
-                </button>
+                </PathButton>
               ))}
             </span>
             {!s.prefs.list && (
               <>
                 <Image size={19} />
                 <input
-                  title="缩略图大小"
+                  data-tip="缩略图大小"
                   aria-label="缩略图大小"
                   type="range"
                   min="116"
@@ -902,25 +985,83 @@ export function SelectionBar() {
   )
 }
 
-import { ChevronDown } from 'lucide-react'
-import { Metadata } from './Metadata'
+function LocationInfo({ children, busy = false }: { children: React.ReactNode; busy?: boolean }) {
+  return (
+    <div className="location" role={busy ? 'status' : undefined}>
+      {children}
+    </div>
+  )
+}
+function ItemInfo({ children }: { children: React.ReactNode }) {
+  return <div className="item-info">{children}</div>
+}
+function Restrictions({ rows }: { rows: Picked[] }) {
+  const s = useLib()
+  const [page, change] = useState(0)
+  const current = Math.min(page, Math.floor((rows.length - 1) / 20))
+  const chunk = rows.slice(current * 20, (current + 1) * 20)
+  const missing = chunk.filter((r) => !r.name && r.selection)
+  const { data: captions } = useQuery({
+    queryKey: ['library', s.user.id, s.user.role, 'restrictions', missing.map((r) => [r.id, r.selection])],
+    queryFn: ({ signal }) => restrictedCaptions(missing, signal),
+    enabled: !!missing.length && s.session.ready,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  })
+  return (
+    <section className="banned">
+      <h3 className="row">
+        <Ban size={18} className="red" />
+        {rows.length} 项禁止使用
+      </h3>
+      {chunk.map((b, i) => (
+        <button key={b.id} className="row" onClick={() => s.setIDs([b.id])}>
+          <span>
+            <FileThumb file={b} />
+          </span>
+          <div className="grow">
+            <div className="ellipsis" data-full={b.name || captions?.[b.id]}>
+              {b.name || captions?.[b.id] || '受限素材 ' + (current * 20 + i + 1)}
+            </div>
+            <small className="muted">{b.reason}</small>
+          </div>
+        </button>
+      ))}
+      {rows.length > 20 && (
+        <nav className="row batch-pages" aria-label="受限素材分页">
+          <button className="blue" disabled={!current} onClick={() => change(current - 1)}>
+            上一页
+          </button>
+          <small className="muted">
+            {current + 1} / {Math.ceil(rows.length / 20)}
+          </small>
+          <button
+            className="blue"
+            disabled={(current + 1) * 20 >= rows.length}
+            onClick={() => change(current + 1)}
+          >
+            下一页
+          </button>
+        </nav>
+      )}
+    </section>
+  )
+}
 export function Inspector() {
   const s = useLib()
-  const [a] = s.selected
-  const collection = !a && !s.filter.global ? s.collection : undefined
-  const folder = !s.trash && !a && !collection ? s.inspected : undefined
+  const a = s.selection.primary
+  const first = s.selected[0]
+  const collection = !first && !s.filter.global ? s.collection : undefined
+  const folder = !s.trash && !first && !collection ? s.inspected : undefined
   // Switching to a drawer must not discard the current folder's description or rule edits.
   if (!s.right && !folder) return null
-  const banned = s.selected.filter((x) => x.status === 'blocked')
-  const map = new Map<string, number>()
-  for (const x of s.selected) map.set(kinds[x.kind], (map.get(kinds[x.kind]) || 0) + 1)
+  const { banned, byKind, bytes: size, tags, status } = s.selection.summary
   const one = s.selected.length === 1
-  const size = s.selected.reduce((n, x) => n + x.bytes, 0)
   const account = s.tree.people.find((p) => p.id === a?.owner)
   const values: Status[] = s.admin ? ['none', 'candidate', 'approved', 'retired', 'blocked'] : ['candidate']
-  const canStatus = s.admin || s.selected.every((x) => x.status === 'none')
-  const currentTags = s.tree.tags.filter((t) => s.selected.every((x) => x.tags.includes(t.id)))
-  const pickStatus = a && (
+  const canStatus = s.admin || status === 'none'
+  const currentTags = s.tree.tags.filter((t) => tags.has(t.id))
+  const pickStatus = first && (
     <div className="status-block">
       <div className="row">
         <span className="muted grow">使用状态</span>
@@ -930,29 +1071,29 @@ export function Inspector() {
             options={values.map((st) => ({
               text: statuses[st],
               icon: <StatusGlyph status={st} />,
-              on: s.selected.every((x) => x.status === st),
+              on: status === st,
               line: st === 'blocked',
               do: () => s.mark(s.selected, st),
             }))}
             trigger={
               <span className="token">
-                <StatusGlyph status={a.status} />
-                {s.selected.every((x) => x.status === a.status) ? statuses[a.status] : '多种状态'}
+                <StatusGlyph status={first.status} />
+                {status ? statuses[status] : '多种状态'}
                 <ChevronDown size={15} />
               </span>
             }
           />
         ) : (
           <span className="token">
-            <StatusGlyph status={a.status} />
-            {one ? statuses[a.status] : '不可更改'}
+            <StatusGlyph status={first.status} />
+            {one ? statuses[first.status] : '不可更改'}
           </span>
         )}
       </div>
-      {one && a.reason && <p className="muted reason">原因　{a.reason}</p>}
+      {one && first.reason && <p className="muted reason">原因　{first.reason}</p>}
     </div>
   )
-  const tagArea = a && (
+  const tagArea = first && (
     <div className="tag-area">
       <header className="row">
         <h3 className="grow">{one ? '标签' : '共同标签'}</h3>
@@ -979,8 +1120,8 @@ export function Inspector() {
           <CollectionDetails collection={collection} />
         ) : folder ? (
           <FolderDetails key={folder.id} folder={folder} />
-        ) : !a ? (
-          <div className="location">
+        ) : !first ? (
+          <LocationInfo>
             <Folder size={60} strokeWidth={1.1} />
             <h2>{s.title}</h2>
             {s.folder && <p className="muted">{folderLabel(s.tree.folders, s.folder.id)}</p>}
@@ -991,9 +1132,11 @@ export function Inspector() {
                 新建子文件夹
               </button>
             )}
-          </div>
-        ) : one ? (
-          <div className="item-info" key={a.id}>
+          </LocationInfo>
+        ) : one && !a ? (
+          <LocationInfo busy>正在读取素材…</LocationInfo>
+        ) : one && a ? (
+          <ItemInfo key={a.id}>
             <button className="inspector-img" aria-label={'快速查看 ' + a.name} onClick={() => s.reveal(a)}>
               <FileThumb file={a} medium />
               {['video', 'audio'].includes(a.kind) && (
@@ -1039,16 +1182,19 @@ export function Inspector() {
                 <button
                   className="pill"
                   disabled={!s.admin && !!banned.length}
-                  onClick={() => run(download([a], s.admin))}
+                  onClick={() => run(download(s.selected, s.admin))}
                 >
                   下载
                 </button>
-                <button className="pill" onClick={() => run(s.batch([a], 'favorite', '', !a.favorite))}>
+                <button
+                  className="pill"
+                  onClick={() => run(s.batch(s.selected, 'favorite', '', !a.favorite))}
+                >
                   {a.favorite ? '取消收藏' : '收藏'}
                 </button>
               </div>
             )}
-          </div>
+          </ItemInfo>
         ) : (
           <>
             <div className="stack">
@@ -1057,38 +1203,20 @@ export function Inspector() {
                 .reverse()
                 .map((v) => (
                   <div key={v.id}>
-                    <FileThumb file={v} />
+                    <FileThumb file={s.items.find((item) => item.id === v.id) ?? v} />
                   </div>
                 ))}
             </div>
             <div className="multi-summary">
               <h1>已选 {s.selected.length} 项</h1>
               <p className="muted">
-                {Array.from(map.entries())
-                  .map(([k, n]) => k + ' ' + n)
+                {Array.from(byKind.entries())
+                  .map(([k, n]) => kinds[k] + ' ' + n)
                   .join(' · ')}{' '}
                 · {human(size)}
               </p>
             </div>
-            {!!banned.length && (
-              <section className="banned">
-                <h3 className="row">
-                  <Ban size={18} className="red" />
-                  {banned.length} 项禁止使用
-                </h3>
-                {banned.map((b) => (
-                  <button key={b.id} className="row" onClick={() => s.setIDs([b.id])}>
-                    <span>
-                      <FileThumb file={b} />
-                    </span>
-                    <div className="grow">
-                      <div className="ellipsis">{b.name}</div>
-                      <small className="muted">{b.reason}</small>
-                    </div>
-                  </button>
-                ))}
-              </section>
-            )}
+            {!!banned.length && <Restrictions rows={banned} />}
             {canStatus && pickStatus}
             {tagArea}
           </>

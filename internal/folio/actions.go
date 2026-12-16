@@ -69,6 +69,9 @@ func (s *Server) batch(w http.ResponseWriter, r *http.Request, u user) error {
 	ctx := r.Context()
 	moves := []moveReceipt{}
 	e := txDo(ctx, s.DB, func(tx pgx.Tx) error {
+		if e := s.verifySelection(tx, r, u, in.IDs); e != nil {
+			return e
+		}
 		if in.Action == "move" {
 			if e := activeFolder(ctx, tx, in.Value); e != nil {
 				return e

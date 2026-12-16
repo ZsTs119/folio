@@ -1,7 +1,8 @@
 import { drafts } from './drafts'
 import { useLib } from './Workspace'
 import { Choice } from './Choices'
-import { useState } from 'react'
+import { memo, useRef, useState, useLayoutEffect, type ReactNode } from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import {
   ArrowUpFromLine,
   CheckCircle2,
@@ -18,8 +19,18 @@ import {
   X,
 } from 'lucide-react'
 import { Icon, Modal } from './ui'
-import { folderLabel, human, type Folder as F } from './model'
-import { transfers, type Task, resolveConflicts, clear, pause, resume, revise } from './transfer'
+import { folderLabel, human, run, type Folder as F } from './model'
+import {
+  transfers,
+  type Task,
+  resolveConflicts,
+  clear,
+  clearCompleted,
+  retryTaskPreview,
+  pause,
+  resume,
+  revise,
+} from './transfer'
 
 function uploadPath(folders: F[], task: Task) {
   if (!task.relative) return folderLabel(folders, task.folder)
@@ -41,7 +52,7 @@ export function UploadMenu({
   choose: (folder: boolean) => void
   close: () => void
 }) {
-  const tasks = transfers((s) => s.tasks)
+  const taskCount = transfers((s) => s.tasks.length)
   const s = useLib()
   const pending = drafts((s) => s.rows.filter((d) => !d.submitted).length)
   return (
@@ -75,20 +86,38 @@ export function UploadMenu({
         }}
       >
         <ListChecks size={18} />
-        上传任务 {tasks.length + pending || ''}
+        上传任务 {taskCount + pending || ''}
       </button>
     </div>
   )
 }
-function TaskRow({ t }: { t: Task }) {
-  const s = useLib()
-  const asset = s.items.find((a) => a.id === t.asset)
+function LocalTaskImage({ file }: { file: File }) {
+  const image = useRef<HTMLImageElement>(null)
+  useLayoutEffect(() => {
+    const url = URL.createObjectURL(file)
+    image.current!.src = url
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+  return <img ref={image} alt="" />
+}
+function TaskIcon({ t, size }: { t: Task; size: number }) {
+  const file = t.file
+  return file?.type.startsWith('image/') && file.size < 15e6 ? (
+    <LocalTaskImage file={file} />
+  ) : (
+    <File size={size} />
+  )
+}
+function TaskProgress({ value }: { value: number }) {
+  return <progress aria-label="上传进度" max={100} value={value} />
+}
+const TaskRow = memo(function TaskRow({ t }: { t: Task }) {
   const live = ['waiting', 'uploading', 'checking'].includes(t.phase)
   return (
     <div className="task">
-      {t.preview ? <img src={t.preview} alt="" /> : <File size={24} />}
+      <TaskIcon t={t} size={24} />
       <div className="grow">
-        <div className="ellipsis">{t.target || t.file.name}</div>
+        <div className="ellipsis">{t.target || t.name}</div>
         <small className="muted">
           {
             {
@@ -107,16 +136,16 @@ function TaskRow({ t }: { t: Task }) {
         {t.phase === 'done' && t.asset && (
           <small className="muted">
             原件已校验
-            {asset?.state === 'queued'
+            {t.mediaState === 'queued'
               ? ' · 预览处理中'
-              : asset?.state === 'failed'
-                ? ' · 预览失败，可在详情重试'
-                : asset?.state === 'ready'
+              : t.mediaState === 'failed'
+                ? ' · 预览失败'
+                : t.mediaState === 'ready'
                   ? ' · 预览就绪'
                   : ''}
           </small>
         )}
-        {t.phase === 'uploading' && <progress max={100} value={t.percent} />}
+        {t.phase === 'uploading' && <TaskProgress value={t.percent} />}
       </div>
       {live && (
         <Icon title="暂停" onClick={() => pause(t)}>
@@ -139,6 +168,11 @@ function TaskRow({ t }: { t: Task }) {
           处理
         </button>
       )}
+      {t.phase === 'done' && t.mediaState === 'failed' && (
+        <button className="blue" onClick={() => run(retryTaskPreview(t))}>
+          重试预览
+        </button>
+      )}
       {t.phase === 'done' ? (
         <CheckCircle2 size={19} className="muted" />
       ) : (
@@ -150,12 +184,96 @@ function TaskRow({ t }: { t: Task }) {
       )}
     </div>
   )
+})
+// Long queues remain in the store. Only the rows in and around the scroll
+// window own controls, previews and DOM listeners. Small batches keep the
+// native flow, including the keyboard behavior of the summary.
+function TaskRows({
+  items,
+  conflicts = false,
+  render,
+}: {
+  items: Task[]
+  conflicts?: boolean
+  render: (t: Task) => ReactNode
+}) {
+  if (items.length <= 40) return <>{items.map(render)}</>
+  return <TaskWindow items={items} conflicts={conflicts} render={render} />
+}
+function TaskSlot(props: React.ComponentPropsWithRef<'div'>) {
+  return <div {...props} />
+}
+function TaskWindow({
+  items,
+  conflicts,
+  render,
+}: {
+  items: Task[]
+  conflicts: boolean
+  render: (t: Task) => ReactNode
+}) {
+  const scroll = useRef<HTMLDivElement>(null)
+  const virtual = useVirtualizer({
+    count: items.length,
+    getScrollElement: () => scroll.current,
+    estimateSize: () => (conflicts ? 105 : 92),
+    getItemKey: (i) => items[i].key,
+    overscan: 3,
+  })
+  return (
+    <div
+      className="task-window"
+      role="list"
+      aria-label={conflicts ? '冲突文件' : '传输文件'}
+      tabIndex={0}
+      ref={scroll}
+      onKeyDown={(e) => {
+        if (e.target !== scroll.current || !['End', 'Home'].includes(e.key)) return
+        e.preventDefault()
+        virtual.scrollToIndex(e.key === 'Home' ? 0 : items.length - 1, {
+          align: e.key === 'Home' ? 'start' : 'end',
+        })
+      }}
+    >
+      <div className="task-spacer" style={{ height: virtual.getTotalSize() }}>
+        {virtual.getVirtualItems().map((row) => (
+          <TaskSlot
+            key={row.key}
+            data-index={row.index}
+            ref={virtual.measureElement}
+            className="task-slot"
+            role="listitem"
+            aria-setsize={items.length}
+            aria-posinset={row.index + 1}
+            style={{ transform: 'translateY(' + row.start + 'px)' }}
+          >
+            {render(items[row.index])}
+          </TaskSlot>
+        ))}
+      </div>
+    </div>
+  )
+}
+function TaskBatch({ rows, folders }: { rows: Task[]; folders: F[] }) {
+  const [open, toggle] = useState(true)
+  const n = (phase: Task['phase']) => rows.filter((t) => t.phase === phase).length
+  return (
+    <details open={open} onToggle={(e) => toggle(e.currentTarget.open)}>
+      <summary>
+        {uploadPath(folders, rows[0])} · 共 {rows.length} 项<br />
+        <small className="muted">
+          完成 {n('done')}　失败 {n('failed')}　冲突 {n('conflict')}　跳过 {n('skipped')}
+        </small>
+      </summary>
+      {open && <TaskRows items={rows} render={(t) => <TaskRow key={t.key} t={t} />} />}
+    </details>
+  )
 }
 export function Progress({ folders }: { folders: F[] }) {
   const tasks = transfers((s) => s.tasks)
   const pending = drafts((s) => s.rows).filter((d) => !d.submitted)
   const done = tasks.filter((t) => ['done', 'skipped'].includes(t.phase))
-  const current = tasks.find((t) => !done.includes(t)) || tasks.at(-1)
+  const current = tasks.find((t) => t.phase !== 'done' && t.phase !== 'skipped') || tasks.at(-1)
   return (
     <div className="surface floating progress-panel" data-pop>
       <header className="row">
@@ -194,24 +312,11 @@ export function Progress({ folders }: { folders: F[] }) {
       <div className="task-list">
         {[...new Set(tasks.map((t) => t.batch))].map((k) => {
           const rows = tasks.filter((t) => t.batch === k)
-          const n = (phase: Task['phase']) => rows.filter((t) => t.phase === phase).length
-          return (
-            <details key={k} open>
-              <summary>
-                {uploadPath(folders, rows[0])} · 共 {rows.length} 项<br />
-                <small className="muted">
-                  完成 {n('done')}　失败 {n('failed')}　冲突 {n('conflict')}　跳过 {n('skipped')}
-                </small>
-              </summary>
-              {rows.map((t) => (
-                <TaskRow t={t} key={t.key} />
-              ))}
-            </details>
-          )
+          return <TaskBatch key={k} rows={rows} folders={folders} />
         })}
       </div>
       {done.length > 0 && (
-        <button className="subtle" onClick={() => done.forEach(clear)}>
+        <button className="subtle" onClick={clearCompleted}>
           清除已完成任务
         </button>
       )}
@@ -234,37 +339,41 @@ export function Conflicts({ folders }: { folders: F[] }) {
           : uploadPath(folders, tasks[0])}
       </div>
       <div className="task-list">
-        {tasks.map((t) => {
-          const same = t.conflict === 'same',
-            v = values[t.key] || (same ? 'skip' : 'keep')
-          return (
-            <div key={t.key} className="task">
-              {t.preview ? <img src={t.preview} alt="" /> : <File size={27} />}
-              <div className="grow">
-                <h3 className="ellipsis">{t.file.name}</h3>
-                <p className="muted">{same ? '文件内容相同' : '同名，内容不同'}</p>
-                <p className="muted ellipsis">
-                  {same
-                    ? '已有位置：' + t.path + ' / ' + t.existingName
-                    : v === 'keep'
-                      ? '将保存为 ' + t.next
-                      : '不上传此文件'}
-                </p>
+        <TaskRows
+          items={tasks}
+          conflicts
+          render={(t) => {
+            const same = t.conflict === 'same',
+              v = values[t.key] || (same ? 'skip' : 'keep')
+            return (
+              <div key={t.key} className="task">
+                <TaskIcon t={t} size={27} />
+                <div className="grow">
+                  <h3 className="ellipsis">{t.name}</h3>
+                  <p className="muted">{same ? '文件内容相同' : '同名，内容不同'}</p>
+                  <p className="muted ellipsis">
+                    {same
+                      ? '已有位置：' + t.path + ' / ' + t.existingName
+                      : v === 'keep'
+                        ? '将保存为 ' + t.next
+                        : '不上传此文件'}
+                  </p>
+                </div>
+                <Choice
+                  label="解决冲突"
+                  value={v}
+                  options={{ keep: same ? '复用原件' : '保留两份', skip: '跳过' }}
+                  set={(choice) => {
+                    const next = { ...values }
+                    for (const x of tasks)
+                      if (t === x || (all && x.conflict === t.conflict)) next[x.key] = choice
+                    set(next)
+                  }}
+                />
               </div>
-              <Choice
-                label="解决冲突"
-                value={v}
-                options={{ keep: same ? '复用原件' : '保留两份', skip: '跳过' }}
-                set={(choice) => {
-                  const next = { ...values }
-                  for (const x of tasks)
-                    if (t === x || (all && x.conflict === t.conflict)) next[x.key] = choice
-                  set(next)
-                }}
-              />
-            </div>
-          )
-        })}
+            )
+          }}
+        />
       </div>
       <footer className="dialog-actions">
         <label className="row">

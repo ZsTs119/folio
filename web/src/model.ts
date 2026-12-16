@@ -104,6 +104,7 @@ export interface Asset {
   sound: string
   clips: Clip[]
   revision: number
+  media?: string
   folder: string
   owner: string
   created: string
@@ -128,6 +129,11 @@ export interface Asset {
     rotation?: number
   }
 }
+// Bulk actions need the live selection projection, not complete asset details.
+export type Picked = Pick<
+  Asset,
+  'id' | 'name' | 'revision' | 'folder' | 'tags' | 'status' | 'reason' | 'kind' | 'bytes' | 'favorite'
+> & { selection?: string; media?: string; variants?: string[] }
 export type Trashed = {
   id: string
   name: string
@@ -138,7 +144,10 @@ export type Trashed = {
   owner: string
   removed: string
 }
-export type Entry = Pick<Asset, 'id' | 'name'> & { kind: Kind | 'folder'; variants?: string[] }
+export type Entry = Pick<Asset, 'id' | 'name'> &
+  Partial<Pick<Asset, 'status' | 'revision' | 'media' | 'width' | 'height' | 'variants'>> & {
+    kind: Kind | 'folder'
+  }
 export type Filter = {
   scope: 'all' | 'unfiled' | 'favorites' | 'recent' | 'trash'
   q: string
@@ -272,7 +281,24 @@ export const client = new QueryClient({
 })
 // Keep the active "me" observer attached so that switching accounts takes effect
 // immediately. Dropping the whole QueryClient leaves mounted observers orphaned.
+let sessionEpoch = 0
+let sessionRequests = new AbortController()
+let noticeTimer: ReturnType<typeof setTimeout> | undefined
+const downloads = new Map<string, ReturnType<typeof setTimeout>>()
+function releaseDownload(url: string) {
+  clearTimeout(downloads.get(url))
+  downloads.delete(url)
+  URL.revokeObjectURL(url)
+}
+export function currentSession() {
+  return sessionEpoch
+}
 export function setSession(user: User | null) {
+  sessionEpoch++
+  sessionRequests.abort()
+  sessionRequests = new AbortController()
+  clearTimeout(noticeTimer)
+  for (const href of downloads.keys()) releaseDownload(href)
   void client.cancelQueries({ queryKey: ['me'] })
   client.setQueryData(['me'], user)
   client.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
@@ -304,15 +330,45 @@ export class RequestError extends Error {
     super(message)
   }
 }
-export async function response(path: string, method = 'GET', data?: unknown, signal?: AbortSignal) {
-  const headers: Record<string, string> = { 'X-Folio': '1' }
+type ScopeHeaders = {
+  'X-Folio-View'?: string
+  'X-Folio-Selection'?: string
+  'X-Folio-Operation'?: string
+  'X-Folio-Receipt'?: 'only'
+}
+export async function response(
+  path: string,
+  method = 'GET',
+  data?: unknown,
+  signal?: AbortSignal,
+  scope?: ScopeHeaders,
+) {
+  const generation = currentSession()
+  const headers: Record<string, string> = { 'X-Folio': '1', ...scope }
   let body: BodyInit | undefined
   if (data instanceof Blob) body = data
   else if (data !== undefined) {
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(data)
   }
-  const res = await fetch(API + path, { method, body, headers, signal, credentials: 'same-origin' })
+  const pending =
+    signal && typeof AbortSignal.any === 'function'
+      ? AbortSignal.any([signal, sessionRequests.signal])
+      : (signal ?? sessionRequests.signal)
+  let res: Response
+  try {
+    res = await fetch(API + path, { method, body, headers, signal: pending, credentials: 'same-origin' })
+  } catch (error) {
+    if (pending.aborted || generation !== currentSession()) throw new DOMException('请求已取消', 'AbortError')
+    // Keep the error type used by retry / receipt lookup while translating
+    // browser-specific network messages for the active dialog.
+    if (error instanceof TypeError) throw new TypeError('网络连接失败，请检查网络后重试')
+    throw error
+  }
+  if (generation !== currentSession() || signal?.aborted) {
+    void res.body?.cancel().catch(() => {})
+    throw new DOMException('请求已取消', 'AbortError')
+  }
   if (res.status === 401 && !['/login', '/me'].includes(path))
     window.dispatchEvent(new CustomEvent('folio:expired'))
   if (!res.ok)
@@ -324,8 +380,12 @@ export async function api<T = Record<string, never>>(
   method = 'GET',
   data?: unknown,
   signal?: AbortSignal,
+  scope?: ScopeHeaders,
 ): Promise<T> {
-  return (await response(path, method, data, signal)).json()
+  const epoch = currentSession()
+  const body = await (await response(path, method, data, signal, scope)).json()
+  if (epoch !== currentSession() || signal?.aborted) throw new DOMException('请求已取消', 'AbortError')
+  return body
 }
 export function post<T = Record<string, never>>(path: string, data?: unknown) {
   return api<T>(path, 'POST', data)
@@ -333,11 +393,12 @@ export function post<T = Record<string, never>>(path: string, data?: unknown) {
 export function refresh() {
   void client.invalidateQueries({ queryKey: ['library'] })
 }
-export function save<T>(key: string, v: T) {
+export function save<T>(key: string, v: T, encode: (value: T) => string = JSON.stringify) {
   try {
-    localStorage.setItem('folio.' + key, JSON.stringify(v))
+    localStorage.setItem('folio.' + key, encode(v))
+    return true
   } catch {
-    /* Private mode */
+    return false
   }
 }
 export function recall<T>(key: string, fallback: T): T {
@@ -370,7 +431,8 @@ export function notify(msg: unknown, action?: () => void, label = '撤销') {
   useNotice.setState({
     notice: { key, text: msg instanceof Error ? msg.message : String(msg), action, label },
   })
-  setTimeout(
+  clearTimeout(noticeTimer)
+  noticeTimer = setTimeout(
     () => {
       if (useNotice.getState().notice?.key === key) useNotice.setState({ notice: null })
     },
@@ -378,7 +440,10 @@ export function notify(msg: unknown, action?: () => void, label = '撤销') {
   )
 }
 export function run<T>(f: Promise<T>) {
-  void f.catch((e) => notify(e))
+  const session = currentSession()
+  void f.catch((e) => {
+    if (session === currentSession() && e?.name !== 'AbortError') notify(e)
+  })
 }
 // The desktop budget covers a typical short clip, but stays far below
 // the ten-gigabyte archive limit. Compact clients use a smaller budget.
@@ -412,12 +477,18 @@ export async function receiveFile(
     saveURL(link, name)
     return
   }
+  const { signal } = sessionRequests
   const res = await response(link.slice(API.length))
-  if (!res.headers.get('content-type')?.includes(zip ? 'application/zip' : 'application/octet-stream'))
+  if (!res.headers.get('content-type')?.includes(zip ? 'application/zip' : 'application/octet-stream')) {
+    await res.body?.cancel().catch(() => {})
     throw Error('下载响应无效，请重试')
+  }
   if (stream) {
     if (!res.body) throw Error('文件流中断，请重试')
-    const sink = await stream.createWritable()
+    const sink = await stream.createWritable().catch(async (e) => {
+      await res.body?.cancel().catch(() => {})
+      throw e
+    })
     // The browser commits a picked file only after the stream closes. A
     // failed integrity check aborts the writable, keeping any prior file.
     let total = 0
@@ -440,7 +511,7 @@ export async function receiveFile(
           },
         }),
       )
-      .pipeTo(sink)
+      .pipeTo(sink, { signal })
     return
   }
   const file = await res.blob()
@@ -450,12 +521,24 @@ export async function receiveFile(
       : file.size !== bytes
   )
     throw Error('下载未完成，请重试')
+  signal.throwIfAborted()
   const local = URL.createObjectURL(file)
-  saveURL(local, name)
-  window.setTimeout(() => URL.revokeObjectURL(local), 60000)
+  try {
+    saveURL(local, name)
+    downloads.set(
+      local,
+      setTimeout(() => releaseDownload(local), 60000),
+    )
+  } catch (error) {
+    releaseDownload(local)
+    throw error
+  }
 }
-export function localSave(name: string) {
-  return (window as PickerWindow).showSaveFilePicker?.({ suggestedName: name })
+export async function localSave(name: string) {
+  const { signal } = sessionRequests
+  const file = await (window as PickerWindow).showSaveFilePicker?.({ suggestedName: name })
+  signal.throwIfAborted()
+  return file
 }
 export function canStream(bytes: number) {
   return bytes > downloadLimit() && !!(window as PickerWindow).showSaveFilePicker
@@ -470,9 +553,25 @@ export async function original(file: Pick<Asset, 'id' | 'name' | 'bytes'>, strea
   )
   await receiveFile(result.url, result.name || file.name, result.bytes ?? file.bytes)
 }
-export type DownloadTarget = { ids?: string[]; folder?: string; collection?: string; release?: boolean }
-export async function download(files: Asset[], admin: boolean) {
-  if (files.length === 1 && (admin || files[0].status !== 'blocked') && files[0].status !== 'retired') {
+export type DownloadTarget = {
+  ids?: string[]
+  ranges?: Map<string, string>
+  folder?: string
+  collection?: string
+  release?: boolean
+}
+export async function download(files: Picked[], admin: boolean) {
+  if (files.length > 25000) {
+    notify('一次最多下载 25,000 项，请缩小选择范围')
+    return
+  }
+  if (
+    files.length === 1 &&
+    !files[0].selection &&
+    (admin || files[0].status !== 'blocked') &&
+    files[0].status !== 'retired'
+  ) {
+    const session = currentSession()
     try {
       const u = client.getQueryData<User>(['me'])
       const catalog = u ? client.getQueryData<Catalog>(['library', u.id, u.role, 'catalog']) : undefined
@@ -480,11 +579,14 @@ export async function download(files: Asset[], admin: boolean) {
         canStream(files[0].bytes) && catalog && !catalog.direct ? await localSave(files[0].name) : undefined
       await original(files[0], dest)
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') notify(e, () => run(download(files, admin)), '重试')
+      if (session === currentSession() && (e as Error).name !== 'AbortError')
+        notify(e, () => run(download(files, admin)), '重试')
     }
     return
   }
+  const ranges = new Map<string, string>()
+  for (const file of files) if (file.selection) ranges.set(file.id, file.selection)
   window.dispatchEvent(
-    new CustomEvent<DownloadTarget>('folio:download', { detail: { ids: files.map((a) => a.id) } }),
+    new CustomEvent<DownloadTarget>('folio:download', { detail: { ids: files.map((a) => a.id), ranges } }),
   )
 }

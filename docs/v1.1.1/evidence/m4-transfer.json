@@ -1,0 +1,348 @@
+{
+  "scope": "Local Chrome extension and loopback relay, retry10000, synthetic only. Intentionally interrupted. Do not combine with normal T11.",
+  "audio": {
+    "type": "synthetic WAV stereo",
+    "seconds": 181,
+    "tracks": 1,
+    "channels": 2,
+    "bytes": 34752044,
+    "partBytes": 16777216,
+    "firstStage": {
+      "pausedAtPUT": 1,
+      "finalizations": 0,
+      "retainedFiles": 1
+    },
+    "fault": {
+      "firstAcknowledged": 1,
+      "secondBlocked": 3,
+      "partStatusQueries": 3,
+      "finalizations": 0
+    },
+    "draft": {
+      "anotherAccount": 0,
+      "owner": 1,
+      "sameNameAndSizeOneByteChangedMatches": 0,
+      "originalMatches": 1
+    },
+    "reattach": {
+      "backgroundCompletion": true,
+      "parts": [2, 3],
+      "replayed": 0,
+      "finish": 1,
+      "elapsedMS": 7046,
+      "expectedBytesMatch": true
+    },
+    "preview": {
+      "scope": "Only local converter process was started without ffprobe in its own PATH, then replaced with the ordinary local worker.",
+      "failedAfterSeconds": [0, 30, 90],
+      "firstPolling": {
+        "changes": 15,
+        "status": 14,
+        "other": 0
+      },
+      "terminalWait": {
+        "changes": 9,
+        "other": 0
+      },
+      "uploadCountAfterFailure": 1,
+      "retry": {
+        "previewPost": 1,
+        "status": 3,
+        "changes": 6,
+        "catalog": 2,
+        "parts": 0,
+        "finish": 0
+      },
+      "browser": {
+        "seconds": 181,
+        "readyState": 4
+      }
+    },
+    "duplicate": {
+      "skip": 1,
+      "reuse": 1,
+      "partRequests": 0,
+      "references": 2,
+      "filesAfterSettlement": 0,
+      "liveURLs": 0
+    }
+  },
+  "batch": {
+    "files": 500,
+    "bytes": 431769,
+    "paused": 500,
+    "failedThenRetried": 1,
+    "progressAtFirstSelectionPanel": [7, 1],
+    "progressAfterScroll": [477, 1],
+    "beforeRetry": {
+      "done": 498,
+      "ready": 498,
+      "failed": 1,
+      "paused": 1,
+      "files": 2,
+      "liveURLs": 1,
+      "puts": 502,
+      "finish": 498,
+      "ms": 33612
+    },
+    "retry": {
+      "starts": 2,
+      "partLists": 2,
+      "puts": 2,
+      "finish": 2
+    },
+    "end": {
+      "done": 500,
+      "ready": 500,
+      "liveFileURLs": 0,
+      "fileURLs": [100, 100],
+      "weakFiles": [2, 0],
+      "puts": 504,
+      "failedTransfers": 4,
+      "finish": 500,
+      "msIncludingDeliberateIntervention": 60877,
+      "list": [4, 224842],
+      "catalog": [14, 52119],
+      "changes": [41, 23468],
+      "longTasks": [15, 463],
+      "cleared": 500,
+      "truncatedChromeNetworkBuffer": true,
+      "counterSource": "passive resource observer and database. Request details sampled on last two submissions only."
+    },
+    "T03": 255.4,
+    "T04": 390.1,
+    "T05": 29.4,
+    "selectionRetained": true,
+    "selectedOrdinal": 17,
+    "T06": [
+      {
+        "ms": 10373.1,
+        "frames": 635,
+        "p95": 26.7,
+        "peak": 53.3,
+        "gaps": 1,
+        "blank": 0
+      },
+      {
+        "ms": 10373,
+        "frames": 673,
+        "p95": 26.7,
+        "peak": 40,
+        "gaps": 0,
+        "blank": 0
+      }
+    ],
+    "verified": {
+      "jobs": 0,
+      "filesInReceivingFolder": 502,
+      "DBUploadsDone": 502,
+      "DBDoneBytesIncludingReuse": 69935857,
+      "library": 10502,
+      "allNewDigests": true,
+      "initialIDsAndParentsAndRevisions": 10000
+    }
+  },
+  "followup": {
+    "afterClearingTasks": {
+      "diagnosticDOMNodes": 18705,
+      "afterDetachProbeReset": 10610,
+      "largestRoots": {
+        "taskDetails": 7516,
+        "review": 2867
+      }
+    },
+    "notes": "Detached DOM is a diagnostic lead, not a complete heap retention path.",
+    "idle": {
+      "seconds": 155,
+      "jsUsed": 52436900,
+      "chromeNodes": 11322,
+      "domListeners": 2447,
+      "detached": 10587,
+      "taskDetails": 7516,
+      "review": 2867,
+      "media": 0,
+      "bytes": 0
+    }
+  },
+  "windowedExperiment": {
+    "profile": "repeat10000",
+    "reviewItems": 500,
+    "reviewElementsFirst": 593,
+    "reviewElementsPrior": 2398,
+    "shiftRange": 500,
+    "lastThumbnail": [480, 320],
+    "visibleTasks": [8, 12],
+    "lastPaused": true,
+    "verified500": true,
+    "liveFiles": 0,
+    "liveTasks": 0,
+    "detachedStill": [
+      {
+        "kind": "task",
+        "count": 263
+      },
+      {
+        "kind": "review",
+        "count": 5
+      },
+      {
+        "kind": "draft cells",
+        "count": 2500
+      }
+    ]
+  },
+  "modalTrials": {
+    "units": "Detached draft cells in diagnostic page. Lab builds isolated one aspect per comparison. None of the instrumented overrides ship.",
+    "original": {
+      "rows": 50,
+      "cycles": 3,
+      "retained": 150,
+      "callback": 0,
+      "rootReferences": 3,
+      "registrationSetsEmpty": true
+    },
+    "noTranslation": {
+      "cycles": 3,
+      "retained": 150
+    },
+    "noAnimation": {
+      "cycles": 2,
+      "retained": 100
+    },
+    "nonModal": {
+      "cycles": 2,
+      "retained": 100
+    },
+    "releaseCallbackTrial": {
+      "cycles": 2,
+      "retained": 0,
+      "retainedOriginalFiles": 50,
+      "rejected": true
+    },
+    "simplePortal": {
+      "cycles": 3,
+      "retained": 0
+    },
+    "nativeTest": {
+      "cycles": 3,
+      "modalRootsAfterImmediateProbe": 1,
+      "afterNavigation": 0,
+      "liveFilesAfterDiscard": 0,
+      "focusRestoredFromTags": true,
+      "focusRestoredFromAvatar": true
+    }
+  },
+  "nativeRetest": {
+    "profile": "normal10000",
+    "steps": 5,
+    "submitted": 500,
+    "originalsChecked": 500,
+    "reopenedIncludingFirst": 5,
+    "shiftRange": 500,
+    "firstAndLastMaterialized": 8,
+    "fastRoundTrip": {
+      "firstComplete": 263,
+      "lastComplete": 327,
+      "visibleGapPX": 0,
+      "lastBottomErrorPX": 0
+    },
+    "afterFold": 0,
+    "cleared": true,
+    "taskCountAfterClear": 0,
+    "afterReturn": {
+      "dom": {
+        "review": [5, 0, 0],
+        "draft": [2500, 0, 0],
+        "progress": [6, 0, 0],
+        "tasks": [3, 0, 0],
+        "task": [1032, 0, 0],
+        "workspace": [1, 1, 0],
+        "file": [234, 0, 1],
+        "tile": [357, 0, 100]
+      },
+      "taskFiles": 0
+    },
+    "URLCountsAtEndOfUpload": [111, 109],
+    "unsubmittedDraftFilesBeforeFinalSubmission": 500,
+    "URLCountsWithReviewClosed": [56, 56],
+    "modalChecks": {
+      "theme": "light",
+      "memberAvatar": [
+        32,
+        32,
+        "50%"
+      ],
+      "teamEditorPanelWidth320": [305, 305],
+      "folderDescriptionInputCharacters": 350,
+      "descriptionActions": "single line and matched width at 1586/1280/768/320",
+      "settingsMenu": true,
+      "escLayers": [2, 1, 0]
+    },
+    "idle": {
+      "seconds": 151.447,
+      "urls": [111, 111],
+      "chromeHeapUsed": 53681080,
+      "chromeNodes": 1655,
+      "listeners": 2140,
+      "detached": 951,
+      "rootsIncludingPlaceholders": 99,
+      "mediaBytes": 0,
+      "files": 0,
+      "timers": 3,
+      "intervals": 2,
+      "remainingOther": [
+        "one appearance view",
+        "one sidebar after crossing mobile breakpoints",
+        "placeholder elements",
+        "progress elements"
+      ]
+    }
+  },
+  "churn": {
+    "before": {
+      "source": "normal10000 same tab while signed in",
+      "swaps": [4, 6],
+      "detachedWorkspaces": [4, 6],
+      "listenerSamples": [2436, 2503]
+    },
+    "cleanBuild": {
+      "swaps": 2,
+      "openCloseOnly": 3,
+      "workspace": 2,
+      "popper": 5
+    },
+    "isolation": {
+      "method": "temporary build separated only already unmounted branches. Retained submenu from account trigger. No changes in stored rows.",
+      "retainedTriggerCount": 2,
+      "allOtherNodesHeld": 0,
+      "unfixedTrials": [
+        "controlled mount",
+        "modal vs non modal",
+        "focus restoration",
+        "composition hooks"
+      ]
+    },
+    "candidate": {
+      "method": "menu primitive with rect-only anchor, same version 2.2.4. Open and close with keyboard, tab, outside pointer and previous anchor verified separately.",
+      "firstWithExtraLayoutReads": {
+        "swaps": 6,
+        "heldTrees": 1,
+        "heldMenus": 1
+      },
+      "newTabSamePath": {
+        "swaps": 6,
+        "oldWorkspaces": 0,
+        "oldStateGroups": 0,
+        "obsoleteDOMPerAccount": [0, 0, 0, 0, 0, 0],
+        "versions": 7,
+        "menuPopovers": 0,
+        "repeatedMenuNumber": 8,
+        "afterAdditionalMenus": 0,
+        "chromeHeapUsed": 55308528,
+        "chromeNodes": 668,
+        "listeners": 1836,
+        "observedRemaining": "7 small location placeholders"
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import { api, notify, recall, refresh, run, save, type Asset, type Group, type Tag } from './model'
+import { api, notify, recall, refresh, run, save, type Picked, type Group, type Tag } from './model'
 import { Choice } from './Choices'
 import { Icon, Modal, Prompt } from './ui'
 import { useLib } from './Workspace'
@@ -49,7 +49,6 @@ export function TagSidebar() {
           <button
             data-move-target={'tag:' + t.id}
             aria-pressed={on}
-            title={t.name}
             className={'nav-row tag-row ' + (on ? 'current ' : '') + (s.drop === 'tag:' + t.id ? 'over' : '')}
             onClick={() => s.toggleTag(t.id)}
           >
@@ -268,6 +267,7 @@ export function GroupDialog({ group: g }: { group?: Group }) {
             className="field"
             required
             autoFocus
+            data-initial-focus
             maxLength={32}
             value={name}
             placeholder="分组名称"
@@ -298,7 +298,7 @@ export function TagPicker({
   change,
   close,
 }: {
-  items?: Asset[]
+  items?: Picked[]
   chosen?: string[]
   change?: (ids: string[]) => void
   close: () => void
@@ -340,6 +340,7 @@ export function TagPicker({
         <Search size={17} />
         <input
           autoFocus
+          data-initial-focus
           placeholder="查找标签"
           aria-label="查找标签"
           value={q}

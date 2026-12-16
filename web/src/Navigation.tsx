@@ -51,13 +51,17 @@ import { SearchBox } from './Search'
 import { Choice, Directory, Calendar } from './Choices'
 export { FolderSelect } from './Choices'
 
+function ResultCount() {
+  const s = useLib()
+  return <span className="muted">{s.assets.isSuccess || s.trash ? s.total + ' 项' : '…'}</span>
+}
+
 export function Toolbar() {
   const s = useLib()
-  const tasks = transfers((a) => a.tasks)
-  const running = tasks.find(
-    (v) => v.phase === 'uploading' || v.phase === 'checking' || v.phase === 'finishing',
+  const running = transfers((a) =>
+    a.tasks.some((v) => ['waiting', 'uploading', 'checking', 'finishing'].includes(v.phase)),
   )
-  const failed = tasks.some((v) => v.phase === 'failed' || v.phase === 'conflict')
+  const failed = transfers((a) => a.tasks.some((v) => v.phase === 'failed' || v.phase === 'conflict'))
   const controls = (
     <>
       <Icon
@@ -82,18 +86,16 @@ export function Toolbar() {
     </>
   )
   const first = s.selected[0]
-  const starred = !!first && s.selected.every((a) => a.favorite)
+  const starred = s.selection.summary.favorite
   return (
     <header className="toolbar">
       <div className="top-left">{controls}</div>
       <div className="top-center">
         <div className="heading">
-          <h1 className="ellipsis" title={s.folder ? s.fpath.map((f) => f.name).join(' / ') : s.title}>
+          <h1 className="ellipsis" data-full={s.folder ? s.fpath.map((f) => f.name).join(' / ') : s.title}>
             {s.title}
           </h1>
-          {(!s.folder || s.filtered || s.filter.deep) && (
-            <span className="muted">{s.assets.isSuccess || s.trash ? s.total + ' 项' : '…'}</span>
-          )}
+          {(!s.folder || s.filtered || s.filter.deep) && <ResultCount />}
         </div>
         <SearchBox />
         {!s.trash && (
@@ -136,7 +138,9 @@ export function Toolbar() {
                     text,
                     on: s.filter.sort === sort,
                     line: i === 0,
-                    do: () => s.goto({ ...s.filter, sort }),
+                    do: () => {
+                      if (sort !== s.filter.sort) s.goto({ ...s.filter, sort })
+                    },
                   })),
                 ]}
               />
@@ -183,13 +187,13 @@ export function Toolbar() {
             <Icon
               title={starred ? '取消收藏' : '收藏'}
               disabled={!first}
-              onClick={() => run(s.batch(s.selected, 'favorite', '', !s.selected.every((v) => v.favorite)))}
+              onClick={() => run(s.batch(s.selected, 'favorite', '', !starred))}
             >
               <Heart size={24} fill={starred ? 'currentColor' : 'none'} />
             </Icon>
             <Icon
               title="下载"
-              disabled={!s.selected.some((a) => s.admin || a.status !== 'blocked')}
+              disabled={!first || (!s.admin && s.selection.summary.banned.length === s.selected.length)}
               onClick={() => run(download(s.selected, s.admin))}
             >
               <ArrowDownToLine size={24} />
@@ -214,7 +218,7 @@ export function TagName({ tag: t }: { tag: Tag }) {
   return (
     <>
       <i className="dot" style={{ background: t.color }} />
-      <span className="ellipsis" title={t.name}>
+      <span className="ellipsis" data-full={t.name}>
         {t.name}
       </span>
     </>
@@ -433,7 +437,6 @@ function Branch({ f, level }: { f: Folder; level: number }) {
             }
             data-deep={level >= 3 ? '' : undefined}
             style={{ '--folder-depth': Math.min(5, level) } as React.CSSProperties}
-            title={folderLabel(s.tree.folders, f.id)}
             onPointerDown={(e) => {
               setOutside(false)
               startMove(e, s, { folder: f })
@@ -464,6 +467,7 @@ function Branch({ f, level }: { f: Folder; level: number }) {
               disabled={!sub}
               aria-hidden={!sub}
               aria-expanded={sub ? open : undefined}
+              data-tip={sub ? (open ? '收起' : '展开') + f.name : undefined}
               aria-label={(open ? '收起' : '展开') + f.name}
               onClick={() => sub && s.expand(f.id)}
             >
@@ -476,7 +480,9 @@ function Branch({ f, level }: { f: Folder; level: number }) {
               onDoubleClick={() => s.expand(f.id)}
             >
               <FolderClosed size={21} />
-              <span className="ellipsis">{f.name}</span>
+              <span className="ellipsis" data-full={folderLabel(s.tree.folders, f.id)}>
+                {f.name}
+              </span>
             </button>
             {s.drop === f.id && (
               <span className="droplabel">

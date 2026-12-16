@@ -1,0 +1,88 @@
+{
+  "profile": "flat10000",
+  "seed": 11101,
+  "secondsIdleMinimum": 150,
+  "workPerRound": {
+    "switches": 20,
+    "hoverVideos": 50,
+    "openVideos": 10,
+    "turnPictures": 30,
+    "openPDFs": 5,
+    "openAudio": 20,
+    "search": 20
+  },
+  "forcedGC": false,
+  "columns": [
+    "name",
+    "jsUsedBytes",
+    "jsTotalBytes",
+    "nodes",
+    "listeners",
+    "documents",
+    "liveElements",
+    "cards",
+    "media",
+    "canvas",
+    "network",
+    "hidden"
+  ],
+  "samples": [
+    [
+      "R0",
+      85286328,
+      114421760,
+      5257,
+      3309,
+      3,
+      317,
+      0,
+      0,
+      0,
+      572,
+      0
+    ],
+    [
+      "R1",
+      70569340,
+      76050432,
+      19113,
+      5970,
+      3,
+      317,
+      0,
+      0,
+      0,
+      839,
+      0
+    ],
+    [
+      "R2",
+      74435568,
+      80244736,
+      32785,
+      8854,
+      3,
+      317,
+      0,
+      0,
+      0,
+      985,
+      0
+    ],
+    [
+      "R3",
+      77552616,
+      85721088,
+      46678,
+      11819,
+      3,
+      317,
+      0,
+      0,
+      0,
+      1132,
+      0
+    ]
+  ],
+  "notes": "Chrome Performance.getMetrics + live elements in DOM. No raw heap or collector control. Page observations alone cannot establish a leak."
+}

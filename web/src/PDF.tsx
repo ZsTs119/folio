@@ -19,12 +19,15 @@ function Sheet({
   const ref = useRef<HTMLCanvasElement>(null)
   const [error, set] = useState(false)
   useEffect(() => {
-    const el = ref.current!
+    const el = ref.current
+    if (!el) return
+    const canvas = el
     let done = false
     let cancel = () => {}
     async function render() {
       const page = await pdf.getPage(n)
-      if (done) return
+      if (done || !canvas.isConnected) return
+      const el = canvas
       const initial = page.getViewport({ scale: 1 })
       const parent = el.parentElement!
       const scale =
@@ -41,7 +44,11 @@ function Sheet({
       el.height = Math.floor(viewport.height)
       const task = page.render({ canvas: el, viewport })
       cancel = () => task.cancel()
-      await task.promise
+      try {
+        await task.promise
+      } finally {
+        page.cleanup()
+      }
     }
     render().catch(() => {
       if (!done) set(true)
@@ -49,6 +56,7 @@ function Sheet({
     return () => {
       done = true
       cancel()
+      canvas.width = canvas.height = 0
     }
   }, [n, zoom, pdf, mini])
   return error ? <span>无法载入此页</span> : <canvas ref={ref} />
@@ -59,6 +67,7 @@ export default function PDF({ file: a, side }: { file: Asset; side: boolean }) {
     [zoom, scale] = useState(1),
     [error, fail] = useState(false)
   const [rev, reflow] = useState(0)
+  const [attempt, retry] = useState(0)
   useEffect(() => {
     const resources = new URL(
       import.meta.env.DEV ? '/node_modules/pdfjs-dist/' : import.meta.env.BASE_URL + 'pdf/',
@@ -73,14 +82,22 @@ export default function PDF({ file: a, side }: { file: Asset; side: boolean }) {
       iccUrl: resources + 'iccs/',
       maxImageSize: 40000000,
     })
-    task.promise.then(set).catch(() => fail(true))
+    let alive = true
+    void task.promise
+      .then((pdf) => {
+        if (alive) set(pdf)
+      })
+      .catch(() => {
+        if (alive) fail(true)
+      })
     const resize = () => reflow((v) => v + 1)
     window.addEventListener('resize', resize)
     return () => {
       window.removeEventListener('resize', resize)
-      void task.destroy()
+      alive = false
+      void task.destroy().catch(() => {})
     }
-  }, [a.id])
+  }, [a.id, attempt])
   useEffect(() => {
     function keys(e: KeyboardEvent) {
       if (e.key === 'PageDown' && pdf) jump(Math.min(pdf.numPages, n + 1))
@@ -89,7 +106,27 @@ export default function PDF({ file: a, side }: { file: Asset; side: boolean }) {
     window.addEventListener('keydown', keys)
     return () => window.removeEventListener('keydown', keys)
   }, [pdf, n])
-  if (!pdf) return <div className="center-state">{error ? '文件已加密或无法预览' : '正在载入文档…'}</div>
+  if (!pdf)
+    return (
+      <div className="center-state" role="status">
+        {error ? (
+          <>
+            <strong>文件已加密或无法预览</strong>
+            <button
+              className="pill"
+              onClick={() => {
+                fail(false)
+                retry((n) => n + 1)
+              }}
+            >
+              重新载入
+            </button>
+          </>
+        ) : (
+          '正在载入文档…'
+        )}
+      </div>
+    )
   return (
     <div className="reader">
       {side && (

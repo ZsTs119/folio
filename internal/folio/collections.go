@@ -16,15 +16,27 @@ const collectionVisibility = `(c.owner_id=$1 or (c.team and ($2::boolean or exis
 const collectionList = `select c.id,c.name,c.description,c.owner_id as owner,c.team,c.editable,c.revision,
  (c.owner_id=$1 or $2) as manage,(c.owner_id=$1 or $2 or c.editable) as edit,
  array(select m.user_id from folio_collection_members m where m.collection_id=c.id order by m.user_id) as members,
- images.total,coalesce(images.covers,'{}') as covers,
+ (select count(*) from folio_collection_items i join folio_assets a on a.id=i.asset_id
+   where i.collection_id=c.id and a.trashed_at is null) as total,
+ coalesce(images.covers,'{}') as covers,
  case when c.cover_id=any(images.covers) then c.cover_id else '' end as cover
  from folio_collections c cross join lateral (
- select count(*) as total,(array_agg(a.id order by a.id is not distinct from c.cover_id desc,i.position,a.id)
- filter(where v.variant is not null and r.digest is null and b.kind in ('image','video')))[1:3] as covers
- from folio_collection_items i join folio_assets a on a.id=i.asset_id and a.trashed_at is null
- join folio_blobs b on b.digest=a.digest left join folio_restrictions r on r.digest=a.digest
- left join folio_asset_variants v on v.digest=a.digest and v.variant='thumb'
- where i.collection_id=c.id
+ select (array_agg(p.id order by p.chosen desc,p.position,p.id))[1:3] as covers from (
+  (select a.id,i.position,false as chosen from folio_collection_items i
+    join folio_assets a on a.id=i.asset_id and a.trashed_at is null
+    join folio_blobs b on b.digest=a.digest and b.kind in ('image','video')
+    join folio_asset_variants v on v.digest=a.digest and v.variant='thumb'
+    where i.collection_id=c.id and i.asset_id is distinct from c.cover_id
+      and not exists(select from folio_restrictions r where r.digest=a.digest)
+    order by i.position,i.asset_id limit 3)
+   union all
+   select a.id,i.position,true from folio_collection_items i
+    join folio_assets a on a.id=i.asset_id and a.trashed_at is null
+    join folio_blobs b on b.digest=a.digest and b.kind in ('image','video')
+    join folio_asset_variants v on v.digest=a.digest and v.variant='thumb'
+    where i.collection_id=c.id and i.asset_id=c.cover_id
+      and not exists(select from folio_restrictions r where r.digest=a.digest)
+  ) p
  ) images where ` + collectionVisibility
 
 func (s *Server) collection(w http.ResponseWriter, r *http.Request, u user) error {
@@ -177,6 +189,9 @@ func (s *Server) collectionItems(w http.ResponseWriter, r *http.Request, u user)
 	ctx, id := r.Context(), param(r, "id")
 	var revision, count int64
 	e := txDo(ctx, s.DB, func(tx pgx.Tx) error {
+		if e := s.verifySelection(tx, r, u, in.IDs); e != nil {
+			return e
+		}
 		ac, e := collectionAccess(ctx, tx, u, id)
 		if e != nil {
 			return e

@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, Download, RotateCw, X } from 'lucide-react'
 import { api, human, post, receiveFile, original, localSave, canStream, type DownloadTarget } from './model'
 import { Icon, Modal } from './ui'
 import { useLib } from './Workspace'
 import { copyText } from './links'
+import { checkDownload } from './selection'
 
 export type DeliveryFile = {
   id: string
@@ -47,10 +48,54 @@ export function classifyFiles(list: DeliveryFile[]) {
     }
   })
 }
+function Disclosure({ title, items, style }: { title: string; items: () => ReactNode; style?: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <details className={style} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{title}</summary>
+      {open && items()}
+    </details>
+  )
+}
+function DeliveryRows({ rows, render }: { rows: DeliveryFile[]; render: (file: DeliveryFile) => ReactNode }) {
+  const [page, go] = useState(0)
+  const count = Math.ceil(rows.length / 50)
+  const current = Math.max(0, Math.min(page, count - 1))
+  return (
+    <>
+      {rows.slice(current * 50, current * 50 + 50).map(render)}
+      {count > 1 && (
+        <nav className="row batch-pages" aria-label="交付文件分页">
+          <button type="button" className="blue" disabled={!current} onClick={() => go(current - 1)}>
+            上一页
+          </button>
+          <small className="muted">
+            {current + 1} / {count}
+          </small>
+          <button
+            type="button"
+            className="blue"
+            disabled={current + 1 >= count}
+            onClick={() => go(current + 1)}
+          >
+            下一页
+          </button>
+        </nav>
+      )}
+    </>
+  )
+}
 export function DownloadPanel({ target }: { target: DownloadTarget }) {
   const s = useLib()
   const close = () => s.ask(null)
-  const { release, ...scope } = target
+  const { release, ranges, ...scope } = target
+  // A file chooser may outlive the panel, its origin collection or login.
+  const guard = useRef<AbortController | null>(null)
+  useLayoutEffect(() => {
+    const controller = new AbortController()
+    guard.current = controller
+    return () => controller.abort()
+  }, [target])
   const {
     data: p,
     isPending,
@@ -58,27 +103,40 @@ export function DownloadPanel({ target }: { target: DownloadTarget }) {
     isError,
   } = useQuery({
     queryKey: ['library', s.user.id, s.user.role, 'delivery', scope],
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     queryFn: ({ signal }) => api<Manifest>('/bundles/plan', 'POST', scope, signal),
     gcTime: 0,
     staleTime: 0,
   })
   const byId = useMemo(() => new Map(p?.files.map((f) => [f.id, f])), [p])
   const [sent, update] = useState<Record<string, string>>({})
-  const [confirm, approve] = useState(false)
+  const [confirmed, approve] = useState<Manifest>()
+  const confirm = !!p && p === confirmed
   const [busy, set] = useState('')
   async function send(k: string, ids: string[], file?: DeliveryFile, copy = false, stream = false) {
     if (busy) return
     set(k)
     try {
+      const name = file?.name || 'Folio-' + (Number(k) + 1) + '.zip'
+      const { signal } = guard.current!
+      const dest = stream ? await localSave(name) : undefined
+      signal.throwIfAborted()
+      await checkDownload(ids, ranges, signal)
+      signal.throwIfAborted()
       if (copy && file) {
-        const text = await api<{ text: string; truncated: boolean }>('/assets/' + file.id + '/view/source')
+        const text = await api<{ text: string; truncated: boolean }>(
+          '/assets/' + file.id + '/view/source',
+          'GET',
+          undefined,
+          signal,
+        )
+        signal.throwIfAborted()
         if (text.truncated) throw Error('文案超出读取上限，请下载后查看')
         await copyText(text.text, '文案')
       } else if (file) {
-        await original(file, stream ? await localSave(file.name) : undefined)
+        await original(file, dest)
       } else {
-        const name = 'Folio-' + (Number(k) + 1) + '.zip'
-        const dest = stream ? await localSave(name) : undefined
         const result = await post<{ url: string }>('/bundles', { ...scope, ids })
         await receiveFile(result.url, name, p!.packs[Number(k)].bytes, true, dest)
       }
@@ -103,7 +161,11 @@ export function DownloadPanel({ target }: { target: DownloadTarget }) {
         <button
           type="button"
           className="pill"
-          disabled={!!busy || !!file?.restricted || (!confirm && (file ? file.retired : need))}
+          aria-busy={busy === k || undefined}
+          aria-disabled={busy === k || undefined}
+          disabled={
+            (!!busy && busy !== k) || !!file?.restricted || (!confirm && (file ? file.retired : need))
+          }
           onClick={() => send(k, ids, file, copy, stream)}
         >
           {status ? <RotateCw size={16} /> : copy ? <Copy size={16} /> : <Download size={16} />}
@@ -112,7 +174,8 @@ export function DownloadPanel({ target }: { target: DownloadTarget }) {
         {status && stream && (
           <button
             className="blue"
-            disabled={!!busy || (!confirm && (file ? file.retired : need))}
+            aria-disabled={busy === k || undefined}
+            disabled={(!!busy && busy !== k) || (!confirm && (file ? file.retired : need))}
             onClick={() => send(k, ids, file, false, false)}
           >
             使用浏览器下载
@@ -125,7 +188,7 @@ export function DownloadPanel({ target }: { target: DownloadTarget }) {
   function one(f: DeliveryFile, copy: boolean) {
     return (
       <div className="row delivery-file" key={f.id}>
-        <span className="grow ellipsis" title={f.path + '/' + f.name}>
+        <span className="grow ellipsis" data-full={f.path + '/' + f.name}>
           {f.name}
         </span>
         {f.restricted ? (
@@ -153,11 +216,16 @@ export function DownloadPanel({ target }: { target: DownloadTarget }) {
       ) : (
         <>
           <div className="counts">
-            选中 {p.selected} 项　可下载 {p.available} 项　受限 {p.restricted} 项　跳过 {p.skipped} 项
+            <span>选中 {p.selected} 项</span> <span>可下载 {p.available} 项</span>{' '}
+            <span>受限 {p.restricted} 项</span> <span>跳过 {p.skipped} 项</span>
           </div>
           {need && (
             <label className="red row">
-              <input type="checkbox" checked={confirm} onChange={(e) => approve(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={confirm}
+                onChange={(e) => approve(e.target.checked ? p : undefined)}
+              />
               包含已弃用的素材，确认仍要下载或复制
             </label>
           )}
@@ -169,18 +237,21 @@ export function DownloadPanel({ target }: { target: DownloadTarget }) {
                     {label}
                     <small className={reason ? 'red' : 'muted'}>{reason}</small>
                   </h3>
-                  {entries.map((f) => one(f, key === 'copy'))}
+                  <DeliveryRows rows={entries} render={(f) => one(f, key === 'copy')} />
                   {!entries.length && key !== 'video' && (
-                    <details>
-                      <summary>手动选择{label}</summary>
-                      {p.files
-                        .filter((f) =>
-                          key === 'copy'
-                            ? f.kind === 'text' && !/\.(srt|vtt)$/i.test(f.name)
-                            : f.kind === 'image',
-                        )
-                        .map((f) => one(f, key === 'copy'))}
-                    </details>
+                    <Disclosure
+                      title={'手动选择' + label}
+                      items={() => (
+                        <DeliveryRows
+                          rows={p.files.filter((f) =>
+                            key === 'copy'
+                              ? f.kind === 'text' && !/\.(srt|vtt)$/i.test(f.name)
+                              : f.kind === 'image',
+                          )}
+                          render={(f) => one(f, key === 'copy')}
+                        />
+                      )}
+                    />
                   )}
                 </section>
               ))}
@@ -189,12 +260,14 @@ export function DownloadPanel({ target }: { target: DownloadTarget }) {
               </small>
             </section>
           )}
-          {p.files.filter((f) => f.skip && !f.restricted).map((f) => one(f, false))}
+          <DeliveryRows rows={p.files.filter((f) => f.skip && !f.restricted)} render={(f) => one(f, false)} />
           {p.restricted > 0 && (
-            <details>
-              <summary>受限文件 · {p.restricted}</summary>
-              {p.files.filter((f) => f.restricted).map((f) => one(f, false))}
-            </details>
+            <Disclosure
+              title={'受限文件 · ' + p.restricted}
+              items={() => (
+                <DeliveryRows rows={p.files.filter((f) => f.restricted)} render={(f) => one(f, false)} />
+              )}
+            />
           )}
           {p.packs.length > 0 && (
             <h3>
@@ -204,20 +277,25 @@ export function DownloadPanel({ target }: { target: DownloadTarget }) {
           {p.packs.map((pack, i) => {
             return (
               <div className="row" key={i}>
-                <details className="pack">
-                  <summary>
-                    第 {i + 1} 包　{pack.ids.length} 项 · {human(pack.bytes)}
-                  </summary>
-                  {pack.ids.map((id) => {
-                    const f = byId.get(id)!
-                    return (
-                      <div className="ellipsis muted" key={id}>
-                        {f.path ? f.path + '/' : ''}
-                        {f.name}
-                      </div>
-                    )
-                  })}
-                </details>
+                <Disclosure
+                  style="pack"
+                  title={'第 ' + (i + 1) + ' 包　' + pack.ids.length + ' 项 · ' + human(pack.bytes)}
+                  items={() =>
+                    pack.ids.map((id) => {
+                      const f = byId.get(id)!
+                      return (
+                        <div
+                          className="ellipsis muted"
+                          data-full={(f.path ? f.path + '/' : '') + f.name}
+                          key={id}
+                        >
+                          {f.path ? f.path + '/' : ''}
+                          {f.name}
+                        </div>
+                      )
+                    })
+                  }
+                />
                 {action(
                   String(i),
                   pack.ids,

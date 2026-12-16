@@ -44,6 +44,7 @@ function Form({ d }: { d: Ask }) {
               : '',
   )
   const [busy, setBusy] = useState(false)
+  const [createdTag, created] = useState<{ id: string }>()
   const [error, setError] = useState('')
   function done() {
     s.ask(null)
@@ -89,11 +90,14 @@ function Form({ d }: { d: Ask }) {
           await s.batch(d.items, 'rename', value)
           break
         case 'newTag': {
-          const tag = await post<{ id: string }>('/tags', {
-            name: value,
-            color,
-            ...(s.admin ? { group, position } : {}),
-          })
+          const tag =
+            createdTag ??
+            (await post<{ id: string }>('/tags', {
+              name: value,
+              color,
+              ...(s.admin ? { group, position } : {}),
+            }))
+          created(tag)
           if (d.items?.length) await s.batch(d.items, 'tag', tag.id, true)
           break
         }
@@ -149,6 +153,7 @@ function Form({ d }: { d: Ask }) {
       value={text}
       required
       autoFocus
+      data-initial-focus
       maxLength={120}
       onChange={(e) => write(e.target.value)}
       onFocus={(e) =>
@@ -268,6 +273,7 @@ function Form({ d }: { d: Ask }) {
           <textarea
             className="field"
             autoFocus
+            data-initial-focus
             required
             maxLength={380}
             value={text}
@@ -374,7 +380,7 @@ export function Trash() {
                   </span>
                   <span className="ellipsis">{a.name}</span>
                 </span>
-                <span className="ellipsis" title={a.path}>
+                <span className="ellipsis" data-full={a.path}>
                   {a.path.split(' / ').at(-1)}
                 </span>
                 <span className="ellipsis">{s.tree.people.find((x) => x.id === a.owner)?.name}</span>

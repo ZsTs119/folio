@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>看清镜头，接着挑选 · Folio 1.1.1</title>
+<link rel="stylesheet" href="design/guide.css">
+</head>
+<body>
+<nav><b>Folio · V1.1.1</b><a href="README.md">交接入口</a><a href="design/system.html">设计系统</a><a href="design/index.html">可点样稿</a></nav>
+<main>
+<header><small>产品流程与状态 · 团队素材库</small><h1>看清镜头，接着挑选</h1><p>把浏览速度、返回位置和多人更新放在同一个工作流里。先试选中与扫片，再接收新增，最后检查错误与权限恢复。</p>
+<div class="tags"><a href="design/index.html">试用五个场景</a><a href="product.md">38 项需求</a><a href="performance.md">性能量测</a><a href="acceptance.md">验收矩阵</a></div></header>
+<article>
+<aside aria-label="页内目录"><a href="#s00"><span>00</span>产品地图</a>
+<a href="#s01"><span>01</span>挑片路径</a>
+<a href="#s02"><span>02</span>分支与恢复</a>
+<a href="#s03"><span>03</span>对象变化</a>
+<a href="#s04"><span>04</span>谁决定动作</a>
+<a href="#s05"><span>05</span>入口与去向</a>
+<a href="#s06"><span>06</span>自动处理边界</a>
+<a href="#s07"><span>07</span>字段与缺值</a>
+<a href="#s08"><span>08</span>对象与所有者</a>
+<a href="#s09"><span>09</span>追踪关系</a>
+<a href="#s10"><span>10</span>交付顺序</a>
+<a href="#s11"><span>11</span>页面与浮层</a>
+<a href="#s12"><span>12</span>状态与返回</a>
+<a href="#s13"><span>13</span>界面优先级</a>
+<a href="#s14"><span>14</span>动作与结果</a>
+<a href="#s15"><span>15</span>例外与出口</a>
+<a href="#s16"><span>16</span>先看什么</a>
+<a href="#s17"><span>17</span>交接检查</a></aside>
+<div>
+<section id="s00" aria-label="00 Product Map">
+<h2><span>00</span>产品地图</h2>
+<div class="bar"><b>目录或搜索</b><i>→</i><b>素材网格</b><i>→</i><b>扫片与选择</b><i>→</i><b>快速预览</b><i>→</i><b>返回原位</b></div><p>另有两条贯穿路径。上传任务在后台更新指定行，其他成员的新增合并成一枚提示。已知失权随时打断失效内容。</p>
+</section>
+<section id="s01" aria-label="01 Core Loop">
+<h2><span>01</span>挑片路径</h2>
+<div class="bar"><b>停留 450 ms</b><i>→</i><b>横移扫到 3 秒</b><i>→</i><b>双击停在该帧</b><i>→</i><b>空格播放</b><i>→</i><b>Esc 返回</b></div><p>名称提示与画面互不干扰。预览中翻页不会把新的焦点文件加进批量选择。</p>
+</section>
+<section id="s02" aria-label="02 Branch Flows">
+<h2><span>02</span>分支与恢复</h2>
+<div class="bar"><b>缩略图失败</b><i>→</i><b>保留合法旧图或类型</b><i>→</i><b>重试该项</b></div><div class="bar"><b>范围内有新增</b><i>→</i><b>保持原位</b><i>→</i><b>主动接纳</b><i>→</i><b>定位新增</b></div><div class="bar"><b>目标不可用</b><i>→</i><b>收起失效内容</b><i>→</i><b>回到有效范围</b></div>
+</section>
+<section id="s03" aria-label="03 Object Flow">
+<h2><span>03</span>对象变化</h2>
+<p>一个稳定 ID 对应一条素材。文件夹、选集、列表、详情和预览都指向这条记录。预览时间是临时交互，冻结选择是独立集合，二者都不能改写原件。</p><div class="bar"><b>8 项已选</b><i>→</i><b>从已选的第 157 项打开</b><i>→</i><b>连续翻 20 项</b><i>→</i><b>原 8 项仍在</b></div>
+</section>
+<section id="s04" aria-label="04 Decision Gates">
+<h2><span>04</span>谁决定动作</h2>
+<div class="table"><table><thead><tr><th scope="col">时机</th><th scope="col">系统可以做</th><th scope="col">用户决定</th></tr></thead>
+<tbody><tr><td data-label="时机">新图就绪</td><td data-label="系统可以做">同一项原地换清晰图</td><td data-label="用户决定">放大后才按权限取原图</td></tr>
+<tr><td data-label="时机">新素材到达</td><td data-label="系统可以做">校验范围、合并真实数量</td><td data-label="用户决定">何时查看</td></tr>
+<tr><td data-label="时机">提交前</td><td data-label="系统可以做">冻结、预检、反馈受限与冲突</td><td data-label="用户决定">排除、确认与重试</td></tr>
+<tr><td data-label="时机">失权</td><td data-label="系统可以做">停止访问、移除旧投影</td><td data-label="用户决定">返回安全范围</td></tr></tbody></table></div>
+</section>
+<section id="s05" aria-label="05 Entrance Rules">
+<h2><span>05</span>入口与去向</h2>
+<div class="table"><table><thead><tr><th scope="col">入口</th><th scope="col">首个结果</th><th scope="col">下一步</th></tr></thead>
+<tbody><tr><td data-label="入口">普通进入</td><td data-label="首个结果">恢复本人合法位置</td><td data-label="下一步">查找、挑片</td></tr>
+<tr><td data-label="入口">文件分享</td><td data-label="首个结果">先认证，再按 ID 和合法时间定位</td><td data-label="下一步">关闭回到当前目录</td></tr>
+<tr><td data-label="入口">回访目录</td><td data-label="首个结果">恢复有效锚点和条件</td><td data-label="下一步">双向补页</td></tr>
+<tr><td data-label="入口">上传任务</td><td data-label="首个结果">校验和预览分别展示</td><td data-label="下一步">仅恢复未完成任务</td></tr></tbody></table></div>
+</section>
+<section id="s06" aria-label="06 AI Suggestion / Automation Contract">
+<h2><span>06</span>自动处理边界</h2>
+<p>本版没有 AI 推断。根据显示尺寸、可见范围、网络与授权选择图片档位和预读范围。后台不擅自切排序、展开原件、提交选择或更改元数据。</p>
+</section>
+<section id="s07" aria-label="07 Field Policy">
+<h2><span>07</span>字段与缺值</h2>
+<div class="table"><table><thead><tr><th scope="col">字段</th><th scope="col">正常</th><th scope="col">缺值或失效</th></tr></thead>
+<tbody><tr><td data-label="字段">显示名称</td><td data-label="正常">描述优先，规范名可查</td><td data-label="缺值或失效">回退规范名，省略只作用于显示</td></tr>
+<tr><td data-label="字段">时点</td><td data-label="正常">当前 / 总时长</td><td data-label="缺值或失效">没有可靠时长就不提供精确扫片</td></tr>
+<tr><td data-label="字段">新增数</td><td data-label="正常">当前范围内去重</td><td data-label="缺值或失效">无法确认数量时只提示素材已更新</td></tr>
+<tr><td data-label="字段">封面</td><td data-label="正常">有权限的有效预览</td><td data-label="缺值或失效">真实文件类型或受限状态</td></tr></tbody></table></div>
+</section>
+<section id="s08" aria-label="08 Object Matrix">
+<h2><span>08</span>对象与所有者</h2>
+<div class="table"><table><thead><tr><th scope="col">对象</th><th scope="col">谁维护</th><th scope="col">何时失效</th></tr></thead>
+<tbody><tr><td data-label="对象">列表窗口</td><td data-label="谁维护">账号、查询和服务端修订</td><td data-label="何时失效">切范围或权限变化</td></tr>
+<tr><td data-label="对象">冻结选择</td><td data-label="谁维护">服务端清单与客户端排除</td><td data-label="何时失效">过期后需重新确认</td></tr>
+<tr><td data-label="对象">扫片时点</td><td data-label="谁维护">当前卡片</td><td data-label="何时失效">离开、切换、交给预览后</td></tr>
+<tr><td data-label="对象">新增集合</td><td data-label="谁维护">有效作用域与确认上界</td><td data-label="何时失效">成功接纳、撤回或切换范围</td></tr>
+<tr><td data-label="对象">任务记录</td><td data-label="谁维护">当前账号和批次</td><td data-label="何时失效">终态释放文件，保留轻量结果</td></tr></tbody></table></div>
+</section>
+<section id="s09" aria-label="09 Design / Dev Traceability">
+<h2><span>09</span>追踪关系</h2>
+<div class="table"><table><thead><tr><th scope="col">要求</th><th scope="col">关键对象与组件</th><th scope="col">验证</th></tr></thead>
+<tbody><tr><td data-label="要求">A01–A08</td><td data-label="关键对象与组件">窗口、缓存与图片 C-004</td><td data-label="验证">J01、J05、T01–T06</td></tr>
+<tr><td data-label="要求">B01–B08</td><td data-label="关键对象与组件">位置与选择 C-006</td><td data-label="验证">J03–J07、T09–T11</td></tr>
+<tr><td data-label="要求">C01–C07</td><td data-label="关键对象与组件">资源持有与回收</td><td data-label="验证">J07、J09、T12</td></tr>
+<tr><td data-label="要求">D01–D10</td><td data-label="关键对象与组件">提示、扫片与预览</td><td data-label="验证">J01、J02、J08</td></tr>
+<tr><td data-label="要求">E01–E05</td><td data-label="关键对象与组件">新增计数 C-002 与可见性</td><td data-label="验证">J03–J05、T14</td></tr></tbody></table></div><p><a href="design/folio-ui-source-map.md">从交互对象跳到现有源码与样稿</a></p>
+</section>
+<section id="s10" aria-label="10 Stage Scope">
+<h2><span>10</span>交付顺序</h2>
+<div class="bar"><b>M0 基线</b><i>→</i><b>M1 缓存</b><i>→</i><b>M2 大库</b><i>→</i><b>M3 回收</b><i>→</i><b>M4 体验</b><i>→</i><b>M5 验收</b><i>→</i><b>M6 发布准备</b></div><p>仅规划既有应用的性能和体验提升。屏保、公开分享、持久化离线库、全新工作区与性能设置页后置。</p>
+</section>
+<section id="s11" aria-label="11 Screen Inventory">
+<h2><span>11</span>页面与浮层</h2>
+<div class="table"><table><thead><tr><th scope="col">标识</th><th scope="col">范围</th><th scope="col">状态</th></tr></thead>
+<tbody><tr><td data-label="标识">P-001</td><td data-label="范围">目录、网格、列表和筛选结果</td><td data-label="状态">有效、加载、空、失败、收到新增</td></tr>
+<tr><td data-label="标识">M-001</td><td data-label="范围">快速预览</td><td data-label="状态">普通、扫片接续、分享定位、失效</td></tr>
+<tr><td data-label="标识">M-002</td><td data-label="范围">沿用上传任务面板</td><td data-label="状态">未完成、暂停、冲突、终态。按现有实现回归</td></tr></tbody></table></div>
+</section>
+<section id="s12" aria-label="12 Screen State & Navigation Matrix">
+<h2><span>12</span>状态与返回</h2>
+<div class="table"><table><thead><tr><th scope="col">起点</th><th scope="col">动作与目的</th><th scope="col">返回或恢复</th></tr></thead>
+<tbody><tr><td data-label="起点">P-001</td><td data-label="动作与目的">双击或空格到 M-001</td><td data-label="返回或恢复">关闭后回到原选区，J02</td></tr>
+<tr><td data-label="起点">P-001</td><td data-label="动作与目的">点击新增胶囊，更新当前范围</td><td data-label="返回或恢复">失败保留计数与原位，J03</td></tr>
+<tr><td data-label="起点">P-001</td><td data-label="动作与目的">任务入口到 M-002</td><td data-label="返回或恢复">收起不取消上传，J07</td></tr>
+<tr><td data-label="起点">链接</td><td data-label="动作与目的">授权后在 M-001 看目标</td><td data-label="返回或恢复">回到当前路径对应的 P-001，J06</td></tr></tbody></table></div>
+</section>
+<section id="s13" aria-label="13 Global State Priority">
+<h2><span>13</span>界面优先级</h2>
+<div class="bar"><b>会话与权限</b><i>→</i><b>目标失效</b><i>→</i><b>编辑冲突</b><i>→</i><b>进行中操作</b><i>→</i><b>局部错误</b><i>→</i><b>新增</b><i>→</i><b>悬停</b></div><p>Esc 先交给输入法、编辑控件或最上层。新增只改变提示，不能抢夺焦点。</p>
+</section>
+<section id="s14" aria-label="14 Action & Decision Rules">
+<h2><span>14</span>动作与结果</h2>
+<div class="table"><table><thead><tr><th scope="col">控件</th><th scope="col">条件</th><th scope="col">可见结果</th></tr></thead>
+<tbody><tr><td data-label="控件">C-001 全名</td><td data-label="条件">文字确实截断</td><td data-label="可见结果">停留 500 ms 后显示，滚动关闭</td></tr>
+<tr><td data-label="控件">C-002 新增</td><td data-label="条件">范围与权限成立</td><td data-label="可见结果">计数合并，主动接纳</td></tr>
+<tr><td data-label="控件">C-003 扫片</td><td data-label="条件">有代理且主动横移</td><td data-label="可见结果">时间和进度同步，双击接续</td></tr>
+<tr><td data-label="控件">C-004 图片</td><td data-label="条件">响应仍属当前项</td><td data-label="可见结果">就绪后原位呈现</td></tr>
+<tr><td data-label="控件">C-005 恢复</td><td data-label="条件">可恢复错误</td><td data-label="可见结果">只重试当前任务</td></tr>
+<tr><td data-label="控件">C-006 选择</td><td data-label="条件">操作时刻确定成员</td><td data-label="可见结果">不纳入后续新增</td></tr></tbody></table></div>
+</section>
+<section id="s15" aria-label="15 Empty / Error / Permission Matrix">
+<h2><span>15</span>例外与出口</h2>
+<div class="table"><table><thead><tr><th scope="col">标识</th><th scope="col">状态</th><th scope="col">动作</th></tr></thead>
+<tbody><tr><td data-label="标识">X-001</td><td data-label="状态">目录为空</td><td data-label="动作">保留上传入口</td></tr>
+<tr><td data-label="标识">X-002</td><td data-label="状态">未找到匹配项</td><td data-label="动作">调整条件或清除</td></tr>
+<tr><td data-label="标识">X-003</td><td data-label="状态">未能载入或断网</td><td data-label="动作">保留有效上下文，重新载入</td></tr>
+<tr><td data-label="标识">X-004</td><td data-label="状态">预览失败</td><td data-label="动作">重试预览，原件状态独立</td></tr>
+<tr><td data-label="标识">X-005</td><td data-label="状态">无权、已删除、链接失效</td><td data-label="动作">收起内容，安全返回</td></tr>
+<tr><td data-label="标识">X-006</td><td data-label="状态">禁止使用</td><td data-label="动作">按角色显示受限预览，禁止越权原件与打包</td></tr></tbody></table></div>
+</section>
+<section id="s16" aria-label="16 Object Field By Screen">
+<h2><span>16</span>先看什么</h2>
+<div class="table"><table><thead><tr><th scope="col">界面</th><th scope="col">用户问题</th><th scope="col">主要信息和下一步</th><th scope="col">留在系统内部</th></tr></thead>
+<tbody><tr><td data-label="界面">P-001</td><td data-label="用户问题">哪条是我要的镜头？</td><td data-label="主要信息和下一步">封面、名称、范围、选中。查看详情或开预览</td><td data-label="留在系统内部">缓存键、权限修订、游标</td></tr>
+<tr><td data-label="界面">M-001</td><td data-label="用户问题">这一帧能不能用？</td><td data-label="主要信息和下一步">画面和时点。播放、比较、返回</td><td data-label="留在系统内部">解码、签名和对象地址</td></tr>
+<tr><td data-label="界面">M-002</td><td data-label="用户问题">还有哪些未完成？</td><td data-label="主要信息和下一步">进度、失败、冲突。逐项恢复</td><td data-label="留在系统内部">摘要、分片和凭据</td></tr></tbody></table></div>
+</section>
+<section id="s17" aria-label="17 UI Handoff Checklist">
+<h2><span>17</span>交接检查</h2>
+<p>双主题主稿、合成场景和来源映射齐备。五组十张候选稿和独立演示只用于评审。沿用现有图标、教学图片和视频，无新增运行时抠图或 Figma 同步需求。</p><p><a href="design/README.md">查看设计对照</a> · <a href="delivery.md">查看证据边界</a></p>
+</section>
+</div>
+</article>
+<footer>Ready for UI Design v1 · 产品流程具备设计交接条件。候选画面、正式应用验收与发布分别记录。</footer>
+</main>
+</body>
+</html>

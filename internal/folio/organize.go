@@ -78,12 +78,64 @@ func (s *Server) undoMoves(w http.ResponseWriter, r *http.Request, u user) error
 }
 
 type renameRequest struct {
-	IDs       []string          `json:"ids"`
-	Title     string            `json:"title"`
-	Start     int               `json:"start"`
-	Apply     bool              `json:"apply"`
-	Expected  map[string]string `json:"expected"`
-	Revisions map[string]int64  `json:"revisions"`
+	IDs             []string          `json:"ids"`
+	Selections      []string          `json:"selections,omitempty"`
+	RefreshExplicit bool              `json:"refreshExplicit,omitempty"`
+	Title           string            `json:"title"`
+	Start           int               `json:"start"`
+	Apply           bool              `json:"apply"`
+	Expected        map[string]string `json:"expected"`
+	Revisions       map[string]int64  `json:"revisions"`
+}
+
+// A manual addition or a second range must not introduce an extra commit
+// boundary in the existing ordered name preview. For a mixed request each
+// ID has one origin, with "" reserved for an explicit (revision-checked) row.
+func (s *Server) checkRename(tx pgx.Tx, r *http.Request, u user, in renameRequest, replay bool) error {
+	key := r.Header.Get("X-Folio-Selection")
+	if in.Selections == nil && !replay {
+		return s.verifySelection(tx, r, u, in.IDs)
+	}
+	groups := map[string][]string{}
+	if in.Selections == nil {
+		groups[key] = in.IDs
+	} else {
+		if len(in.Selections) != len(in.IDs) {
+			return bad("选择与重命名范围不一致")
+		}
+		for i, token := range in.Selections {
+			if token != "" {
+				groups[token] = append(groups[token], in.IDs[i])
+			}
+		}
+	}
+	if key == "" || len(groups[key]) == 0 || len(groups) > maxSelections {
+		return bad("请重新选择要改名的素材")
+	}
+	for token, ids := range groups {
+		checked, e := s.checkSelection(tx, r, u, token, ids)
+		if e != nil {
+			return e
+		}
+		if len(checked.Missing) > 0 {
+			return missing
+		}
+		// A successful rename advances the revisions itself. A receipt
+		// still requires live membership and the original session.
+		if !replay && len(checked.Conflicts) > 0 {
+			return stale
+		}
+	}
+	if replay && in.Selections != nil {
+		var n int
+		if e := tx.QueryRow(r.Context(), "select count(*) from folio_assets where id=any($1::text[]) and trashed_at is null", in.IDs).Scan(&n); e != nil {
+			return e
+		}
+		if n != len(in.IDs) {
+			return missing
+		}
+	}
+	return nil
 }
 
 func (s *Server) batchNames(w http.ResponseWriter, r *http.Request, u user) error {
@@ -91,22 +143,40 @@ func (s *Server) batchNames(w http.ResponseWriter, r *http.Request, u user) erro
 	if e := read(r, &in); e != nil {
 		return e
 	}
+	if in.RefreshExplicit && in.Apply {
+		return bad("请先核对新的预览名称")
+	}
 	if len(in.IDs) == 0 || !uniqueIDs(in.IDs, 300) || !validName(in.Title) || in.Start < 1 || in.Start > 1000000 {
 		return bad("请检查名称、起始编号和范围")
 	}
 	ctx := r.Context()
 	originals, names := map[string]string{}, map[string]string{}
 	e := txDo(ctx, s.DB, func(tx pgx.Tx) error {
+		if e := s.checkRename(tx, r, u, in, false); e != nil {
+			return e
+		}
 		seq := in.Start
-		for _, id := range in.IDs {
+		for i, id := range in.IDs {
 			var name, folder string
 			var rev int64
 			e := tx.QueryRow(ctx, "select name,coalesce(folder_id,''),revision from folio_assets where id=$1 and trashed_at is null", id).Scan(&name, &folder, &rev)
 			if e != nil {
 				return e
 			}
+			frozen := r.Header.Get("X-Folio-Selection") != "" && (in.Selections == nil || in.Selections[i] != "")
 			if in.Revisions[id] != rev {
-				return stale
+				if frozen {
+					return stale
+				}
+				if !in.RefreshExplicit {
+					return problem{409, "本批第 " + strconv.Itoa(i+1) + " 项已变更，请重新预览后确认"}
+				}
+				// A second, explicit preview can adopt a newer manual row,
+				// never a frozen revision or a write. Keep the ID and order.
+				if in.Revisions == nil {
+					return bad("请重新选择要改名的素材")
+				}
+				in.Revisions[id] = rev
 			}
 			originals[id] = name
 			if in.Apply {
@@ -161,7 +231,11 @@ func (s *Server) batchNames(w http.ResponseWriter, r *http.Request, u user) erro
 	if e != nil {
 		return e
 	}
-	return ok(w, M{"names": names})
+	out := M{"names": names, "originals": originals}
+	if in.RefreshExplicit {
+		out["revisions"] = in.Revisions
+	}
+	return ok(w, out)
 }
 
 // Used to verify a rule or membership after a long request.

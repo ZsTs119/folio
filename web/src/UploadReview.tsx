@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, ChevronRight, File, Folder, LoaderCircle, Plus, X } from 'lucide-react'
-import { api, clock, folderLabel, locationPath, notify, run, save, type Tag } from './model'
+import { clock, folderLabel, locationPath, notify, run, save, type Tag } from './model'
 import { useLib } from './Workspace'
 import { Icon, Modal, Prompt } from './ui'
 import { Directory, Segment } from './Choices'
@@ -14,59 +14,129 @@ import {
   reattach,
   requestOf,
   updateRows,
-  removeDraft,
+  abandonReview,
   type Draft,
   type Plan,
 } from './drafts'
 import { submitFiles } from './transfer'
+import { releaseMedia } from './scrub'
 
-function LocalPreview({ d }: { d: Draft }) {
-  const file = d.file
+const LocalPreview = memo(function LocalPreview({ file, name }: { file?: File; name: string }) {
+  const player = useRef<HTMLVideoElement>(null)
   const [link, set] = useState('')
-  const [duration, length] = useState(0)
-  function size(w: number, h: number) {
-    if (w > 0 && h > 0 && w !== h) {
-      const orientation = w > h ? '横版' : '竖版'
-      if (d.orientation !== orientation) updateRows([d.input.itemKey], (row) => ({ ...row, orientation }))
+  useLayoutEffect(() => {
+    const media = player.current
+    return () => {
+      if (media) releaseMedia(media)
     }
-  }
+  }, [link])
+  const [duration, length] = useState(0)
   useEffect(() => {
     if (!file || !file.type.match(/^(image|video)\//)) return
     const href = URL.createObjectURL(file)
     set(href)
     return () => URL.revokeObjectURL(href)
   }, [file])
-  return link ? (
+  return link && file ? (
     <>
       {file?.type.startsWith('video/') ? (
         <video
+          ref={player}
           preload="metadata"
           muted
           playsInline
           src={link + '#t=0.1'}
           onLoadedMetadata={(e) => {
             length(e.currentTarget.duration)
-            size(e.currentTarget.videoWidth, e.currentTarget.videoHeight)
           }}
         />
       ) : (
-        <img
-          src={link}
-          alt=""
-          draggable={false}
-          onLoad={(e) => size(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
-        />
+        <img src={link} alt="" draggable={false} />
       )}
       {duration > 0 && Number.isFinite(duration) && <small className="timing">{clock(duration)}</small>}
     </>
   ) : (
     <>
       <File size={29} />
-      <small className="ellipsis">{d.input.name}</small>
+      <small className="ellipsis">{name}</small>
     </>
   )
-}
+})
 
+// Keep the entire keyboard / box-selection grid. Only nearby cells own a
+// local media element or URL. The observer and callbacks belong to one modal.
+function previewWindow() {
+  const rows = new Map<Element, (visible: boolean) => void>()
+  let viewport: IntersectionObserver | undefined
+  return (node: HTMLButtonElement, set: (visible: boolean) => void) => {
+    if (typeof IntersectionObserver === 'undefined') {
+      set(true)
+      return
+    }
+    viewport ??= new IntersectionObserver(
+      (changes) => {
+        for (const entry of changes) rows.get(entry.target)?.(entry.isIntersecting)
+      },
+      { root: node.parentElement, rootMargin: '130px 0px' },
+    )
+    rows.set(node, set)
+    viewport.observe(node)
+    return () => {
+      viewport?.unobserve(node)
+      rows.delete(node)
+      if (!rows.size) {
+        viewport?.disconnect()
+        viewport = undefined
+      }
+    }
+  }
+}
+function DraftCheck() {
+  return (
+    <i>
+      <Check size={14} />
+    </i>
+  )
+}
+// Keep the full keyboard and rectangular selection surface. A hash or
+// pointer update should only repaint buttons whose actual label/state changed.
+const DraftTile = memo(function DraftTile({
+  file,
+  name,
+  next,
+  issue,
+  incomplete,
+  selected,
+  id,
+  observe,
+}: {
+  file?: File
+  name: string
+  next: string
+  issue: string
+  incomplete: boolean
+  selected: boolean
+  id: string
+  observe?: ReturnType<typeof previewWindow>
+}) {
+  const button = useRef<HTMLButtonElement>(null)
+  const [visible, show] = useState(false)
+  useLayoutEffect(() => observe?.(button.current!, show), [observe])
+  return (
+    <button
+      ref={button}
+      data-draft={id}
+      aria-label={name}
+      aria-pressed={selected}
+      data-tip={name + ' → ' + next + ' ' + issue}
+      className={incomplete ? 'incomplete' : ''}
+    >
+      {(!observe || visible) && <LocalPreview file={file} name={name} />}
+      {selected && <DraftCheck />}
+      {incomplete && <b>待补充</b>}
+    </button>
+  )
+})
 export function UploadReview({ batch }: { batch: string }) {
   const s = useLib()
   const state = drafts()
@@ -95,24 +165,32 @@ export function UploadReview({ batch }: { batch: string }) {
     width: number
     height: number
   }>()
+  const [observe] = useState(previewWindow)
+  const keySet = useMemo(() => new Set(keys), [keys])
   const strip = useRef<HTMLDivElement>(null)
   const uploader = useRef<HTMLInputElement>(null)
   const origin = useRef(0)
-  const readyToCheck = rows.filter((d) => !d.error && d.file && d.input.digest)
-  const requests = readyToCheck.map((d) => {
-    const last = results.map.get(d.input.itemKey)
-    const path = locationPath(s.tree.folders, d.input.folder)
-      .map((f) => f.name)
-      .concat(d.input.relative.split('/'))
-      .filter(Boolean)
-      .slice(-1)
-    const resolved = last?.input?.folder === d.input.folder && last.input.relative === d.input.relative
-    if (last?.rules?.tags && resolved && d.added.some((id) => !s.tree.tags.some((t) => t.id === id))) {
-      return { ...d.input, tags: d.added }
-    }
-    return requestOf(d, resolved && last.rules?.tags ? last.rules : undefined, s.tree.tags, path)
-  })
-  const signature = JSON.stringify(requests)
+  const cancelling = useRef(false)
+  const { readyToCheck, requests, signature } = useMemo(() => {
+    const paths = new Map<string, string[]>()
+    const readyToCheck = rows.filter((d) => !d.error && d.file && d.input.digest)
+    const requests = readyToCheck.map((d) => {
+      const last = results.map.get(d.input.itemKey)
+      const folder = d.input.folder
+      let path = paths.get(folder)
+      if (!path) {
+        path = locationPath(s.tree.folders, folder).map((f) => f.name)
+        paths.set(folder, path)
+      }
+      const directory = path.concat(d.input.relative.split('/')).filter(Boolean).slice(-1)
+      const resolved = last?.input?.folder === d.input.folder && last.input.relative === d.input.relative
+      if (last?.rules?.tags && resolved && d.added.some((id) => !s.tree.tags.some((t) => t.id === id))) {
+        return { ...d.input, tags: d.added }
+      }
+      return requestOf(d, resolved && last.rules?.tags ? last.rules : undefined, s.tree.tags, directory)
+    })
+    return { readyToCheck, requests, signature: JSON.stringify(requests) }
+  }, [rows, results.map, s.tree.folders, s.tree.tags])
   useEffect(() => {
     if (signature === '[]') return
     const controller = new AbortController()
@@ -140,7 +218,7 @@ export function UploadReview({ batch }: { batch: string }) {
     if (!rows.length) drafts.setState({ active: '' })
   }, [rows.length])
   if (!rows.length) return null
-  const chosen = rows.filter((d) => keys.includes(d.input.itemKey))
+  const chosen = rows.filter((d) => keySet.has(d.input.itemKey))
   const group = chosen.length ? chosen : rows
   const d = group[0],
     v = d.input
@@ -227,14 +305,13 @@ export function UploadReview({ batch }: { batch: string }) {
     working(false)
   }
   async function cancel() {
-    for (const d of rows) {
-      if (d.taskID)
-        await api('/uploads/' + d.taskID, 'DELETE').catch((e) => {
-          if (e?.code !== 404) throw e
-        })
-      removeDraft(d.input.itemKey)
+    if (cancelling.current) return
+    cancelling.current = true
+    try {
+      await abandonReview(batch, rows)
+    } finally {
+      cancelling.current = false
     }
-    drafts.setState({ active: '' })
   }
   const name = (d: Draft) => lookup(d)?.next || d.input.name
   const key = v.itemKey
@@ -302,6 +379,30 @@ export function UploadReview({ batch }: { batch: string }) {
         <div
           className="review-strip"
           ref={strip}
+          onClick={(e) => {
+            const id = (e.target as Element).closest<HTMLButtonElement>('button[data-draft]')?.dataset.draft
+            if (!id) return
+            const i = rows.findIndex((item) => item.input.itemKey === id)
+            if (i < 0) return
+            if (e.shiftKey)
+              select(
+                rows
+                  .slice(Math.min(i, origin.current), Math.max(i, origin.current) + 1)
+                  .map((x) => x.input.itemKey),
+              )
+            else {
+              origin.current = i
+              select(
+                e.metaKey || e.ctrlKey
+                  ? keySet.has(id)
+                    ? keys.filter((k) => k !== id)
+                    : [...keys, id]
+                  : keys.length === 1 && key === id && !perItem
+                    ? []
+                    : [id],
+              )
+            }
+          }}
           onPointerDown={(e) => {
             if (e.button || e.pointerType !== 'mouse' || (e.target as Element).closest('button')) return
             const r = e.currentTarget.getBoundingClientRect(),
@@ -340,45 +441,21 @@ export function UploadReview({ batch }: { batch: string }) {
           }}
           onLostPointerCapture={() => rectangle(undefined)}
         >
-          {rows.map((item, i) => {
+          {rows.map((item) => {
             const id = item.input.itemKey
+            const issue = missing(item)
             return (
-              <button
-                data-draft={id}
-                aria-label={item.input.name}
+              <DraftTile
                 key={id}
-                aria-pressed={keys.includes(id)}
-                title={item.input.name + ' → ' + name(item) + ' ' + missing(item)}
-                className={current && missing(item) ? 'incomplete' : ''}
-                onClick={(e) => {
-                  if (e.shiftKey)
-                    select(
-                      rows
-                        .slice(Math.min(i, origin.current), Math.max(i, origin.current) + 1)
-                        .map((x) => x.input.itemKey),
-                    )
-                  else {
-                    origin.current = i
-                    select(
-                      e.metaKey || e.ctrlKey
-                        ? keys.includes(id)
-                          ? keys.filter((k) => k !== id)
-                          : [...keys, id]
-                        : keys.length === 1 && key === id && !perItem
-                          ? []
-                          : [id],
-                    )
-                  }
-                }}
-              >
-                <LocalPreview d={item} />
-                {keys.includes(id) && (
-                  <i>
-                    <Check size={14} />
-                  </i>
-                )}
-                {current && missing(item) && <b>待补充</b>}
-              </button>
+                file={item.file}
+                name={item.input.name}
+                next={name(item)}
+                id={id}
+                observe={rows.length > 32 ? observe : undefined}
+                selected={keySet.has(id)}
+                issue={issue}
+                incomplete={current && !!issue}
+              />
             )
           })}
           {drag && (
@@ -396,7 +473,7 @@ export function UploadReview({ batch }: { batch: string }) {
                 className={item === d ? 'current' : ''}
                 onClick={() => focus(item)}
               >
-                <span className="ellipsis" title={item.input.relative}>
+                <span className="ellipsis" data-full={item.input.relative}>
                   {item.input.relative && item.input.relative + '/'}
                   {item.input.name}
                 </span>
@@ -420,6 +497,7 @@ export function UploadReview({ batch }: { batch: string }) {
             <input
               className="field"
               autoFocus
+              data-initial-focus
               placeholder={
                 group.some((d) => d.input.title !== title)
                   ? '多种描述，输入可统一修改'
@@ -502,11 +580,11 @@ export function UploadReview({ batch }: { batch: string }) {
             />
           </div>
           <div className="row">
-            <span className="muted ellipsis" title={v.name}>
+            <span className="muted ellipsis" data-full={v.name}>
               {v.name}
             </span>
             <ArrowRight size={19} />
-            <span className="ellipsis" title={name(d)}>
+            <span className="ellipsis" data-full={name(d)}>
               {name(d)}
             </span>
           </div>

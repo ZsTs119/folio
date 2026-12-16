@@ -1,0 +1,144 @@
+[
+  {
+    "id": "C-001",
+    "name": "NameHint",
+    "label": "名称提示",
+    "requirements": [
+      "D01",
+      "D02",
+      "D03"
+    ],
+    "acceptance": [
+      "V-D01",
+      "V-D02",
+      "V-D03"
+    ],
+    "token": "tooltip",
+    "parts": "锚点、主行、可选规范名",
+    "states": "隐藏、等待、显示、关闭",
+    "props": "text, title, overflow, anchor",
+    "rule": "单实例，实际截断才触发，离开与滚动关闭",
+    "a11y": "键盘描述关联，Esc 关闭，触屏读详情"
+  },
+  {
+    "id": "C-002",
+    "name": "IncomingNotice",
+    "label": "有新素材",
+    "requirements": [
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "E05"
+    ],
+    "acceptance": [
+      "V-E01",
+      "V-E02",
+      "V-E03",
+      "V-E04",
+      "V-E05"
+    ],
+    "token": "incoming",
+    "parts": "方向符号、数量或更新文案、按钮",
+    "states": "等待、可见、接纳中、失败、撤回",
+    "props": "scope, count, state, sort",
+    "rule": "确认后再纳入，不动选择与排序",
+    "a11y": "礼貌播报去重后的变化，不抢焦点"
+  },
+  {
+    "id": "C-003",
+    "name": "ScrubTime",
+    "label": "时间角标",
+    "requirements": [
+      "D04",
+      "D05",
+      "D06",
+      "C02"
+    ],
+    "acceptance": [
+      "V-D04",
+      "V-D05",
+      "V-D06",
+      "V-C02"
+    ],
+    "token": "scrub",
+    "parts": "时长、当前时间、进度线",
+    "states": "静止、等待、主动、接续、不可用",
+    "props": "duration, shownTime, intent, ready",
+    "rule": "仅主动横移的同项双击接续到暂停",
+    "a11y": "媒体内可操作进度条，角标不截获点击"
+  },
+  {
+    "id": "C-004",
+    "name": "ProgressiveImage",
+    "label": "素材画面",
+    "requirements": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A07",
+      "D08"
+    ],
+    "acceptance": [
+      "V-A01",
+      "V-A02",
+      "V-A03",
+      "V-A04",
+      "V-A05",
+      "V-A07",
+      "V-D08"
+    ],
+    "token": "thumb",
+    "parts": "固定框、真实类型、画面层",
+    "states": "占位、低清、清晰、失败、受限",
+    "props": "asset, variant, scope, ready",
+    "rule": "仅同一有效对象可保留旧图",
+    "a11y": "卡片有完整名称，装饰图片不重复读屏"
+  },
+  {
+    "id": "C-005",
+    "name": "LocalRecovery",
+    "label": "恢复反馈",
+    "requirements": [
+      "D10",
+      "B07",
+      "E05"
+    ],
+    "acceptance": [
+      "V-D10",
+      "V-B07",
+      "V-E05"
+    ],
+    "token": "recovery",
+    "parts": "图形、标题、说明、可用动作",
+    "states": "空、无结果、离线、失败、受限、失效",
+    "props": "reason, retryAllowed, hasAccess",
+    "rule": "单项恢复，不泄露详情",
+    "a11y": "按钮语义明确，失效时转移焦点"
+  },
+  {
+    "id": "C-006",
+    "name": "SelectionAnchor",
+    "label": "选择与锚点",
+    "requirements": [
+      "B03",
+      "D07",
+      "D09",
+      "E03"
+    ],
+    "acceptance": [
+      "V-B03",
+      "V-D07",
+      "V-D09",
+      "V-E03"
+    ],
+    "token": "selection",
+    "parts": "描边、勾选、已选数、焦点",
+    "states": "默认、悬停、按压、选中、焦点、失效",
+    "props": "id, checked, focused, anchor",
+    "rule": "选择和预览焦点独立，失效不替换批量对象",
+    "a11y": "支持可见焦点、修饰键、多选语义"
+  }
+]

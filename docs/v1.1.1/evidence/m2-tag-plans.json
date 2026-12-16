@@ -1,0 +1,334 @@
+{
+  "profile": "tree1000",
+  "query": "combined two tags + types + descendant folders",
+  "columns": [
+    "operator",
+    "table",
+    "estimated",
+    "actual",
+    "loops",
+    "joinRejects"
+  ],
+  "perValues": {
+    "ms": 1.206,
+    "ops": [
+      [
+        "Limit",
+        "",
+        1,
+        66,
+        1,
+        0
+      ],
+      [
+        "Sort",
+        "",
+        1,
+        66,
+        1,
+        0
+      ],
+      [
+        "WindowAgg",
+        "",
+        1,
+        66,
+        1,
+        0
+      ],
+      [
+        "Nested Loop",
+        "",
+        1,
+        66,
+        1,
+        0
+      ],
+      [
+        "Hash Join",
+        "",
+        1,
+        66,
+        1,
+        0
+      ],
+      [
+        "Aggregate",
+        "",
+        200,
+        101,
+        1,
+        0
+      ],
+      [
+        "CTE Scan",
+        "",
+        1051,
+        101,
+        1,
+        0
+      ],
+      [
+        "Recursive Union",
+        "",
+        1051,
+        101,
+        1,
+        0
+      ],
+      [
+        "Result",
+        "",
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        "Hash Join",
+        "",
+        105,
+        50,
+        2,
+        0
+      ],
+      [
+        "Seq Scan",
+        "folio_folders",
+        108,
+        108,
+        2,
+        0
+      ],
+      [
+        "Hash",
+        "",
+        10,
+        50,
+        2,
+        0
+      ],
+      [
+        "WorkTable Scan",
+        "",
+        10,
+        50,
+        2,
+        0
+      ],
+      [
+        "Hash",
+        "",
+        2,
+        66,
+        1,
+        0
+      ],
+      [
+        "Nested Loop",
+        "",
+        2,
+        66,
+        1,
+        0
+      ],
+      [
+        "Aggregate",
+        "",
+        2,
+        66,
+        1,
+        0
+      ],
+      [
+        "Seq Scan",
+        "folio_asset_tags",
+        533,
+        533,
+        1,
+        0
+      ],
+      [
+        "Index Scan",
+        "folio_assets",
+        1,
+        1,
+        66,
+        0
+      ],
+      [
+        "Index Scan",
+        "folio_blobs",
+        1,
+        1,
+        66,
+        0
+      ]
+    ]
+  },
+  "generic": {
+    "ms": 20.585,
+    "ops": [
+      [
+        "Limit",
+        "",
+        1,
+        66,
+        1,
+        0
+      ],
+      [
+        "Sort",
+        "",
+        2,
+        66,
+        1,
+        0
+      ],
+      [
+        "WindowAgg",
+        "",
+        2,
+        66,
+        1,
+        0
+      ],
+      [
+        "Result",
+        "",
+        2,
+        66,
+        1,
+        0
+      ],
+      [
+        "Nested Loop",
+        "",
+        2,
+        66,
+        1,
+        0
+      ],
+      [
+        "Nested Loop",
+        "",
+        2,
+        66,
+        1,
+        65637
+      ],
+      [
+        "Nested Loop",
+        "",
+        4,
+        6666,
+        1,
+        0
+      ],
+      [
+        "Aggregate",
+        "",
+        200,
+        101,
+        1,
+        0
+      ],
+      [
+        "CTE Scan",
+        "",
+        1051,
+        101,
+        1,
+        0
+      ],
+      [
+        "Recursive Union",
+        "",
+        1051,
+        101,
+        1,
+        0
+      ],
+      [
+        "Result",
+        "",
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        "Hash Join",
+        "",
+        105,
+        50,
+        2,
+        0
+      ],
+      [
+        "Seq Scan",
+        "folio_folders",
+        108,
+        108,
+        2,
+        0
+      ],
+      [
+        "Hash",
+        "",
+        10,
+        50,
+        2,
+        0
+      ],
+      [
+        "WorkTable Scan",
+        "",
+        10,
+        50,
+        2,
+        0
+      ],
+      [
+        "Materialize",
+        "",
+        4,
+        66,
+        101,
+        0
+      ],
+      [
+        "Aggregate",
+        "",
+        4,
+        66,
+        1,
+        0
+      ],
+      [
+        "Seq Scan",
+        "folio_asset_tags",
+        1015,
+        533,
+        1,
+        0
+      ],
+      [
+        "Index Scan",
+        "folio_assets",
+        10,
+        10,
+        6666,
+        0
+      ],
+      [
+        "Index Scan",
+        "folio_blobs",
+        1,
+        1,
+        66,
+        0
+      ]
+    ]
+  }
+}

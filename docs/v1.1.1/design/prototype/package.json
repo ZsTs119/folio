@@ -1,0 +1,12 @@
+{
+  "name": "folio-111-review",
+  "version": "1.1.1",
+  "private": true,
+  "type": "module",
+  "description": "仅用于交接材料的单页场景演示",
+  "scripts": {
+    "test": "node tests/run.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check"
+  }
+}

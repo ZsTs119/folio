@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素材浏览的细节 · Folio 1.1.1</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<nav><b>Folio · V1.1.1</b><a href="../flow.html">产品流程</a><a href="README.md">设计索引</a><a href="index.html">可点样稿</a></nav>
+<main>
+<header><small>Folio · V1.1.1　交互与双主题规范</small><h1>素材浏览的细节</h1><p>把素材留在视线里。文件名只在需要时展开，扫片的位置能带进预览，其他同事上传时可以继续手里的选择。</p>
+<div class="tags"><a href="#s03">看五组对照</a><a href="../interactions.md">交互规则</a><a href="folio-ui-source-map.md">源码映射</a><a href="../acceptance.md">逐条验收</a></div></header>
+<article>
+<aside aria-label="页内目录"><a href="#s00"><span>00</span>设计范围</a>
+<a href="#s01"><span>01</span>使用场景</a>
+<a href="#s02"><span>02</span>参考与取舍</a>
+<a href="#s03"><span>03</span>五组浅深对照</a>
+<a href="#s04"><span>04</span>沿用现有工作区</a>
+<a href="#s05"><span>05</span>界面语气</a>
+<a href="#s06"><span>06</span>三个判断</a>
+<a href="#s07"><span>07</span>样式取值</a>
+<a href="#s08"><span>08</span>双主题用色</a>
+<a href="#s09"><span>09</span>字号与换行</a>
+<a href="#s10"><span>10</span>间距与层次</a>
+<a href="#s11"><span>11</span>触发与动效</a>
+<a href="#s12"><span>12</span>图标与示例</a>
+<a href="#s13"><span>13</span>六个组件</a>
+<a href="#s14"><span>14</span>结构与变体</a>
+<a href="#s15"><span>15</span>状态处理</a>
+<a href="#s16"><span>16</span>联合操作</a>
+<a href="#s17"><span>17</span>输入与可访问性</a>
+<a href="#s18"><span>18</span>设计交付方式</a>
+<a href="#s19"><span>19</span>开发接入</a>
+<a href="#s20"><span>20</span>交付前逐项检查</a></aside>
+<div>
+<section id="s00" aria-label="00 Source PRD Contract">
+<h2><span>00</span>设计范围</h2>
+<p>对应 <a href="../product.md">38 项需求</a>、<a href="../flow.html#s12">页面状态与返回</a>和<a href="../architecture.md">工程边界</a>。使用已有工作区 P-001、快速预览 M-001 和上传任务 M-002。本轮出图集中在前两处。任务面板按旧设计回归。</p><div class="bar"><b>找镜头</b><i>→</i><b>选择</b><i>→</i><b>扫片</b><i>→</i><b>放大</b><i>→</i><b>回到原处</b></div>
+</section>
+<section id="s01" aria-label="01 Design Brief">
+<h2><span>01</span>使用场景</h2>
+<div class="table"><table><thead><tr><th scope="col">同事在做什么</th><th scope="col">最先看什么</th><th scope="col">交互结果</th></tr></thead>
+<tbody><tr><td data-label="同事在做什么">比较相似镜头</td><td data-label="最先看什么">封面、编号、差异后缀</td><td data-label="交互结果">读完整名，移开即恢复</td></tr>
+<tr><td data-label="同事在做什么">判断视频能否使用</td><td data-label="最先看什么">时点和画面</td><td data-label="交互结果">从最后可见帧打开，保持暂停</td></tr>
+<tr><td data-label="同事在做什么">其他人正在上传</td><td data-label="最先看什么">当前位置与已有选择</td><td data-label="交互结果">提示合并，点击再看</td></tr>
+<tr><td data-label="同事在做什么">等待或失败</td><td data-label="最先看什么">已可用内容和真实原因</td><td data-label="交互结果">原位补图或只恢复失败项</td></tr></tbody></table></div>
+</section>
+<section id="s02" aria-label="02 Reference Research Matrix">
+<h2><span>02</span>参考与取舍</h2>
+<div class="table"><table><thead><tr><th scope="col">来源</th><th scope="col">保留</th><th scope="col">本次调整</th></tr></thead>
+<tbody><tr><td data-label="来源"><a href="../../design/references/main/visualTargets.light.png">浅色主稿</a> · <a href="../../design/references/main/visualTargets.dark.png">深色主稿</a></td><td data-label="保留">三栏、顶部搜索、留白、媒体比例与光感</td><td data-label="本次调整">文件名、协作浮层按主题取值</td></tr>
+<tr><td data-label="来源"><a href="../../v1.1/design/06-search.light.png">搜索场景</a> · <a href="../../v1.1/design/06-search.dark.png">深色</a></td><td data-label="保留">当前范围、轻浮层、可见焦点</td><td data-label="本次调整">新增胶囊始终与滚动层分离</td></tr>
+<tr><td data-label="来源"><a href="../../design/references/screens/scenes.video.png">视频</a> · <a href="../../design/references/screens/lastRound.states.png">状态</a></td><td data-label="保留">画面优先、状态说明与动作</td><td data-label="本次调整">区分普通打开和主动接续，明确六个恢复出口</td></tr>
+<tr><td data-label="来源"><a href="../../../web/src/global.css">当前 CSS</a> · <a href="folio-ui-source-map.md">现有组件</a></td><td data-label="保留">已实现的主题、交互与权限</td><td data-label="本次调整">去除整卡原生提示的冲突。旧截图的黑色文件名框只用于复现</td></tr></tbody></table></div>
+</section>
+<section id="s03" aria-label="03 Visual Territories">
+<h2><span>03</span>五组浅深对照</h2>
+<p>点图查看 1586 × 992 原稿。每组用同一布局表达两种主题。图号、说明与切换器只在交接材料出现。</p><h3 id="names">C01　完整名称</h3><p>文字截断、双区悬停、单行与双行提示、键盘焦点。</p><div class="grid"><figure><a href="ui-generation/generated/C01-names.light_v01.png"><img loading="lazy" width="1586" height="992" src="ui-generation/generated/C01-names.light_v01.png" alt="完整名称 · 浅色。文字截断、双区悬停、单行与双行提示、键盘焦点"></a><figcaption>C01L　完整名称 · 浅色　<a href="index.html#names">试用交互</a></figcaption></figure>
+<figure><a href="ui-generation/generated/C01-names.dark_v01.png"><img loading="lazy" width="1586" height="992" src="ui-generation/generated/C01-names.dark_v01.png" alt="完整名称 · 深色。文字截断、双区悬停、单行与双行提示、键盘焦点"></a><figcaption>C01D　完整名称 · 深色　<a href="index.html#names">试用交互</a></figcaption></figure></div>
+<h3 id="incoming">P02　有新素材</h3><p>12 份合并、选区保持、点击后接纳、失败重试。</p><div class="grid"><figure><a href="ui-generation/generated/P02-incoming.light_v01.png"><img loading="lazy" width="1586" height="992" src="ui-generation/generated/P02-incoming.light_v01.png" alt="有新素材 · 浅色。12 份合并、选区保持、点击后接纳、失败重试"></a><figcaption>P02L　有新素材 · 浅色　<a href="index.html#incoming">试用交互</a></figcaption></figure>
+<figure><a href="ui-generation/generated/P02-incoming.dark_v01.png"><img loading="lazy" width="1586" height="992" src="ui-generation/generated/P02-incoming.dark_v01.png" alt="有新素材 · 深色。12 份合并、选区保持、点击后接纳、失败重试"></a><figcaption>P02D　有新素材 · 深色　<a href="index.html#incoming">试用交互</a></figcaption></figure></div>
+<h3 id="scrub">P03　扫片接续</h3><p>封面、扫至 3 秒、放大后暂停、返回。</p><div class="grid"><figure><a href="ui-generation/generated/P03-scrub.light_v01.png"><img loading="lazy" width="1586" height="992" src="ui-generation/generated/P03-scrub.light_v01.png" alt="扫片接续 · 浅色。封面、扫至 3 秒、放大后暂停、返回"></a><figcaption>P03L　扫片接续 · 浅色　<a href="index.html#scrub">试用交互</a></figcaption></figure>
+<figure><a href="ui-generation/generated/P03-scrub.dark_v01.png"><img loading="lazy" width="1586" height="992" src="ui-generation/generated/P03-scrub.dark_v01.png" alt="扫片接续 · 深色。封面、扫至 3 秒、放大后暂停、返回"></a><figcaption>P03D　扫片接续 · 深色　<a href="index.html#scrub">试用交互</a></figcaption></figure></div>
+<h3 id="images">S04　逐步清晰</h3><p>同尺寸占位、已有预览、清晰图、缓存命中。</p><div class="grid"><figure><a href="ui-generation/generated/S04-images.light_v01.png"><img loading="lazy" width="1586" height="992" src="ui-generation/generated/S04-images.light_v01.png" alt="逐步清晰 · 浅色。同尺寸占位、已有预览、清晰图、缓存命中"></a><figcaption>S04L　逐步清晰 · 浅色　<a href="index.html#images">试用交互</a></figcaption></figure>
+<figure><a href="ui-generation/generated/S04-images.dark_v01.png"><img loading="lazy" width="1586" height="992" src="ui-generation/generated/S04-images.dark_v01.png" alt="逐步清晰 · 深色。同尺寸占位、已有预览、清晰图、缓存命中"></a><figcaption>S04D　逐步清晰 · 深色　<a href="index.html#images">试用交互</a></figcaption></figure></div>
+<h3 id="recovery">S05　异常与恢复</h3><p>空、无结果、离线、预览失败、不可用、禁止使用。</p><div class="grid"><figure><a href="ui-generation/generated/S05-recovery.light_v01.png"><img loading="lazy" width="1586" height="992" src="ui-generation/generated/S05-recovery.light_v01.png" alt="异常与恢复 · 浅色。空、无结果、离线、预览失败、不可用、禁止使用"></a><figcaption>S05L　异常与恢复 · 浅色　<a href="index.html#recovery">试用交互</a></figcaption></figure>
+<figure><a href="ui-generation/generated/S05-recovery.dark_v01.png"><img loading="lazy" width="1586" height="992" src="ui-generation/generated/S05-recovery.dark_v01.png" alt="异常与恢复 · 深色。空、无结果、离线、预览失败、不可用、禁止使用"></a><figcaption>S05D　异常与恢复 · 深色　<a href="index.html#recovery">试用交互</a></figcaption></figure></div>
+</section>
+<section id="s04" aria-label="04 Selected Direction">
+<h2><span>04</span>沿用现有工作区</h2>
+<p>常规操作留在原位。提示基于文字，预览基于画面，新增基于当前范围。左上角不加标志，上传入口只保留图标。沿用单素材语义，不增加版本堆栈。页面结构和详情栏宽度以现有主稿及正式布局为准。</p>
+</section>
+<section id="s05" aria-label="05 Brand Story">
+<h2><span>05</span>界面语气</h2>
+<p>剪辑师选中一组镜头时，第一件事是辨认画面。用「有 12 份新素材」说明变化，用「更新失败，重试」说明可以怎么做。无权时不复述文件名。系统内部的查询、令牌与缓存状态留给开发诊断。</p>
+</section>
+<section id="s06" aria-label="06 Design Principles">
+<h2><span>06</span>三个判断</h2>
+<div class="table"><table><thead><tr><th scope="col">判断</th><th scope="col">做到</th><th scope="col">避免</th></tr></thead>
+<tbody><tr><td data-label="判断">当前位置是否稳定</td><td data-label="做到">同一 ID 原位替换，返回后焦点可见</td><td data-label="避免">新增插队、骨架挤开已选项、重排跳顶</td></tr>
+<tr><td data-label="判断">能否区分动作</td><td data-label="做到">指针所在区域决定反馈，键盘和触控有替代</td><td data-label="避免">整卡黑框、互相遮挡、静止误接续</td></tr>
+<tr><td data-label="判断">信息是否可信</td><td data-label="做到">重验范围、原件状态、撤权和真实数量</td><td data-label="避免">虚构进度、混用旧画面、隐式扩大选区</td></tr></tbody></table></div>
+</section>
+<section id="s07" aria-label="07 Token Architecture">
+<h2><span>07</span>样式取值</h2>
+<p><a href="folio-design-tokens.json">参数表</a>将两套基础色映射为语义用途，再由<a href="folio-component-spec.json">组件表</a>引用。实施时优先复用应用已有变量，缺少的值只在需要的层级补齐。色值与尺寸是还原起点，不能直接覆盖整站样式。</p><div class="bar"><b>浅色 / 深色</b><i>→</i><b>surface.floating</b><i>→</i><b>名称提示、协作提示</b></div>
+</section>
+<section id="s08" aria-label="08 Color System">
+<h2><span>08</span>双主题用色</h2>
+<div class="table"><table><thead><tr><th scope="col">用途</th><th scope="col">浅色</th><th scope="col">深色</th></tr></thead>
+<tbody><tr><td data-label="用途">素材区</td><td data-label="浅色"><span class="swatch" style="background:#fefefe"></span><code>#fefefe</code></td><td data-label="深色"><span class="swatch" style="background:#151618"></span><code>#151618</code></td></tr>
+<tr><td data-label="用途">浮动面板</td><td data-label="浅色"><span class="swatch" style="background:#ffffff"></span><code>#ffffff</code></td><td data-label="深色"><span class="swatch" style="background:#202124"></span><code>#202124</code></td></tr>
+<tr><td data-label="用途">主文字</td><td data-label="浅色"><span class="swatch" style="background:#1d1d1f"></span><code>#1d1d1f</code></td><td data-label="深色"><span class="swatch" style="background:#f4f4f5"></span><code>#f4f4f5</code></td></tr>
+<tr><td data-label="用途">辅助文字</td><td data-label="浅色"><span class="swatch" style="background:#66676d"></span><code>#66676d</code></td><td data-label="深色"><span class="swatch" style="background:#b8b8bb"></span><code>#b8b8bb</code></td></tr>
+<tr><td data-label="用途">占位与浅底</td><td data-label="浅色"><span class="swatch" style="background:#f6f6f8"></span><code>#f6f6f8</code></td><td data-label="深色"><span class="swatch" style="background:#222327"></span><code>#222327</code></td></tr>
+<tr><td data-label="用途">细分隔线</td><td data-label="浅色"><span class="swatch" style="background:#12141c1a"></span><code>#12141c1a</code></td><td data-label="深色"><span class="swatch" style="background:#ffffff24"></span><code>#ffffff24</code></td></tr>
+<tr><td data-label="用途">轻浮层</td><td data-label="浅色"><span class="swatch" style="background:#fafafce8"></span><code>#fafafce8</code></td><td data-label="深色"><span class="swatch" style="background:#2a2b2eea"></span><code>#2a2b2eea</code></td></tr>
+<tr><td data-label="用途">选中底</td><td data-label="浅色"><span class="swatch" style="background:#e5efff"></span><code>#e5efff</code></td><td data-label="深色"><span class="swatch" style="background:#1c426b"></span><code>#1c426b</code></td></tr>
+<tr><td data-label="用途">主要动作</td><td data-label="浅色"><span class="swatch" style="background:#0069d9"></span><code>#0069d9</code></td><td data-label="深色"><span class="swatch" style="background:#65adff"></span><code>#65adff</code></td></tr>
+<tr><td data-label="用途">选择与焦点</td><td data-label="浅色"><span class="swatch" style="background:#2989f8"></span><code>#2989f8</code></td><td data-label="深色"><span class="swatch" style="background:#59a9ff"></span><code>#59a9ff</code></td></tr>
+<tr><td data-label="用途">需处理的错误</td><td data-label="浅色"><span class="swatch" style="background:#c33c34"></span><code>#c33c34</code></td><td data-label="深色"><span class="swatch" style="background:#ff847b"></span><code>#ff847b</code></td></tr>
+<tr><td data-label="用途">浮层阴影</td><td data-label="浅色"><span class="swatch" style="background:#10141923"></span><code>#10141923</code></td><td data-label="深色"><span class="swatch" style="background:#0000005c"></span><code>#0000005c</code></td></tr></tbody></table></div><p>视频角标在两主题均用 <code>#151416b8</code> 和白色等宽数字。选中底上的说明按主文字色渲染。玻璃层与照片叠加要在明暗画面上复核，无法保证可读时回退到实色面板。</p>
+</section>
+<section id="s09" aria-label="09 Typography System">
+<h2><span>09</span>字号与换行</h2>
+<div class="table"><table><thead><tr><th scope="col">对象</th><th scope="col">建议值</th><th scope="col">约束</th></tr></thead>
+<tbody><tr><td data-label="对象">分区名</td><td data-label="建议值">22 px / 600</td><td data-label="约束">范围数量分开标，数字对齐</td></tr>
+<tr><td data-label="对象">素材标题</td><td data-label="建议值">17 px / 400</td><td data-label="约束">按可用宽度保留编号与差异尾部，扩展名在完整提示可读</td></tr>
+<tr><td data-label="对象">操作和说明</td><td data-label="建议值">15 px / 400–600</td><td data-label="约束">按钮一行，冲突说明自然换行</td></tr>
+<tr><td data-label="对象">时长和全名</td><td data-label="建议值">13 px / 400–500</td><td data-label="约束">时长不折行，标题与规范名分行，长词允许断行</td></tr></tbody></table></div><p>沿用系统中文字体，优先苹方、微软雅黑等可用字形。默认行高约 1.45。截断保留完整字符边界，避免逐码元拆分。窄屏在详情或预览可读全名。</p>
+</section>
+<section id="s10" aria-label="10 Spacing / Radius / Elevation">
+<h2><span>10</span>间距与层次</h2>
+<div class="table"><table><thead><tr><th scope="col">结构</th><th scope="col">建议几何</th><th scope="col">边界</th></tr></thead>
+<tbody><tr><td data-label="结构">网格</td><td data-label="建议几何">横向 18，圆角 11，标准框宽高比 1.196</td><td data-label="边界">正式布局支持原比例、滑块和列数变化</td></tr>
+<tr><td data-label="结构">全名提示</td><td data-label="建议几何">半径 8，上下 7、左右 11，距锚点 8</td><td data-label="边界">宽度上限 360，离视口边缘至少 12。下方放不下时朝上</td></tr>
+<tr><td data-label="结构">有新素材</td><td data-label="建议几何">高 38，图标距字 8，两端全圆</td><td data-label="边界">锚定浏览视口顶部既有留白。无论是否显示，列表布局不变</td></tr>
+<tr><td data-label="结构">选择</td><td data-label="建议几何">2 px 描边、2 px 间隙</td><td data-label="边界">焦点环另有偏移，多选加勾，头像保持 1 比 1</td></tr>
+<tr><td data-label="结构">浮层</td><td data-label="建议几何">1 px 描边，阴影向下 8，模糊 24</td><td data-label="边界">避开菜单、对话框、选中条与安全区。媒体进度线高 3</td></tr></tbody></table></div><p>单位为 CSS px。层次由内容、选择、协作提示、临时提示、菜单到模态层。菜单或模态层开启时撤下冲突浮层。</p>
+</section>
+<section id="s11" aria-label="11 Motion / Interaction">
+<h2><span>11</span>触发与动效</h2>
+<div class="table"><table><thead><tr><th scope="col">动作</th><th scope="col">时机</th><th scope="col">取消条件</th></tr></thead>
+<tbody><tr><td data-label="动作">按下、悬停</td><td data-label="时机">80 / 120 ms</td><td data-label="取消条件">松开、移出、不可用</td></tr>
+<tr><td data-label="动作">图片替换、菜单</td><td data-label="时机">150 / 160 ms</td><td data-label="取消条件">目标失效、关闭、另开任务</td></tr>
+<tr><td data-label="动作">模态、快速预览、主题</td><td data-label="时机">220 / 280 / 300 ms</td><td data-label="取消条件">优先复用既有过渡，避免多层叠加</td></tr>
+<tr><td data-label="动作">名称提示</td><td data-label="时机">文字区或键盘焦点稳定约 500 ms</td><td data-label="取消条件">移开、滚动、拖动、Esc、切换、回收</td></tr>
+<tr><td data-label="动作">静音预览与扫片</td><td data-label="时机">封面停留约 450 ms，横向主动移动至少 8 px</td><td data-label="取消条件">离开、切换、滚动、失权。静止时不记录接续点</td></tr></tbody></table></div><p>减少动态效果时取消非必要过渡与位移。意图判断的等待时长保持不变。避免统一给整组素材施加滤镜或入场动画。</p>
+</section>
+<section id="s12" aria-label="12 Icon / Illustration / Asset Rules">
+<h2><span>12</span>图标与示例</h2>
+<p>优先使用项目线性图标，常规 20，紧凑 15，线宽约 1.6。方向与排序一致才用上箭头，其他落点用刷新图标。图标按钮有可访问名称。画板只使用教学插图，样稿使用项目已有静音片段。详见<a href="../../../web/public/explore-credits.txt">素材署名</a>。无正式运行时新增位图或字体依赖。</p>
+</section>
+<section id="s13" aria-label="13 Component Inventory">
+<h2><span>13</span>六个组件</h2>
+<div class="table"><table><thead><tr><th scope="col">标识</th><th scope="col">组件职责</th><th scope="col">关联需求</th></tr></thead>
+<tbody><tr><td data-label="标识">C-001</td><td data-label="组件职责">名称提示</td><td data-label="关联需求"><a href="../product.md#d01">D01</a>、<a href="../product.md#d02">D02</a>、<a href="../product.md#d03">D03</a></td></tr>
+<tr><td data-label="标识">C-002</td><td data-label="组件职责">有新素材</td><td data-label="关联需求"><a href="../product.md#e01">E01</a>、<a href="../product.md#e02">E02</a>、<a href="../product.md#e03">E03</a>、<a href="../product.md#e04">E04</a>、<a href="../product.md#e05">E05</a></td></tr>
+<tr><td data-label="标识">C-003</td><td data-label="组件职责">时间角标</td><td data-label="关联需求"><a href="../product.md#d04">D04</a>、<a href="../product.md#d05">D05</a>、<a href="../product.md#d06">D06</a>、<a href="../product.md#c02">C02</a></td></tr>
+<tr><td data-label="标识">C-004</td><td data-label="组件职责">素材画面</td><td data-label="关联需求"><a href="../product.md#a01">A01</a>、<a href="../product.md#a02">A02</a>、<a href="../product.md#a03">A03</a>、<a href="../product.md#a04">A04</a>、<a href="../product.md#a05">A05</a>、<a href="../product.md#a07">A07</a>、<a href="../product.md#d08">D08</a></td></tr>
+<tr><td data-label="标识">C-005</td><td data-label="组件职责">恢复反馈</td><td data-label="关联需求"><a href="../product.md#d10">D10</a>、<a href="../product.md#b07">B07</a>、<a href="../product.md#e05">E05</a></td></tr>
+<tr><td data-label="标识">C-006</td><td data-label="组件职责">选择与锚点</td><td data-label="关联需求"><a href="../product.md#b03">B03</a>、<a href="../product.md#d07">D07</a>、<a href="../product.md#d09">D09</a>、<a href="../product.md#e03">E03</a></td></tr></tbody></table></div>
+</section>
+<section id="s14" aria-label="14 Component Anatomy and Variants">
+<h2><span>14</span>结构与变体</h2>
+<div class="table"><table><thead><tr><th scope="col">组件</th><th scope="col">组成</th><th scope="col">覆盖状态</th></tr></thead>
+<tbody><tr><td data-label="组件">C-001</td><td data-label="组成">锚点、主行、可选规范名</td><td data-label="覆盖状态">隐藏、等待、显示、关闭</td></tr>
+<tr><td data-label="组件">C-002</td><td data-label="组成">方向符号、数量或更新文案、按钮</td><td data-label="覆盖状态">等待、可见、接纳中、失败、撤回</td></tr>
+<tr><td data-label="组件">C-003</td><td data-label="组成">时长、当前时间、进度线</td><td data-label="覆盖状态">静止、等待、主动、接续、不可用</td></tr>
+<tr><td data-label="组件">C-004</td><td data-label="组成">固定框、真实类型、画面层</td><td data-label="覆盖状态">占位、低清、清晰、失败、受限</td></tr>
+<tr><td data-label="组件">C-005</td><td data-label="组成">图形、标题、说明、可用动作</td><td data-label="覆盖状态">空、无结果、离线、失败、受限、失效</td></tr>
+<tr><td data-label="组件">C-006</td><td data-label="组成">描边、勾选、已选数、焦点</td><td data-label="覆盖状态">默认、悬停、按压、选中、焦点、失效</td></tr></tbody></table></div>
+</section>
+<section id="s15" aria-label="15 State System">
+<h2><span>15</span>状态处理</h2>
+<div class="table"><table><thead><tr><th scope="col">遇到什么</th><th scope="col">保留什么</th><th scope="col">出口</th></tr></thead>
+<tbody><tr><td data-label="遇到什么">空目录 / 无结果</td><td data-label="保留什么">目录与搜索条件</td><td data-label="出口">返回上级、上传或清除筛选</td></tr>
+<tr><td data-label="遇到什么">弱网 / 失败</td><td data-label="保留什么">合法的当前内容和本地输入</td><td data-label="出口">重试当前请求或预览</td></tr>
+<tr><td data-label="遇到什么">链接失效 / 无权</td><td data-label="保留什么">通用提示，不留旧内容</td><td data-label="出口">返回安全范围</td></tr>
+<tr><td data-label="遇到什么">禁止使用</td><td data-label="保留什么">仅当前身份允许的受限预览和原因</td><td data-label="出口">离开或按既有权限处理</td></tr>
+<tr><td data-label="遇到什么">新增 / 撤回</td><td data-label="保留什么">当前选择、排序、查询与滚动</td><td data-label="出口">数量有效才显示，成功接纳才消费</td></tr>
+<tr><td data-label="遇到什么">编辑冲突</td><td data-label="保留什么">本人尚未保存的输入</td><td data-label="出口">核对差异后重试，不覆盖新修订</td></tr></tbody></table></div>
+</section>
+<section id="s16" aria-label="16 Pattern Rules">
+<h2><span>16</span>联合操作</h2>
+<div class="bar"><b>选择 8 项</b><i>→</i><b>双击其中一项</b><i>→</i><b>预览翻页</b><i>→</i><b>Esc</b><i>→</i><b>保留原 8 项</b></div><p>新增提示不抢焦点。关闭预览后恢复进入时的锚点，重新检查当前项和权限。失效时可定位到最近合法邻项，禁止代替原选择。接纳 12 份期间再来 2 份，后到的 2 份仍保留在提示中。</p>
+</section>
+<section id="s17" aria-label="17 Accessibility and Platform Rules">
+<h2><span>17</span>输入与可访问性</h2>
+<p>Tab / Shift + Tab 能到达操作，空格预览，方向键翻看。编辑器、输入法和媒体进度条优先处理自己的键盘事件。每次 Esc 只关闭当前最上层。大预览关闭后恢复焦点，移动端返回一次只收起当前层。</p><p>正文对比度目标 4.5:1，关键图形与焦点 3:1。触控目标建议至少 44 × 44。内容不只靠色彩区分。提示使用描述关联，新增变化合并播报。无悬停设备从详情或已有菜单读取全名。</p>
+</section>
+<section id="s18" aria-label="18 Figma Handoff">
+<h2><span>18</span>设计交付方式</h2>
+<p>本轮采用本地画板、交互样稿和结构化参数。没有外部 Figma 文件。需要逐项还原时，从<a href="folio-ui-generation-manifest.md">候选清单</a>追到双主题锚点、需求编号和控件来源。保持画板与应用独立。</p>
+</section>
+<section id="s19" aria-label="19 Development Handoff">
+<h2><span>19</span>开发接入</h2>
+<p>先读<a href="folio-ui-source-map.md">来源映射</a>与<a href="../plan.md">七个实施阶段</a>。示例素材、状态切换器、固定宽度与定时演示仅用于讲解。正式代码按当前权限、服务端结果、真实媒体事件和窗口生命周期运行。</p><div class="table"><table><thead><tr><th scope="col">控件</th><th scope="col">实现规则</th><th scope="col">键盘与辅助功能</th></tr></thead>
+<tbody><tr><td data-label="控件">C-001</td><td data-label="实现规则">单实例，实际截断才触发，离开与滚动关闭</td><td data-label="键盘与辅助功能">键盘描述关联，Esc 关闭，触屏读详情</td></tr>
+<tr><td data-label="控件">C-002</td><td data-label="实现规则">确认后再纳入，不动选择与排序</td><td data-label="键盘与辅助功能">礼貌播报去重后的变化，不抢焦点</td></tr>
+<tr><td data-label="控件">C-003</td><td data-label="实现规则">仅主动横移的同项双击接续到暂停</td><td data-label="键盘与辅助功能">媒体内可操作进度条，角标不截获点击</td></tr>
+<tr><td data-label="控件">C-004</td><td data-label="实现规则">仅同一有效对象可保留旧图</td><td data-label="键盘与辅助功能">卡片有完整名称，装饰图片不重复读屏</td></tr>
+<tr><td data-label="控件">C-005</td><td data-label="实现规则">单项恢复，不泄露详情</td><td data-label="键盘与辅助功能">按钮语义明确，失效时转移焦点</td></tr>
+<tr><td data-label="控件">C-006</td><td data-label="实现规则">选择和预览焦点独立，失效不替换批量对象</td><td data-label="键盘与辅助功能">支持可见焦点、修饰键、多选语义</td></tr></tbody></table></div>
+</section>
+<section id="s20" aria-label="20 Design QA Checklist">
+<h2><span>20</span>交付前逐项检查</h2>
+<div class="table"><table><thead><tr><th scope="col">检查</th><th scope="col">通过条件</th></tr></thead>
+<tbody><tr><td data-label="检查">双主题与缩放</td><td data-label="通过条件">浅深主稿同位比较，长名、时间、按钮、头像与窄屏均清晰</td></tr>
+<tr><td data-label="检查">鼠标与触屏</td><td data-label="通过条件">从画面到文字互不误触，触控有全名入口，扫片在规定时机结束</td></tr>
+<tr><td data-label="检查">键盘与恢复</td><td data-label="通过条件">连续进出、菜单和方向键不破坏选区或焦点</td></tr>
+<tr><td data-label="检查">协作</td><td data-label="通过条件">同一枚提示，合并与撤回准确，选择、位置和编辑不被新增打断</td></tr>
+<tr><td data-label="检查">异常</td><td data-label="通过条件">六种状态逐个点通，失权不保留私有画面</td></tr>
+<tr><td data-label="检查">证据</td><td data-label="通过条件">对照应用实测记录偏差。浏览器自审、用户确认与发布分列</td></tr></tbody></table></div><p><a href="README.md">查看尺寸矩阵</a>　<a href="../delivery.md">查阅已验证和未验证范围</a></p>
+</section>
+</div>
+</article>
+<footer>Ready for Page Assembly v1 · 可用于现有页面的设计交接。十张局部画板均为候选稿，用户确认与正式验收单列。</footer>
+</main>
+</body>
+</html>

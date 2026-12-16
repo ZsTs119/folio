@@ -1,0 +1,83 @@
+{
+  "profile": "batch10000",
+  "viewport": [1586, 992, 1],
+  "tabFocus": true,
+  "T01_ms_cacheDisabled": [837.1, 772.8, 727.7, 749.1, 740.3, 727.1, 736.5, 797.1, 666.3, 723.1, 776.9, 800.1, 760.9, 833.2, 722.3, 729, 765.7, 727.9, 758, 817],
+  "T11": {
+    "mode": "relay",
+    "targetBefore": 0,
+    "targetAfter": 500,
+    "originalNames": true,
+    "totals": {
+      "made": 100,
+      "revoked": 50,
+      "selected": 500,
+      "bytes": 431769,
+      "puts": 500,
+      "finished": 500,
+      "acceptedMs": 51577
+    },
+    "live": 50,
+    "files": 500,
+    "countOrder": [
+      "entries",
+      "encodedBodySize",
+      "responseStatus==0"
+    ],
+    "counts": {
+      "other": [1, 286, 0],
+      "list": [507, 21104359, 142],
+      "view": [70, 1050081, 0],
+      "catalog": [559, 18322, 554],
+      "plan": [6, 1149398, 0],
+      "transfer": [2000, 317150, 0]
+    },
+    "longTasks": 26,
+    "worstMs": 421,
+    "T06": [
+      {
+        "ms": 6826.5,
+        "frames": 289,
+        "p95": 66.6,
+        "peak": 106.7,
+        "gaps": 34,
+        "blank": 0
+      },
+      {
+        "ms": 6799.8,
+        "frames": 296,
+        "p95": 53.6,
+        "peak": 173.2,
+        "gaps": 23,
+        "blank": 0
+      }
+    ],
+    "T05_single_ms": 46.7,
+    "T04_valid": false,
+    "afterManualClearLive": 0,
+    "afterManualClearFiles": 500,
+    "afterClearAndNavigationFiles": 0,
+    "verifiedUploadedDigests": 500,
+    "verifiedSeedInvariants": 10000
+  },
+  "T14": {
+    "incoming": [5, 7],
+    "initial": 500,
+    "visibleAfter15s": 500,
+    "notification": false,
+    "selectionCount": 2,
+    "scrollTop": 0,
+    "afterReload": 512,
+    "afterReloadSelection": 0
+  },
+  "J02": {
+    "range": [150, 157],
+    "scrubSeconds": 3.693617,
+    "openedPausedAt": 0,
+    "arrowRight": 20,
+    "final": 177,
+    "restoredSelection": 8,
+    "restoredFocus": 157,
+    "scrollTop": 9710
+  }
+}

@@ -348,7 +348,7 @@ export function Login({ user }: { user: User | null }) {
 }
 function Next({ busy }: { busy: boolean }) {
   return (
-    <button type="submit" title="继续" aria-label="继续" disabled={busy}>
+    <button type="submit" data-tip="继续" aria-label="继续" disabled={busy}>
       {busy ? <LoaderCircle className="spinner" /> : <ArrowRight strokeWidth={2.3} />}
     </button>
   )

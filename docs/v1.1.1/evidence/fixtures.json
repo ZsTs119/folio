@@ -1,0 +1,76 @@
+{
+  "generator": 1,
+  "manifest_sha256": "697156286950f23d2b26fd4cb9aceaf3f6e1b671845d77de2e050d66106fca98",
+  "media": {
+    "objects": 10000,
+    "originals": 3485309421,
+    "variants": 2662227070,
+    "digest": "bac3c40066b4e1df2071b206288cbd9d28a863e69accc07ec14ec25a987e26e1"
+  },
+  "sets": [
+    {
+      "profile": "flat1000",
+      "seed": 11101,
+      "rows": 1000,
+      "objects": 200,
+      "counts": "1000|200|1|10|0|0|5|0",
+      "truth": "2451373f8e9dbfff4d939e274dca8323fde011d2aab78aa4dd67349d46ebca2f"
+    },
+    {
+      "profile": "tree1000",
+      "seed": 11101,
+      "rows": 1000,
+      "objects": 200,
+      "counts": "1000|200|100|10|0|0|5|0",
+      "truth": "3409961793e7ed7cd26c871de8f05bcf9caf4acbf9da52e6e77bf3f2564c896e"
+    },
+    {
+      "profile": "media1000",
+      "seed": 11101,
+      "rows": 1000,
+      "objects": 1000,
+      "counts": "1000|1000|1|10|0|0|5|0",
+      "truth": "ce83f27422b88d25bc5b398b3c555878d8425ea1fc9b7abf44626e9640a72939"
+    },
+    {
+      "profile": "flat10000",
+      "seed": 11101,
+      "rows": 10000,
+      "objects": 200,
+      "counts": "10000|200|1|103|0|0|5|0",
+      "truth": "cbfcb3c401b9d990d20f32d3418586df4513bcd9d8425e1271f92c248566a856"
+    },
+    {
+      "profile": "tree10000",
+      "seed": 11101,
+      "rows": 10000,
+      "objects": 200,
+      "counts": "10000|200|100|103|0|0|5|0",
+      "truth": "277f9acd4307cf38edd0ac13d49812f655e767bba4b8e99bb953f9cbce379db9"
+    },
+    {
+      "profile": "flat50000",
+      "seed": 11101,
+      "rows": 50000,
+      "objects": 200,
+      "counts": "50000|200|1|515|0|0|5|0",
+      "truth": "f908c17a669a24ef424c13418a664b857934a395f748fce3a2cfd7d4163adf40"
+    },
+    {
+      "profile": "flat100000",
+      "seed": 11101,
+      "rows": 100000,
+      "objects": 200,
+      "counts": "100000|200|1|1030|0|0|5|0",
+      "truth": "1e73f521d811e9341c8f2e38c246e2f57ea3b542246621f655a165b53bf17808"
+    },
+    {
+      "profile": "media10000",
+      "seed": 11101,
+      "rows": 10000,
+      "objects": 10000,
+      "counts": "10000|10000|1|103|0|0|5|0",
+      "truth": "64591da9d1b581aed1d1ca59ba0b3204b55e854495fe0d7cf97baf60fd88d4e6"
+    }
+  ]
+}

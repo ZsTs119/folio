@@ -1,0 +1,309 @@
+{
+  "profile": "compat1000. Dedicated mutable copy, 1000 assets, 200 test objects. Started with 9 roots, 0 direct files at root, 1000 in sixth level. Synthetic preflight only. Chrome release copy.",
+  "auth": {
+    "newUser": "created via local admin API",
+    "wrong": "stayed at password with localized alert",
+    "mustChange": {
+      "workspaces": [0, 0],
+      "fields": [2, 3],
+      "focus": ["new", "initial"],
+      "mismatch": "alert, focus new, new value cleared"
+    },
+    "remember": "initial account opt-in not retained through hard refresh at mandatory change. Second normal sign-in explicitly checked, only account shown with empty password after logout. Removed just the opted-in test row on device.",
+    "guide": {
+      "pages": 6,
+      "visibleSize": [
+        [1586, 992, 778, 530],
+        [390, 844, 366, 596],
+        [320, 568, 296, 542],
+        [568, 320, 546, 304]
+      ],
+      "overflow": [0, 0],
+      "inFocus": true,
+      "shareShowsFileAndTime": true,
+      "activity": "example preview, manual file/time, package button, close, explicit reopen via account menu and Esc",
+      "reappeared": false,
+      "afterGuideMedia": 0,
+      "focusManual": "account trigger",
+      "initialFocusAfterClose": "body immediately after first completion"
+    }
+  },
+  "wall": {
+    "theme": "dark test user followed by light admin",
+    "night": true,
+    "previewTheme": "dark",
+    "transitions": 7,
+    "maxVideos": 2,
+    "maxPlaying": 1,
+    "muted": true,
+    "loop": true,
+    "separatePreview": true,
+    "pausedBeforeAfterHiddenMs": [910, 910],
+    "actualSizes": [
+      [1586, 992, 1278, 798],
+      [1440, 900, 1204, 752],
+      [1280, 720, 963, 601],
+      [1920, 911, 1219, 761],
+      [961, 650, 815, 509],
+      [960, 650, 814, 508],
+      [390, 844, 365, 388],
+      [320, 568, 299, 318],
+      [568, 320, 532, 241]
+    ],
+    "overflow": 0,
+    "restoredFocus": "preview wallpaper",
+    "reducedPref": 0,
+    "off": 0,
+    "systemReduced": 0,
+    "loginFormWidths": [
+      [1586, 357, 357],
+      [961, 278, 278],
+      [960, 278, 278],
+      [390, 304, 304],
+      [568, 278, 278]
+    ],
+    "loginVideoWH": [1280, 800],
+    "bothBoundaryLite": true,
+    "blockedFallbackWH": [1920, 1200],
+    "retry": true,
+    "otherUserMedia": 0,
+    "appearanceNetwork": {
+      "networkNoticeOnly": "Network.overrideNetworkState changes reported connection, not actual bandwidth. Data saver measured on reload only.",
+      "initialNight": "both widths used lite in original conditions",
+      "wifi": {
+        "width960": [1280, 800],
+        "width961": [1920, 1200]
+      },
+      "saveDataCold": "paused and no source",
+      "cellular2gCold": "paused and no source",
+      "manual2gWH": [1280, 800],
+      "cellular3gWH": [1280, 800],
+      "returnNormal": true,
+      "otherSessionFolder": "empty",
+      "nativeWorkspaceTitles": 0
+    }
+  },
+  "settings": {
+    "team": {
+      "theme": "dark",
+      "avatars": 5,
+      "sizes": [32, 32],
+      "radius": "50%",
+      "modes": ["edit", "read"],
+      "memberChosenWhileFiltering": 1,
+      "emptyStatus": true,
+      "enterNoSubmit": true,
+      "widthAt320": [305, 305],
+      "createdWith": 4,
+      "detailsSize": [39, 39]
+    },
+    "folder": {
+      "parent": [1, 0, 1000],
+      "automaticCoverImages": 3,
+      "descLength": 312,
+      "resizedWidths": [1586, 920, 1586],
+      "preservedLength": 312,
+      "singleLineWH": [70, 35],
+      "cancelled": true
+    },
+    "admin": {
+      "uploadTestPng": [320, 320],
+      "visibleAvatars": [59, 37],
+      "sizesInAuditMenu": 22,
+      "inAuditRows": 28,
+      "avatarCropWithin320": [295, 295, 509, 520],
+      "memberLookup": "empty and one, management menu, esc returns to selected member",
+      "activity": "filter by actor and synthetic folder name, expand selected result",
+      "sizes": [
+        [390, 844, 369, 758],
+        [320, 568, 302, 509],
+        [568, 320, 538, 286]
+      ],
+      "focusBefore": "body on Settings close or Esc. Direct create collection -> Esc passed."
+    }
+  },
+  "media": {
+    "pdf": {
+      "pages": 48,
+      "initial": [561, 794],
+      "zoom125Page2": [701, 992],
+      "fit": [561, 794],
+      "return": 6
+    },
+    "zip": {
+      "clicked": true,
+      "textMatch": true,
+      "return": 16
+    },
+    "text": {
+      "utf8": true,
+      "count": 15,
+      "ordinal": 36
+    },
+    "unknown": {
+      "ordinal": 56,
+      "bytes": 32,
+      "downloadOption": true,
+      "errorMessage": false,
+      "overflowAt390AndLandscape": 0
+    }
+  },
+  "focusAfter": {
+    "secondFirstTime": "profile trigger",
+    "esc": "profile trigger",
+    "closeButton": "profile trigger",
+    "nestedWallThenSettings": [
+      "preview trigger",
+      "profile trigger"
+    ],
+    "shiftTabInTeam": true,
+    "afterCancel": "create collection trigger",
+    "includingPhoto": 6,
+    "avatars": "32x32 circle",
+    "assetControlTest": "Second synthetic member returned to its saved empty folder. An initial assertion waiting for a card expired, verified actual empty state."
+  },
+  "packs": {
+    "classification": ["copy", "video", "landscape", "portrait"],
+    "localZIP": {
+      "files": 4,
+      "zipBytes": 11295704,
+      "matched": 4,
+      "usedTicketRetry": 404
+    },
+    "downloadsViaChrome": {
+      "verifiedBytes": [11232742, 33636, 28594],
+      "digestMatches": 3,
+      "clipboardTextSame": true,
+      "restored": true
+    },
+    "zipBrowser": "unrelated same-name file exists. No overlapping download. Verified ZIP with real isolated HTTP session."
+  },
+  "longMovie": {
+    "durationSec": 3670,
+    "normal": [
+      223,
+      118,
+      "01:00:33 / 01:01:10"
+    ],
+    "small": [
+      120,
+      60,
+      "01:00:39",
+      "01:00:39 / 01:01:10"
+    ],
+    "inset": 7
+  },
+  "ingest": {
+    "picker": "Chrome uploaded ordinary files. Directory chooser returned without an app-level change for a folder path and the file list. Native directory flow unverified.",
+    "plain": 2,
+    "paste": {
+      "png": [1, 1],
+      "autoNamed": true,
+      "ready": true
+    },
+    "folderHTTP": {
+      "relative": 2,
+      "folders": 1,
+      "repeatFinishStable": true
+    },
+    "review": {
+      "total": 12,
+      "firstSelected": 9,
+      "missing": 3,
+      "locateMissing": 10,
+      "firstSubmitted": 9,
+      "secondSubmitted": 3,
+      "requiredRuleTags": 12,
+      "panelWH": [
+        [390, 844, 372, 766],
+        [568, 320, 543, 289]
+      ]
+    }
+  },
+  "conflict": {
+    "chrome": {
+      "frozen": 11,
+      "manual": 1,
+      "changedAfterPreview": 12,
+      "partialWrites": 0,
+      "refreshedWrites": 0,
+      "confirmedAuditEvents": 12,
+      "requests": [12, 12, 12, 12],
+      "label": "explicit refresh once, then submit with current revisions"
+    },
+    "integration": {
+      "mixedSources": 3,
+      "manual": 50,
+      "total": 300,
+      "conflictEvents": 0,
+      "committedEvents": 300,
+      "replayTotalEvents": 300,
+      "expiredSecondary": 410
+    }
+  },
+  "organize": {
+    "movedAndUndone": [12, 10, 12],
+    "fromTwoParentsAfterUndo": [4, 12],
+    "folder": [9, 0, 16],
+    "clip": {
+      "noteLength": 144,
+      "rejected": ["reversed", "outside"],
+      "layout": [
+        [1280, 558],
+        [390, 372],
+        [320, 305],
+        [568, 543],
+        [1586, 558]
+      ],
+      "startEndMs": [3602000, 3610000],
+      "observedMs": [3602295, 3602323],
+      "cancelRemoveKept": true
+    }
+  },
+  "search": {
+    "tagLimit": [20, 21, 400],
+    "triState": true,
+    "imeRequests": [0, 1],
+    "hits": 2,
+    "forcedTextZero": true,
+    "matchAllAny": [2, 12],
+    "memberAvatar": 22,
+    "tagModal": [320, 305, 487, 265],
+    "inputWidthBefore": 16,
+    "focusedWidthAndHitEqual": [
+      [320, 116],
+      [359, 155],
+      [360, 156],
+      [390, 186],
+      [540, 336],
+      [541, 51],
+      [568, 69],
+      [667, 132],
+      [800, 217],
+      [801, 64],
+      [820, 64],
+      [980, 90],
+      [1024, 102],
+      [1051, 64],
+      [1090, 64],
+      [1199, 94],
+      [1280, 117],
+      [1320, 126],
+      [1321, 125],
+      [1440, 149],
+      [1450, 64],
+      [1586, 75]
+    ],
+    "focusAfterRemoveAndClear": ["combobox", "combobox"],
+    "notes": "Remeasured using two tags and one text condition after first detecting overlap. After clear verified on mobile and desktop."
+  },
+  "integrity": {
+    "active": 1021,
+    "intactSeed": 1000,
+    "additional": 21,
+    "digests": 221,
+    "pending": 0,
+    "renameEvents": 12,
+    "ruleTags": 12
+  }
+}

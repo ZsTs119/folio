@@ -1,16 +1,21 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
-import { Volume2, VolumeX, Pause, Play, RotateCcw, RotateCw, Music2 } from 'lucide-react'
+import { useContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { Volume2, VolumeX, Pause, Play, RotateCcw, RotateCw, Music2, LoaderCircle } from 'lucide-react'
 import { Icon } from './ui'
-import { clock, url, api, run, type Asset } from './model'
+import { clock, url, api, run, notify, type Asset } from './model'
+import { MediaContext } from './PooledImage'
+import { releaseMedia } from './scrub'
 export default function Media({
   file: a,
   target,
   start,
+  pausedStart,
 }: {
+  pausedStart: boolean
   start: number | null
   file: Asset
   target: RefObject<HTMLMediaElement | null>
 }) {
+  const pool = useContext(MediaContext)?.pool
   const video = a.kind === 'video'
   const [playing, toggle] = useState(false),
     [muted, mute] = useState(false),
@@ -19,43 +24,100 @@ export default function Media({
     [failed, fail] = useState(false)
   const wave = useRef<HTMLDivElement>(null)
   const length = a.duration / 1000
-  // A cached proxy can finish loading while the lazy player is being
-  // mounted. Inspect readyState as well as listening for future metadata.
-  useEffect(() => {
-    const media = target.current
-    if (!media || start === null) return
-    const position = () => {
-      if (!Number.isFinite(media.duration) || media.duration <= 0) return
-      const next = Math.min(Math.max(0, media.duration - 0.001), start)
-      media.currentTime = next
-      seek(next)
-      void media.play().catch(() => {
-        /* A deep link may need a play gesture. */
-      })
+  const [opening, waitForSeek] = useState(start !== null && video)
+  const [slow, setSlow] = useState(false)
+  const [waveError, failWave] = useState(false)
+  const [attempt, retry] = useState(0)
+  const assign = useCallback(
+    (v: HTMLMediaElement | null) => {
+      target.current = v
+    },
+    [target],
+  )
+
+  useLayoutEffect(() => {
+    const element = target.current
+    if (!element || failed) return
+    const owner = new AbortController()
+    const { signal } = owner
+    // Install native observers before requesting bytes. A cached failure
+    // can otherwise fire while the lazy stage is not yet committed.
+    const timeout = window.setTimeout(() => {
+      if (!signal.aborted && element.readyState < 1) setSlow(true)
+    }, 8000)
+    element.addEventListener('error', () => fail(true), { once: true, signal })
+    element.addEventListener(
+      'loadedmetadata',
+      () => {
+        clearTimeout(timeout)
+        setSlow(false)
+      },
+      { once: true, signal },
+    )
+    element.addEventListener('loadeddata', () => pool?.recovered(a.id), { once: true, signal })
+    const pause = () => {
+      if (document.hidden) element.pause()
     }
-    if (media.readyState >= 1) position()
-    else media.addEventListener('loadedmetadata', position, { once: true })
-    return () => media.removeEventListener('loadedmetadata', position)
-  }, [a.id, start, target])
+    document.addEventListener('visibilitychange', pause, { signal })
+    const positioned = () => {
+      if (signal.aborted || element.seeking || element.readyState < 2) return
+      seek(element.currentTime)
+      waitForSeek(false)
+    }
+    function position() {
+      if (signal.aborted || start === null || !element) return
+      const duration = element.duration
+      if (!Number.isFinite(duration) || duration <= 0) {
+        waitForSeek(false)
+        notify('无法定位到该时间，已从开头打开')
+        return
+      }
+      try {
+        const next = Math.min(Math.max(0, duration - 0.001), Math.max(0, start))
+        element.pause()
+        element.currentTime = next
+        seek(next)
+        if (!pausedStart && !document.hidden) void element.play().catch(() => {})
+        positioned()
+      } catch {
+        waitForSeek(false)
+        notify('无法定位到该时间，已从开头打开')
+      }
+    }
+    if (start !== null) {
+      waitForSeek(video)
+      element.addEventListener('seeked', positioned, { signal })
+      element.addEventListener('loadeddata', positioned, { signal })
+      element.addEventListener('loadedmetadata', position, { once: true, signal })
+    }
+    element.defaultPlaybackRate = speed
+    element.src = url(a.id, 'preview')
+    return () => {
+      clearTimeout(timeout)
+      owner.abort()
+      releaseMedia(element)
+    }
+  }, [a.id, target, attempt, failed, pool])
   const events = {
-    src: url(a.id, 'preview'),
-    preload: 'metadata',
+    muted,
+    preload: start !== null ? 'auto' : 'metadata',
     onTimeUpdate: () => seek(target.current?.currentTime || 0),
     onPlay: () => toggle(true),
     onPause: () => toggle(false),
-    onError: () => fail(true),
-    ref: (v: HTMLMediaElement | null) => {
-      target.current = v
-    },
+    ref: assign,
   }
   useEffect(() => {
-    if (video || !target.current || !wave.current || !a.variants.includes('peaks')) return
-    let clean: (() => void) | undefined,
-      active = true
+    if (video || !target.current || !wave.current || failed || waveError || !a.variants.includes('peaks'))
+      return
+    const owner = new AbortController()
+    const { signal } = owner
+    const current = target.current
+    let clean: (() => void) | undefined
     async function init() {
-      const peaks = await api<number[]>('/assets/' + a.id + '/view/peaks')
+      const peaks = await api<number[]>('/assets/' + a.id + '/view/peaks', 'GET', undefined, signal)
+      signal.throwIfAborted()
       const { default: WaveSurfer } = await import('wavesurfer.js')
-      if (!active || !wave.current || !target.current) return
+      if (signal.aborted || !wave.current || target.current !== current) return
       const ws = WaveSurfer.create({
         container: wave.current,
         media: target.current,
@@ -73,12 +135,14 @@ export default function Media({
       })
       clean = () => ws.destroy()
     }
-    run(init())
+    void init().catch(() => {
+      if (!signal.aborted) failWave(true)
+    })
     return () => {
-      active = false
+      owner.abort()
       clean?.()
     }
-  }, [a.id])
+  }, [a.id, attempt, failed, waveError])
   const play = () => {
     const m = target.current
     if (m) {
@@ -103,12 +167,37 @@ export default function Media({
       style={{ '--played': (time / (length || 1)) * 100 + '%' } as React.CSSProperties}
     />
   )
-  if (failed) return <div className="center-state">此媒体无法播放</div>
+  const restart = () => {
+    fail(false)
+    setSlow(false)
+    failWave(false)
+    waitForSeek(video && start !== null)
+    toggle(false)
+    seek(0)
+    retry((n) => n + 1)
+  }
+  if (failed)
+    return (
+      <div className="center-state" role="status">
+        <strong>未能载入预览</strong>
+        <button className="pill" onClick={restart}>
+          重新载入
+        </button>
+      </div>
+    )
   return (
     <div className={video ? 'movie' : 'sound'}>
+      {slow ? (
+        <div className="media-wait surface" role="status">
+          <button onClick={restart}>预览仍在载入，重试</button>
+        </div>
+      ) : (
+        opening && <LoaderCircle className="media-loading spinner" aria-label="正在定位播放时间" />
+      )}
       {video ? (
         <video
           {...events}
+          style={{ opacity: opening ? 0 : 1 }}
           playsInline
           onClick={play}
           poster={a.variants.includes('medium') ? url(a.id, 'medium') : undefined}
@@ -128,7 +217,7 @@ export default function Media({
             {a.details.channels === 2 ? ' · 立体声' : ''}
           </small>
           <div className="waveform">
-            {a.variants.includes('peaks') ? <div ref={wave} /> : slide}
+            {a.variants.includes('peaks') && !waveError ? <div ref={wave} /> : slide}
             <div className="row">
               {clock(time)}
               <span className="grow" />
@@ -159,7 +248,7 @@ export default function Media({
         )}
         <i />
         <Icon
-          title="静音"
+          title={muted ? '取消静音' : '静音'}
           onClick={() => {
             if (target.current) target.current.muted = !muted
             mute(!muted)
@@ -168,7 +257,8 @@ export default function Media({
           {muted ? <VolumeX /> : <Volume2 />}
         </Icon>
         <button
-          title="播放速度"
+          data-tip="播放速度"
+          aria-label={`播放速度 ${speed} 倍`}
           onClick={() => {
             const v = speed >= 2 ? 0.5 : speed + 0.25
             if (target.current) target.current.playbackRate = v

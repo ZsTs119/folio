@@ -1,0 +1,147 @@
+{
+  "profile": "flat10000",
+  "device": "Chrome extension 1586x992 DPR1",
+  "counts": ["cycles", "cardsObserved", "cardsDetached", "imagesDetached"],
+  "ablations": [
+    {
+      "change": "initial grid rows without component boundary",
+      "test": [18, 432, 432, 378]
+    },
+    {
+      "change": "unmount window, standalone state and path components",
+      "test": [6, 144, 0, 0]
+    },
+    {
+      "change": "also rewrite detached image src",
+      "test": [6, 144, 120, 105]
+    },
+    {
+      "change": "keyed window without post-unmount rewrite",
+      "test": [6, 144, 0, 0]
+    },
+    {
+      "change": "keyed window plus post-unmount rewrite",
+      "test": [6, 144, 144, 126]
+    },
+    {
+      "change": "separate window without post-unmount rewrite",
+      "test": [18, 432, 0, 0]
+    }
+  ],
+  "previewControls": {
+    "views": 12,
+    "video": 5,
+    "audio": 4,
+    "pdf": 3,
+    "canvas": 57,
+    "detached": 0
+  },
+  "frameCheck": {
+    "hoverCurrentTime": 4.085105,
+    "largePreview": 4,
+    "paused": true,
+    "resumeWithSpace": 4.4415,
+    "focusBack": 1
+  },
+  "interruptedRun": {
+    "columns": ["idleSeconds", "jsUsedBytes", "jsTotalBytes", "nodes", "listeners", "documents", "layoutObjects", "resources", "liveElements", "requests", "urlMade", "urlRevoked", "activeWorkers", "media", "canvasPixels", "timers", "intervals", "pendingHeaders", "cacheBytes", "detachedFile", "detachedImage", "detachedHover", "detachedViewer", "detachedPlayer", "detachedAudio", "detachedCanvas"],
+    "samples": [
+      [165, 57613452, 61206528, 770, 1686, 3, 496, 123, 326, 183, 56, 56, 0, 0, 0, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [169, 59606432, 64684032, 979, 1694, 3, 497, 163, 326, 536, 161, 161, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    ],
+    "round": 2,
+    "afterValidScrubs": 17,
+    "failedOrdinal": 18,
+    "rank": 11,
+    "readyState": 4,
+    "paused": true,
+    "currentTime": 3.238521,
+    "duration": 6,
+    "visibleTime": "00:06",
+    "timeoutMs": 2500
+  },
+  "firstRetest": {
+    "columns": ["label", "idleSeconds", "jsUsedBytes", "jsTotalBytes", "nodes", "listeners", "documents", "layoutObjects", "resources", "liveElements", "requests", "urlMade", "urlRevoked", "activeWorkers", "media", "canvasPixels", "timers", "intervals", "pendingHeaders", "cacheBytes", "detachedFile", "detachedImage", "detachedHover", "detachedViewer", "detachedPlayer", "detachedAudio", "detachedCanvas", "elapsedMs", "visits", "searches", "scrubs", "videos", "pictures", "pdfs", "audio", "plays", "faults", "hides", "hits", "cancelled", "failed", "evicted", "foreground"],
+    "samples": [
+      ["R0", 167, 56488992, 61730816, 720, 1686, 3, 494, 39, 326, 152, 56, 56, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 189162, 2, 3, 3, 1, 6, 1, 2, 2, 0, 0, 99, 0, 0, 56, true],
+      ["R1", 165, 59499756, 64946176, 979, 1694, 3, 497, 159, 326, 501, 161, 161, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 451927, 24, 24, 53, 11, 37, 6, 22, 22, 0, 0, 862, 0, 0, 161, true],
+      ["R2", 169, 61217652, 66781184, 1162, 1702, 3, 497, 164, 326, 849, 267, 267, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 716065, 46, 45, 103, 21, 68, 11, 42, 42, 0, 0, 1745, 0, 0, 267, true],
+      ["R3", 165, 54629968, 66519040, 1269, 1710, 3, 497, 50, 326, 1199, 374, 374, 0, 0, 0, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 977848, 68, 66, 153, 31, 99, 16, 62, 62, 0, 0, 2698, 0, 0, 374, true]
+    ],
+    "trackedR3": {
+      "image": 3963,
+      "file": 2592,
+      "tile": 2592,
+      "hover": 153,
+      "dialog": 114,
+      "player": 32,
+      "canvas": 304,
+      "audio": 62
+    },
+    "retainedR3": {
+      "searchMenu": 8,
+      "resultsBar": 8,
+      "scrubLine": 153,
+      "text": 157,
+      "muted": 9
+    }
+  },
+  "finalM3": {
+    "columns": ["label", "idleSeconds", "jsUsedBytes", "jsTotalBytes", "nodes", "listeners", "documents", "layoutObjects", "resources", "liveElements", "requests", "urlMade", "urlRevoked", "activeWorkers", "media", "canvasPixels", "timers", "intervals", "pendingHeaders", "cacheBytes", "detachedFile", "detachedImage", "detachedHover", "detachedViewer", "detachedPlayer", "detachedAudio", "detachedCanvas", "elapsedMs", "visits", "searches", "scrubs", "videos", "pictures", "pdfs", "audio", "plays", "faults", "hides", "hits", "cancelled", "failed", "evicted", "foreground"],
+    "samples": [
+      ["R0", 170, 56250908, 60944384, 633, 1678, 3, 494, 25, 326, 153, 55, 55, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 191767, 2, 3, 3, 1, 6, 1, 2, 2, 0, 0, 89, 0, 0, 55, true],
+      ["R1", 164, 59432440, 64421888, 710, 1678, 3, 497, 158, 326, 502, 161, 161, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 454133, 24, 24, 53, 11, 37, 6, 22, 22, 0, 0, 917, 0, 0, 161, true],
+      ["R2", 165, 60759840, 65994752, 714, 1678, 3, 497, 163, 326, 846, 266, 266, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 714417, 46, 45, 103, 21, 68, 11, 42, 42, 0, 0, 1680, 0, 0, 266, true],
+      ["R3", 170, 62016072, 67567616, 716, 1678, 3, 497, 165, 326, 1197, 371, 371, 0, 0, 0, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 980062, 68, 66, 153, 31, 99, 16, 62, 62, 0, 0, 2443, 0, 0, 371, true]
+    ],
+    "emptyPageWeight": 4,
+    "perRound": {
+      "folderSwitches": 20,
+      "entryAndReturn": 2,
+      "scrubs": 50,
+      "videos": 10,
+      "jpgSearch": 1,
+      "pictureSteps": 30,
+      "pdfs": 5,
+      "audio": 20,
+      "mixedSearches": 20
+    },
+    "forcedGC": false,
+    "maxHover": 1,
+    "maxPlayers": 1,
+    "peakFetchToHeaders": 6,
+    "workerCounters": [
+      [1, 1],
+      [6, 6],
+      [11, 11],
+      [16, 16]
+    ],
+    "trackedR3": {
+      "image": 3963,
+      "file": 2592,
+      "tile": 2592,
+      "hover": 153,
+      "dialog": 114,
+      "player": 32,
+      "canvas": 304,
+      "audio": 62
+    },
+    "afterSeparateDetachedInspection": {
+      "jsUsedBytes": 53998908,
+      "jsTotalBytes": 60751872,
+      "listeners": 1678,
+      "nodes": 643,
+      "resources": 24,
+      "roots": {
+        "text": 4,
+        "canvas": 2,
+        "splash": 2,
+        "div": 1,
+        "i": 1,
+        "location": 1,
+        "centerState": 1,
+        "script": 1
+      }
+    }
+  }
+}

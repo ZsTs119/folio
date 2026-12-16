@@ -1,0 +1,128 @@
+{
+  "profile": "flat10000",
+  "source": "design audit Chrome extension lab 2026-12-16",
+  "name": {
+    "viewport": [1586, 992],
+    "box": [223.25, 186.66],
+    "clippedWidth": [213, 215],
+    "label": "HYB-000001…礁石浪花.mp4",
+    "full": "HYB-000001_海岸外景_第一机位_礁石浪花.mp4",
+    "gap": 8.34,
+    "native": 0,
+    "light": [
+      "rgba(250,250,252,0.91)",
+      "rgb(29,29,31)"
+    ],
+    "dark": [
+      "rgba(42,43,46,0.918)",
+      "rgb(244,244,245)"
+    ],
+    "bounds": [235, 370, 290.75, 34.84],
+    "twoLines": [239, 292, 283.36, 56.69],
+    "listShortWidth": [272, 293],
+    "listLongWidth": [276, 293],
+    "listHeight": 54,
+    "keyboard": "2px solid rgb(41,137,248)",
+    "duration": "rgba(21,20,22,0.72)",
+    "reduce": {
+      "durationCSS": "1e-6s",
+      "waitPaused": true,
+      "move": 5.16
+    },
+    "zoom": [116, 220, 340],
+    "zoomWidths": [120, 223, 304]
+  },
+  "journey": {
+    "start": 150,
+    "end": 157,
+    "count": 8,
+    "contextCount": 8,
+    "dragDelta": [2, 1],
+    "ghostCount": 8,
+    "dragCancelled": true,
+    "scrollBefore": 9710,
+    "lastSeek": 3.693617,
+    "displayed": 3.625,
+    "openedPaused": true,
+    "nextPosition": 177,
+    "nextTime": 0,
+    "returnFocus": 157,
+    "returnCount": 8,
+    "returnScroll": 9710,
+    "returnMs": 41,
+    "marqueePreview": 4,
+    "cancelCount": 8,
+    "edgeFrom": 9710,
+    "edgeTo": 10750,
+    "edgeCount": 14
+  },
+  "layoutCols": ["width", "height", "canvasWidth", "canvasHeight", "tileWidth", "tileHeight", "overflow"],
+  "layouts": [
+    [1586, 992, 967, 784, 223, 187, 0],
+    [1920, 1080, 1301, 872, 242, 202, 0],
+    [1440, 900, 874, 719, 200, 167, 0],
+    [1280, 720, 760, 566, 172, 143, 0],
+    [768, 1024, 758, 898, 140, 117, 0],
+    [390, 844, 380, 718, 175, 146, 0],
+    [320, 568, 310, 442, 140, 117, 0],
+    [568, 320, 558, 194, 173, 144, 0]
+  ],
+  "firstIssues": {
+    "viewerCountOverflowPx": 16,
+    "viewerWidths": [320, 390, 568],
+    "touchButton": 32,
+    "footerTitleClipped": 320,
+    "gridReusedFocus": [13, 133],
+    "bottomTip": 933,
+    "barTop": 919
+  },
+  "retest": {
+    "compactHeader": {
+      "width": 320,
+      "buttons": 44,
+      "overflow": 0,
+      "count": [6, 53, 88, 17],
+      "name": [94, 52, 220, 20],
+      "actionGroup": [94, 4, 220, 44]
+    },
+    "footerOverflow": 0,
+    "rightTipInset": 12.72,
+    "flippedLowerTip": [235, 825, 290.75, 34.84],
+    "bottomBar": 919,
+    "offscreenFocusCleared": true,
+    "emulatedTouch": {
+      "item": 6,
+      "noHover": true,
+      "openedDocument": true,
+      "informationShowsFullName": true
+    },
+    "dpr": {
+      "size": [223.25, 186.65625],
+      "low": [320, 240],
+      "immediate": [320, 240],
+      "eventual": [640, 480],
+      "return": [640, 480]
+    },
+    "pictures": {
+      "filter": "jpg",
+      "folder": "all",
+      "profile": "batch10000",
+      "total": 3347,
+      "from": 1,
+      "forward": 300,
+      "distinct": 300,
+      "reverse": 12,
+      "through": 289,
+      "ordinalErrors": 0,
+      "unreadyAfterScreenCheck": 0,
+      "altOrTitleErrors": 0,
+      "sourceRequestsDelta": 0,
+      "previewRequestsDelta": 312,
+      "observedPeakBytes": 65279656,
+      "maxAllocationPages": 4,
+      "backPosition": 0,
+      "focusAssetRank": 2,
+      "prefetchNotObserved": true
+    }
+  }
+}

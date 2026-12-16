@@ -1,0 +1,251 @@
+{
+  "scope": "Folio V1.1.1 M4 self-review, Chrome extension on private loopback, flow10000 pre-soak diagnostic build, synthetic metadata and 10000 independent originals. Page actions and diagnostic samples only. Navigation with sign-in excluded from T09.",
+  "fixture": {
+    "initial": 10000,
+    "uploads": 14,
+    "removedUploads": 3,
+    "movedToOtherFolder": 2,
+    "endingActive": 10011,
+    "endingLeaf": 10009
+  },
+  "J01": {
+    "parentDirect": 0,
+    "parentSubfolders": 1,
+    "deep": 10009,
+    "byKind": {
+      "video": 4999,
+      "image": 3499,
+      "document": 678,
+      "audio": 500,
+      "other": 333
+    },
+    "compositionViaChrome": "Input.imeSetComposition and Input.insertText",
+    "uncommittedQueries": 0,
+    "tagEnter": 5000,
+    "plusTextShiftEnter": 51,
+    "first": 194,
+    "sourceNameMatched": true,
+    "wholeLibrary": 51,
+    "backRestoredFilters": true,
+    "clearRestoredDepth": true
+  },
+  "J04": {
+    "entered": 10000,
+    "resident": 100,
+    "freezeMS": 181.4,
+    "freezeRequests": 1,
+    "excluded": [1, 3, 7],
+    "afterExclusion": 9997,
+    "events": [
+      [5, 2113],
+      [12, 2315],
+      [14, 366],
+      [12, 1047]
+    ],
+    "eventUnits": "pending count and ms from last HTTP receipt to browser, last pair withdrawn",
+    "acceptedMS": 59,
+    "totalAfterAccept": 10012,
+    "selected": 9997,
+    "newUnselected": 12,
+    "failedBatch": 2,
+    "changedFixtureOrdinal": 450,
+    "ordinalInBatch": 147,
+    "completedBeforeFailure": 300,
+    "remaining": 9697,
+    "manuallyExcludedConflict": 1,
+    "retryPreflights": 33,
+    "retryPosts": 33,
+    "retryIDs": 9696,
+    "completedResent": 0,
+    "exactOrderedDBCheckpoints": [300, 9996],
+    "skippedOrMissingEvents": false,
+    "conflictWidth": [
+      [1586, 518, 518],
+      [320, 299, 299]
+    ],
+    "noticeBox": "viewport w/h, button x/y/w/h, intersections with visible checks and actions",
+    "layouts": [
+      [320, 650, 151.45, 61, 105.09, 38, 0],
+      [390, 844, 186.45, 61, 126.09, 38, 0],
+      [568, 320, 188.03, 61, 142.59, 38, 0],
+      [1586, 992, 668.5, 93, 157, 38, 0]
+    ]
+  },
+  "J05": {
+    "before": [1920, 1080],
+    "afterBlock": [640, 360],
+    "originalElementsAfter": 0,
+    "originalReadsSinceRevocation": 0,
+    "downloadEnabled": false,
+    "denials": [403, 403, 403],
+    "previewAndMediumBytes": [24071, 24071],
+    "afterBack": [640, 360],
+    "statusChanges": [2, 8888],
+    "frozenCount": 10012,
+    "resident": 500,
+    "restricted": 2,
+    "available": 10010,
+    "manifestPacks": 101,
+    "identityOnSelect": 8888,
+    "collectionGrantBefore": 3333,
+    "collectionRevokeRestoreRequests": {
+      "me": 1,
+      "changes": 1,
+      "catalog": 1,
+      "assets": 1
+    },
+    "revokedMembership": {
+      "viewerClosed": true,
+      "selectionCleared": true,
+      "returnedTotal": 10012,
+      "itemsInOldQuery": 100,
+      "cachedResourcesDropped": 15,
+      "backRefused": true,
+      "otherPrivateCollectionVisible": true,
+      "sameItemInLibraryAvailable": true
+    },
+    "disabledMember": {
+      "serverRemainingSessions": 0,
+      "requestCountsOnResume": {
+        "me": 1
+      },
+      "login": true,
+      "cards": 0,
+      "players": 0,
+      "oldNames": false
+    },
+    "nextMember": {
+      "cacheHits": 0,
+      "visibleOwnCollection": true,
+      "priorPrivateCollectionVisible": false
+    }
+  },
+  "C07": {
+    "method": "Chrome focus emulation toggled in occluded extension tab. Checked DOM visibilityState and data-verifying after each event. Opening another tab initially worked for hiding. Closing it alone did not yield visible until emulation restored.",
+    "hiddenWorkRequests": 0,
+    "activeThenHidden": {
+      "playingMS": 435,
+      "pausedMS": 499,
+      "restoredMS": 499,
+      "resumedAutomatically": false
+    },
+    "manualPauseMS": 956,
+    "hidden": 20,
+    "visible": 20,
+    "stable": 20,
+    "requests": {
+      "me": 20,
+      "changes": 20
+    },
+    "replayedHistoricalPolls": 0
+  },
+  "J06": {
+    "pictureAndVideoCopiedThroughUI": true,
+    "clipboardInitiallyAndFinallyEmpty": true,
+    "videoLinkSeconds": 3,
+    "movedAndRenamed": [3, 157],
+    "authGate": 2,
+    "namesBeforeAuth": 0,
+    "metadataPerTarget": 1,
+    "nearbyWindowsPerTarget": 1,
+    "videoPlayingObservedMS": 3642,
+    "videoNormalStartAfterReturnMS": 0,
+    "pathsCurrent": true,
+    "ordinaryFocusAtWidths": [
+      [1586, true],
+      [1280, true]
+    ],
+    "videoFocusAtWidths": [
+      [1586, true],
+      [390, false],
+      [844, false],
+      [1586, false]
+    ],
+    "invalidSecond": 9,
+    "invalidMessageNoName": true,
+    "recycledWhileOpen": {
+      "before": 8,
+      "remainingOriginal": 7,
+      "staleNameVisible": false,
+      "oldLinkShowsName": false,
+      "readStatus": 404
+    }
+  },
+  "preview": {
+    "cols": "network hint/downlink, number of preview leases, aggregate hits/starts/evictions, frame ms and new requests at measurement",
+    "observations": [
+      ["3g", 1.35, 1, 23, 39, 1, 51.8, 2],
+      ["4g", 4.8, 3, 25, 41, 1, 50.7, 2],
+      ["4g", 4.8, 3, 28, 42, 2, 21.5, 0],
+      ["4g", 4.8, 3, 31, 43, 3, 17.4, 0]
+    ],
+    "reverse": ["4g", 4.8, 3, 33, 44, 4],
+    "sourceRequests": 0,
+    "conclusion": "One new preview request may be for the next neighbor. Only classify a hit using readiness for the exact target before turning."
+  },
+  "network": {
+    "chromeEmulated": true,
+    "limit": "10/2 Mbps, configured latency 150 ms, application received 4g 9.25 Mbps hint",
+    "folderChanges": 6,
+    "cancellations": 2,
+    "finalExpectedIds": [3, 157],
+    "offlineKeptImage": true,
+    "otherOpenWhileOffline": false,
+    "requestsToRecover": {
+      "catalog": 1,
+      "me": 1,
+      "changes": 1
+    },
+    "after": [2, 2]
+  },
+  "initialIssues": [
+    "Inactive revoked collection query still retained a page. Browser back rechecked and was refused.",
+    "Switching from desktop to narrow mode after viewer close kept selection but lost focus.",
+    "Sorting cleared selected members.",
+    "101 collapsed packs produced 10937 descendants in the download panel.",
+    "One newly restricted offscreen item was initially labeled by ordinal. On select its full authorized title was correct."
+  ],
+  "retest": {
+    "afterRestoringOneSyntheticText": {
+      "active": 10012,
+      "leaf": 10010
+    },
+    "changedRestrictions": [2, 8888, 9996],
+    "revisedOriginalMetadata": [2, 3, 157, 450, 8888, 9996],
+    "untouchedOriginalRevisions": 9994,
+    "verifiedDigestsAndReferences": 10014,
+    "selectionAfterSortingAndBack": [10010, 10010, 10010],
+    "excludedStillUnselected": true,
+    "focusAtWidths": [
+      [1586, true],
+      [390, true],
+      [844, true],
+      [1586, true]
+    ],
+    "cachedPagesAfterCollectionRevocation": 1,
+    "cacheKeysOnlyAuthorized": true,
+    "expandedBefore": {
+      "desktop": [568, 685],
+      "narrow": [295, 672]
+    },
+    "after": {
+      "desktop": [568, 568],
+      "narrow": [295, 295]
+    },
+    "nodeCountsFor10012": [10937, 925, 1025, 925],
+    "packDownloadsBlockedOnPurpose": {
+      "checked": 1,
+      "attempted": 1,
+      "actual": 0,
+      "retainedSelection": 10012,
+      "retryLabel": true,
+      "detailInitiallyEnglish": true
+    },
+    "restrictionUpdateAcross9996": {
+      "labels": 3,
+      "requestsForLabels": 1,
+      "resident": 100,
+      "correctNameAndReason": true
+    }
+  }
+}

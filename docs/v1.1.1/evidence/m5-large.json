@@ -1,0 +1,1967 @@
+{
+  "profiles": ["flat50000", "flat100000"],
+  "data": "Folio local Chrome 1586x992 DPR1, 4 columns / 264 px pitch, 200 test objects. Metadata only. One comparison per step per build. Not a P95 of cold interactions.",
+  "identityOrderSHA256": {
+    "beforeAndAfter": ["f908c17a669a24ef424c13418a664b857934a395f748fce3a2cfd7d4163adf40", "1e73f521d811e9341c8f2e38c246e2f57ea3b542246621f655a165b53bf17808"]
+  },
+  "procedure": "Click leaf, Ctrl+A, attempt download (absent pack/download calls), exclude 2,3,4. Scroll to test rank, then last, then back to start. Each movement 6s plus settling. Check count, exclusions, exact file and subsequent sparse search and global results. Links entered at navigation time in logged-in session. Original records include all request types, no actual names.",
+  "key": "pos and b = top/height/viewport. scroll counters cumulative during document incl initial requests and interrupted loads, [ResourceTiming entries, encodedBodySize]. Zero bytes possible for aborted reads. info=[pressed,y]. painted = visible, ready images, real glyphs at rest. pages = pages per key. JS, nodes and memory after navigation are active samples. No forced GC.",
+  "variants": "initial: all demand immediate. settled: 48ms per page when crossing quickly. window: also keep slot for placeholders. stats: also stable selection + summaries. large: extreme velocity uncached card deferral plus reverse row keys. Empty samples report no cells. PlaceholderOnly reports cells without page data. It does not test each image decode while in high velocity motion. Gaps >50ms.",
+  "runs": {
+    "initial-fifty": {
+      "n": 50000,
+      "pos": [0, 3300008, 784],
+      "first": {
+        "Timestamp": 1804038.97384,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1911,
+        "LayoutObjects": 816,
+        "Nodes": 995,
+        "Resources": 61,
+        "JSHeapUsedSize": 58100204,
+        "JSHeapTotalSize": 89645056
+      },
+      "links": [
+        {
+          "k": 48000,
+          "target": 48000,
+          "count": "48000/50000",
+          "media": [true, 0, 4],
+          "focus": true,
+          "ordinal": 48000,
+          "top": 3167484,
+          "delta": 0,
+          "samples": [
+            {
+              "code": "T09",
+              "ms": 1138.3,
+              "preview": 1126.2,
+              "pages": 2,
+              "metaBytes": 150044,
+              "requests": 15
+            }
+          ],
+          "leave": {
+            "code": "T13",
+            "ms": 65.6,
+            "focus": true,
+            "saved": true,
+            "requests": 0
+          },
+          "pages": [2, 150044]
+        }
+      ],
+      "frozen": {
+        "Timestamp": 1804040.120751,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 2166,
+        "LayoutObjects": 989,
+        "Nodes": 1162,
+        "Resources": 62,
+        "JSHeapUsedSize": 88257928,
+        "JSHeapTotalSize": 105684992
+      },
+      "select": {
+        "code": "T10",
+        "ms": 614.2,
+        "n": 50000,
+        "requests": 1
+      },
+      "limit": {
+        "counts": {},
+        "skipped": 0,
+        "truncated": false,
+        "verified": true,
+        "rows": 0,
+        "bodies": 0
+      },
+      "excluded": 49997,
+      "width": [775, 775],
+      "scroll": [
+        {
+          "k": 48000,
+          "b": [3167476, 3300008, 782],
+          "info": ["true", 403],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804075.092421,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 4651,
+            "LayoutObjects": 1002,
+            "Nodes": 15694,
+            "Resources": 59,
+            "JSHeapUsedSize": 76288704,
+            "JSHeapTotalSize": 172593152
+          },
+          "pages": [1, 6],
+          "entries": 34,
+          "cost": 27459998,
+          "cancelled": 558,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [316, 12969203],
+            "catalog": [1, 3644],
+            "changes": [14, 1542],
+            "thumb": [14, 142384],
+            "medium": [123, 2776775],
+            "selections": [1, 2413335],
+            "preview": [1, 349146]
+          },
+          "lt": 7,
+          "worst": 261
+        },
+        {
+          "k": 50000,
+          "b": [3299226, 3300008, 782],
+          "info": ["true", 653],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804092.89156,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 7577,
+            "LayoutObjects": 17093,
+            "Nodes": 6425,
+            "Resources": 637,
+            "JSHeapUsedSize": 90920344,
+            "JSHeapTotalSize": 154718208
+          },
+          "pages": [1, 6],
+          "entries": 73,
+          "cost": 66307408,
+          "cancelled": 1948,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [335, 14394387],
+            "catalog": [1, 3644],
+            "changes": [19, 2097],
+            "thumb": [79, 732003],
+            "medium": [653, 14938962],
+            "selections": [1, 2413335],
+            "preview": [1, 349146]
+          },
+          "lt": 7,
+          "worst": 261
+        },
+        {
+          "k": 1,
+          "b": [0, 3300008, 782],
+          "info": ["true", 143],
+          "painted": [12, 10, 2],
+          "a": {
+            "Timestamp": 1804108.888501,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 1887,
+            "LayoutObjects": 818,
+            "Nodes": 3223,
+            "Resources": 112,
+            "JSHeapUsedSize": 77620476,
+            "JSHeapTotalSize": 178098176
+          },
+          "pages": [1, 6],
+          "entries": 77,
+          "cost": 66796166,
+          "cancelled": 2585,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [643, 27362477],
+            "catalog": [1, 3644],
+            "changes": [23, 2541],
+            "thumb": [88, 823056],
+            "medium": [773, 17598646],
+            "selections": [1, 2413335],
+            "preview": [1, 349146]
+          },
+          "lt": 7,
+          "worst": 261
+        }
+      ],
+      "selected": ["true", "false", "false", "false", "true", "true"],
+      "search": {
+        "total": 515,
+        "first": true,
+        "rendered": 24,
+        "r": {
+          "code": "T04",
+          "ms": 412.2,
+          "visible": 12,
+          "loaded": 9,
+          "images": 10,
+          "requests": 11
+        }
+      },
+      "global": [515, 24, true],
+      "final": {
+        "Timestamp": 1804162.810101,
+        "Documents": 5,
+        "Frames": 3,
+        "JSEventListeners": 2940,
+        "LayoutObjects": 1308,
+        "Nodes": 1690,
+        "Resources": 99,
+        "JSHeapUsedSize": 68061936,
+        "JSHeapTotalSize": 140234752
+      }
+    },
+    "initial-hundred": {
+      "n": 100000,
+      "pos": [0, 6600008, 784],
+      "first": {
+        "Timestamp": 1804239.240778,
+        "Documents": 5,
+        "Frames": 3,
+        "JSEventListeners": 2092,
+        "LayoutObjects": 1014,
+        "Nodes": 1306,
+        "Resources": 56,
+        "JSHeapUsedSize": 78446012,
+        "JSHeapTotalSize": 96985088
+      },
+      "links": [
+        {
+          "k": 99900,
+          "target": 99900,
+          "count": "99900/100000",
+          "media": [true, 0, 4],
+          "focus": true,
+          "ordinal": 99900,
+          "top": 6592884,
+          "delta": 0,
+          "samples": [
+            {
+              "code": "T09",
+              "ms": 1095.6,
+              "preview": 1082.6,
+              "pages": 2,
+              "metaBytes": 150042,
+              "requests": 14
+            }
+          ],
+          "leave": {
+            "code": "T13",
+            "ms": 63.9,
+            "focus": true,
+            "saved": true,
+            "requests": 0
+          },
+          "pages": [2, 150042]
+        }
+      ],
+      "frozen": {
+        "Timestamp": 1804240.690519,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1901,
+        "LayoutObjects": 948,
+        "Nodes": 1080,
+        "Resources": 28,
+        "JSHeapUsedSize": 98065248,
+        "JSHeapTotalSize": 135581696
+      },
+      "select": {
+        "code": "T10",
+        "ms": 951.4,
+        "n": 100000,
+        "requests": 1
+      },
+      "limit": {
+        "counts": {
+          "changes": 1
+        },
+        "skipped": 0,
+        "truncated": false,
+        "verified": true,
+        "rows": 0,
+        "bodies": 0
+      },
+      "excluded": 99997,
+      "width": [781, 781],
+      "scroll": [
+        {
+          "k": 99900,
+          "b": [6592876, 6600008, 782],
+          "info": ["true", 403],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804260.820098,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 4406,
+            "LayoutObjects": 27637,
+            "Nodes": 28181,
+            "Resources": 431,
+            "JSHeapUsedSize": 133505932,
+            "JSHeapTotalSize": 187494400
+          },
+          "pages": [1, 6],
+          "entries": 23,
+          "cost": 18141064,
+          "cancelled": 330,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [388, 15368552],
+            "catalog": [1, 3651],
+            "thumb": [15, 129882],
+            "medium": [91, 1737486],
+            "selections": [1, 4815254],
+            "changes": [7, 784],
+            "preview": [1, 349146]
+          },
+          "lt": 15,
+          "worst": 245
+        },
+        {
+          "k": 100000,
+          "b": [6599226, 6600008, 782],
+          "info": ["true", 653],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804271.576575,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2785,
+            "LayoutObjects": 1479,
+            "Nodes": 2252,
+            "Resources": 159,
+            "JSHeapUsedSize": 91635568,
+            "JSHeapTotalSize": 173912064
+          },
+          "pages": [1, 6],
+          "entries": 80,
+          "cost": 66882647,
+          "cancelled": 330,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [388, 15368552],
+            "catalog": [1, 3651],
+            "thumb": [29, 263638],
+            "medium": [158, 3383488],
+            "selections": [1, 4815254],
+            "changes": [11, 1232],
+            "preview": [1, 349146]
+          },
+          "lt": 15,
+          "worst": 245
+        },
+        {
+          "k": 1,
+          "b": [0, 6600008, 782],
+          "info": ["true", 143],
+          "painted": [12, 10, 2],
+          "a": {
+            "Timestamp": 1804282.213786,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 5235,
+            "LayoutObjects": 20924,
+            "Nodes": 26558,
+            "Resources": 401,
+            "JSHeapUsedSize": 118598924,
+            "JSHeapTotalSize": 180895744
+          },
+          "pages": [1, 6],
+          "entries": 81,
+          "cost": 66445258,
+          "cancelled": 704,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [753, 33212356],
+            "catalog": [1, 3651],
+            "thumb": [36, 334533],
+            "medium": [241, 5260392],
+            "selections": [1, 4815254],
+            "changes": [14, 1568],
+            "preview": [1, 349146]
+          },
+          "lt": 18,
+          "worst": 245
+        }
+      ],
+      "selected": ["true", "false", "false", "false", "true", "true"],
+      "search": {
+        "total": 1030,
+        "first": true,
+        "rendered": 24,
+        "r": {
+          "code": "T04",
+          "ms": 439.1,
+          "visible": 12,
+          "loaded": 10,
+          "images": 10,
+          "requests": 11
+        }
+      },
+      "global": [1030, 24, true],
+      "final": {
+        "Timestamp": 1804301.321986,
+        "Documents": 10,
+        "Frames": 6,
+        "JSEventListeners": 2914,
+        "LayoutObjects": 1310,
+        "Nodes": 3200,
+        "Resources": 234,
+        "JSHeapUsedSize": 107010896,
+        "JSHeapTotalSize": 141377536
+      }
+    },
+    "settled-hundred": {
+      "n": 100000,
+      "pos": [0, 6600008, 784],
+      "first": {
+        "Timestamp": 1804382.34997,
+        "Documents": 5,
+        "Frames": 3,
+        "JSEventListeners": 2108,
+        "LayoutObjects": 1014,
+        "Nodes": 1125,
+        "Resources": 78,
+        "JSHeapUsedSize": 78196872,
+        "JSHeapTotalSize": 96198656
+      },
+      "links": [
+        {
+          "k": 99900,
+          "target": 99900,
+          "count": "99900/100000",
+          "media": [true, 0, 4],
+          "focus": true,
+          "ordinal": 99900,
+          "top": 6592884,
+          "delta": 0,
+          "samples": [
+            {
+              "code": "T09",
+              "ms": 1105.4,
+              "preview": 1068,
+              "pages": 2,
+              "metaBytes": 150042,
+              "requests": 14
+            }
+          ],
+          "leave": {
+            "code": "T13",
+            "ms": 64.2,
+            "focus": true,
+            "saved": true,
+            "requests": 0
+          },
+          "pages": [2, 150042]
+        }
+      ],
+      "frozen": {
+        "Timestamp": 1804384.105179,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1901,
+        "LayoutObjects": 948,
+        "Nodes": 1090,
+        "Resources": 39,
+        "JSHeapUsedSize": 99298984,
+        "JSHeapTotalSize": 133894144
+      },
+      "select": {
+        "code": "T10",
+        "ms": 1181.3,
+        "n": 100000,
+        "requests": 1
+      },
+      "limit": {
+        "counts": {
+          "changes": 1
+        },
+        "skipped": 0,
+        "truncated": false,
+        "verified": true,
+        "rows": 0,
+        "bodies": 0
+      },
+      "excluded": 99997,
+      "width": [781, 781],
+      "scroll": [
+        {
+          "k": 99900,
+          "b": [6592876, 6600008, 782],
+          "info": ["true", 403],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804399.506416,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2302,
+            "LayoutObjects": 18773,
+            "Nodes": 18421,
+            "Resources": 111,
+            "JSHeapUsedSize": 91898912,
+            "JSHeapTotalSize": 154783744
+          },
+          "pages": [1, 5],
+          "entries": 51,
+          "cost": 42797022,
+          "cancelled": 65,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [18, 524035],
+            "catalog": [1, 3651],
+            "thumb": [14, 138961],
+            "medium": [48, 1070713],
+            "selections": [1, 4815254],
+            "changes": [5, 560],
+            "preview": [1, 349146]
+          },
+          "lt": 10,
+          "worst": 230
+        },
+        {
+          "k": 100000,
+          "b": [6599226, 6600008, 782],
+          "info": ["true", 653],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804414.801781,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 4192,
+            "LayoutObjects": 20084,
+            "Nodes": 19388,
+            "Resources": 261,
+            "JSHeapUsedSize": 113011684,
+            "JSHeapTotalSize": 155738112
+          },
+          "pages": [1, 5],
+          "entries": 78,
+          "cost": 66530341,
+          "cancelled": 65,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [18, 524035],
+            "catalog": [1, 3651],
+            "thumb": [26, 253592],
+            "medium": [108, 2546326],
+            "selections": [1, 4815254],
+            "changes": [11, 1232],
+            "preview": [1, 349146]
+          },
+          "lt": 10,
+          "worst": 230
+        },
+        {
+          "k": 1,
+          "b": [0, 6600008, 782],
+          "info": ["true", 143],
+          "painted": [12, 10, 2],
+          "a": {
+            "Timestamp": 1804425.886355,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2592,
+            "LayoutObjects": 18678,
+            "Nodes": 25532,
+            "Resources": 180,
+            "JSHeapUsedSize": 116428916,
+            "JSHeapTotalSize": 165400576
+          },
+          "pages": [1, 6],
+          "entries": 78,
+          "cost": 66180877,
+          "cancelled": 235,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [36, 823957],
+            "catalog": [1, 3651],
+            "thumb": [30, 296433],
+            "medium": [133, 3088007],
+            "selections": [1, 4815254],
+            "changes": [15, 1680],
+            "preview": [1, 349146]
+          },
+          "lt": 10,
+          "worst": 230
+        }
+      ],
+      "selected": ["true", "false", "false", "false", "true", "true"],
+      "fastFrames": [
+        {
+          "code": "T06",
+          "ms": 6359.7,
+          "frames": 428,
+          "p95": 13.6,
+          "peak": 106.6,
+          "gaps": 6,
+          "blank": 0,
+          "over20": 21,
+          "median": 13.3
+        },
+        {
+          "code": "T06",
+          "ms": 6359.9,
+          "frames": 466,
+          "p95": 13.5,
+          "peak": 26.8,
+          "gaps": 0,
+          "blank": 0,
+          "over20": 11,
+          "median": 13.3
+        },
+        {
+          "code": "T06",
+          "ms": 6373.2,
+          "frames": 438,
+          "p95": 13.5,
+          "peak": 106.7,
+          "gaps": 3,
+          "blank": 0,
+          "over20": 20,
+          "median": 13.3
+        }
+      ],
+      "search": {
+        "total": 1030,
+        "first": true,
+        "rendered": 24,
+        "r": {
+          "code": "T04",
+          "ms": 439.9,
+          "visible": 12,
+          "loaded": 10,
+          "images": 10,
+          "requests": 13
+        }
+      },
+      "global": [1030, 24, true],
+      "final": {
+        "Timestamp": 1804455.891278,
+        "Documents": 10,
+        "Frames": 6,
+        "JSEventListeners": 3100,
+        "LayoutObjects": 1310,
+        "Nodes": 3378,
+        "Resources": 196,
+        "JSHeapUsedSize": 106897548,
+        "JSHeapTotalSize": 145571840
+      }
+    },
+    "window-hundred": {
+      "n": 100000,
+      "pos": [0, 6600008, 784],
+      "first": {
+        "Timestamp": 1804529.001902,
+        "Documents": 5,
+        "Frames": 3,
+        "JSEventListeners": 2132,
+        "LayoutObjects": 1014,
+        "Nodes": 1257,
+        "Resources": 78,
+        "JSHeapUsedSize": 78530904,
+        "JSHeapTotalSize": 96460800
+      },
+      "links": [
+        {
+          "k": 99900,
+          "target": 99900,
+          "count": "99900/100000",
+          "media": [true, 0, 4],
+          "focus": true,
+          "ordinal": 99900,
+          "top": 6592884,
+          "delta": 0,
+          "samples": [
+            {
+              "code": "T09",
+              "ms": 1177,
+              "preview": 1162,
+              "pages": 2,
+              "metaBytes": 150042,
+              "requests": 15
+            }
+          ],
+          "leave": {
+            "code": "T13",
+            "ms": 67.4,
+            "focus": true,
+            "saved": true,
+            "requests": 0
+          },
+          "pages": [2, 150042]
+        }
+      ],
+      "frozen": {
+        "Timestamp": 1804530.668589,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1902,
+        "LayoutObjects": 948,
+        "Nodes": 1090,
+        "Resources": 39,
+        "JSHeapUsedSize": 101030404,
+        "JSHeapTotalSize": 135340032
+      },
+      "select": {
+        "code": "T10",
+        "ms": 1163,
+        "n": 100000,
+        "requests": 1
+      },
+      "limit": {
+        "counts": {
+          "changes": 1
+        },
+        "skipped": 0,
+        "truncated": false,
+        "verified": true,
+        "rows": 0,
+        "bodies": 0
+      },
+      "excluded": 99997,
+      "width": [781, 781],
+      "scroll": [
+        {
+          "k": 99900,
+          "b": [6592876, 6600008, 782],
+          "info": ["true", 403],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804546.148789,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2064,
+            "LayoutObjects": 9782,
+            "Nodes": 1736,
+            "Resources": 71,
+            "JSHeapUsedSize": 85866572,
+            "JSHeapTotalSize": 149811200
+          },
+          "pages": [1, 3],
+          "entries": 32,
+          "cost": 26915413,
+          "cancelled": 16,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [18, 224526],
+            "catalog": [1, 3651],
+            "thumb": [9, 90954],
+            "medium": [30, 658167],
+            "selections": [1, 4815254],
+            "changes": [6, 672],
+            "preview": [1, 349146]
+          },
+          "lt": 10,
+          "worst": 247
+        },
+        {
+          "k": 100000,
+          "b": [6599226, 6600008, 782],
+          "info": ["true", 653],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804562.784354,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2928,
+            "LayoutObjects": 1524,
+            "Nodes": 2560,
+            "Resources": 158,
+            "JSHeapUsedSize": 80654536,
+            "JSHeapTotalSize": 90120192
+          },
+          "pages": [1, 3],
+          "entries": 78,
+          "cost": 66530341,
+          "cancelled": 16,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [18, 224526],
+            "catalog": [1, 3651],
+            "thumb": [23, 224710],
+            "medium": [97, 2304169],
+            "selections": [1, 4815254],
+            "changes": [12, 1344],
+            "preview": [1, 349146]
+          },
+          "lt": 10,
+          "worst": 247
+        },
+        {
+          "k": 1,
+          "b": [0, 6600008, 782],
+          "info": ["true", 143],
+          "painted": [12, 10, 2],
+          "a": {
+            "Timestamp": 1804573.393827,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2130,
+            "LayoutObjects": 9595,
+            "Nodes": 2420,
+            "Resources": 162,
+            "JSHeapUsedSize": 82192108,
+            "JSHeapTotalSize": 97984512
+          },
+          "pages": [1, 3],
+          "entries": 79,
+          "cost": 66460690,
+          "cancelled": 115,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [32, 299293],
+            "catalog": [1, 3651],
+            "thumb": [27, 267551],
+            "medium": [120, 2758442],
+            "selections": [1, 4815254],
+            "changes": [17, 1904],
+            "preview": [1, 349146]
+          },
+          "lt": 10,
+          "worst": 247
+        }
+      ],
+      "selected": ["true", "false", "false", "false", "true", "true"],
+      "fastFrames": [
+        {
+          "code": "T06",
+          "ms": 6359.8,
+          "frames": 462,
+          "p95": 13.4,
+          "peak": 80.1,
+          "gaps": 2,
+          "blank": 0,
+          "viewportSamples": 57,
+          "emptySamples": 0,
+          "placeholderOnly": 55,
+          "over20": 7,
+          "median": 13.3
+        },
+        {
+          "code": "T06",
+          "ms": 6373.1,
+          "frames": 460,
+          "p95": 13.5,
+          "peak": 26.7,
+          "gaps": 0,
+          "blank": 0,
+          "viewportSamples": 57,
+          "emptySamples": 0,
+          "placeholderOnly": 0,
+          "over20": 18,
+          "median": 13.3
+        },
+        {
+          "code": "T06",
+          "ms": 6386.4,
+          "frames": 467,
+          "p95": 13.4,
+          "peak": 40,
+          "gaps": 0,
+          "blank": 0,
+          "viewportSamples": 58,
+          "emptySamples": 0,
+          "placeholderOnly": 55,
+          "over20": 9,
+          "median": 13.3
+        }
+      ],
+      "traces": [
+        [26.6, 40, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.4, 13.3, 13.2, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.3, 13.5, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.5, 13.2, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.5, 13.2, 13.4, 13.2, 13.4, 13.2, 13.4, 13.3, 13.4, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.5, 13.3, 13.2, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.4, 13.3, 26.7, 13.3, 13.3, 13.4, 13.6, 13.1, 13.3, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.5, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.5, 13.2, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 53.3, 80.1, 40, 26.6, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4],
+        [13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 26.7, 13.4, 13.3, 13.4, 13.3, 13.2, 13.4, 13.3, 13.3, 13.5, 13.3, 26.7, 13.2, 13.4, 13.4, 13.2, 13.4, 26.6, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.5, 13.2, 26.7, 13.3, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 26.7, 13.3, 13.4, 13.3, 26.7, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 26.6, 13.3, 13.3, 13.5, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 26.6, 13.4, 13.2, 13.4, 13.3, 13.5, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 26.6, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 26.6, 13.5, 13.3, 13.2, 13.6, 13.2, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 26.7, 13.2, 26.7, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 26.7, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 26.7, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.4, 13.3, 13.2, 26.7, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 26.7, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.2, 13.4, 13.4, 13.3, 13.5, 13.1, 13.4, 13.4, 26.5, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 26.6, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.5, 13.1, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.4, 13.2, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.5, 13.2, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3],
+        [26.7, 39.9, 26.7, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.3, 13.5, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.2, 13.5, 13.4, 13.2, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.3, 13.3, 13.2, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.5, 13.2, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.2, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.3, 13.3, 13.4, 13.2, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.2, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.4, 13.1, 13.5, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 26.7, 40, 26.7, 13.3, 13.4, 13.2, 13.4, 26.7, 13.3, 13.3, 26.7, 13.3, 13.4, 39.9, 13.5, 13.3, 13.2, 13.3, 13.4, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2]
+      ],
+      "search": {
+        "total": 1030,
+        "first": true,
+        "rendered": 24,
+        "r": {
+          "code": "T04",
+          "ms": 476,
+          "visible": 12,
+          "loaded": 10,
+          "images": 10,
+          "requests": 11
+        }
+      },
+      "global": [1030, 24, true],
+      "final": {
+        "Timestamp": 1804603.769572,
+        "Documents": 10,
+        "Frames": 6,
+        "JSEventListeners": 3036,
+        "LayoutObjects": 1305,
+        "Nodes": 2953,
+        "Resources": 194,
+        "JSHeapUsedSize": 107652864,
+        "JSHeapTotalSize": 136675328
+      }
+    },
+    "window-fifty": {
+      "n": 50000,
+      "pos": [0, 3300008, 784],
+      "first": {
+        "Timestamp": 1804635.729611,
+        "Documents": 5,
+        "Frames": 3,
+        "JSEventListeners": 2106,
+        "LayoutObjects": 1014,
+        "Nodes": 1129,
+        "Resources": 78,
+        "JSHeapUsedSize": 75546488,
+        "JSHeapTotalSize": 95059968
+      },
+      "links": [
+        {
+          "k": 48000,
+          "target": 48000,
+          "count": "48000/50000",
+          "media": [true, 0, 4],
+          "focus": true,
+          "ordinal": 48000,
+          "top": 3167484,
+          "delta": 0,
+          "samples": [
+            {
+              "code": "T09",
+              "ms": 1148.8,
+              "preview": 1137.5,
+              "pages": 2,
+              "metaBytes": 150044,
+              "requests": 15
+            }
+          ],
+          "leave": {
+            "code": "T13",
+            "ms": 64.6,
+            "focus": true,
+            "saved": true,
+            "requests": 0
+          },
+          "pages": [2, 150044]
+        }
+      ],
+      "frozen": {
+        "Timestamp": 1804636.822738,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1786,
+        "LayoutObjects": 820,
+        "Nodes": 968,
+        "Resources": 36,
+        "JSHeapUsedSize": 64121692,
+        "JSHeapTotalSize": 113913856
+      },
+      "select": {
+        "code": "T10",
+        "ms": 593.6,
+        "n": 50000,
+        "requests": 1
+      },
+      "limit": {
+        "counts": {},
+        "skipped": 0,
+        "truncated": false,
+        "verified": true,
+        "rows": 0,
+        "bodies": 0
+      },
+      "excluded": 49997,
+      "width": [775, 775],
+      "scroll": [
+        {
+          "k": 48000,
+          "b": [3167476, 3300008, 782],
+          "info": ["true", 403],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804652.278281,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2825,
+            "LayoutObjects": 11605,
+            "Nodes": 3732,
+            "Resources": 134,
+            "JSHeapUsedSize": 93048604,
+            "JSHeapTotalSize": 132087808
+          },
+          "pages": [1, 6],
+          "entries": 55,
+          "cost": 45237607,
+          "cancelled": 307,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [30, 973567],
+            "catalog": [1, 3644],
+            "thumb": [15, 155147],
+            "medium": [71, 1574964],
+            "selections": [1, 2413335],
+            "changes": [6, 666],
+            "preview": [1, 349146]
+          },
+          "lt": 7,
+          "worst": 244
+        },
+        {
+          "k": 50000,
+          "b": [3299226, 3300008, 782],
+          "info": ["true", 653],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804663.012944,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 9111,
+            "LayoutObjects": 21353,
+            "Nodes": 9538,
+            "Resources": 644,
+            "JSHeapUsedSize": 93686244,
+            "JSHeapTotalSize": 158470144
+          },
+          "pages": [1, 6],
+          "entries": 73,
+          "cost": 66537561,
+          "cancelled": 1651,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [49, 2398751],
+            "catalog": [1, 3644],
+            "thumb": [44, 433555],
+            "medium": [466, 10804592],
+            "selections": [1, 2413335],
+            "changes": [8, 888],
+            "preview": [1, 349146]
+          },
+          "lt": 7,
+          "worst": 244
+        },
+        {
+          "k": 1,
+          "b": [0, 3300008, 782],
+          "info": ["true", 143],
+          "painted": [12, 10, 2],
+          "a": {
+            "Timestamp": 1804679.901596,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 4032,
+            "LayoutObjects": 18296,
+            "Nodes": 11615,
+            "Resources": 204,
+            "JSHeapUsedSize": 102572028,
+            "JSHeapTotalSize": 161611776
+          },
+          "pages": [1, 6],
+          "entries": 76,
+          "cost": 66536291,
+          "cancelled": 1841,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [72, 3072230],
+            "catalog": [1, 3644],
+            "thumb": [52, 492923],
+            "medium": [514, 11801170],
+            "selections": [1, 2413335],
+            "changes": [13, 1443],
+            "preview": [1, 349146]
+          },
+          "lt": 9,
+          "worst": 244
+        }
+      ],
+      "selected": ["true", "false", "false", "false", "true", "true"],
+      "fastFrames": [
+        {
+          "code": "T06",
+          "ms": 6373.2,
+          "frames": 436,
+          "p95": 13.5,
+          "peak": 80.1,
+          "gaps": 7,
+          "blank": 0,
+          "viewportSamples": 54,
+          "emptySamples": 0,
+          "placeholderOnly": 52,
+          "over20": 19,
+          "median": 13.3
+        },
+        {
+          "code": "T06",
+          "ms": 6359.9,
+          "frames": 231,
+          "p95": 53.4,
+          "peak": 80,
+          "gaps": 31,
+          "blank": 0,
+          "viewportSamples": 28,
+          "emptySamples": 0,
+          "placeholderOnly": 6,
+          "over20": 152,
+          "median": 26.6
+        },
+        {
+          "code": "T06",
+          "ms": 6359.8,
+          "frames": 428,
+          "p95": 26.6,
+          "peak": 106.6,
+          "gaps": 6,
+          "blank": 0,
+          "viewportSamples": 53,
+          "emptySamples": 0,
+          "placeholderOnly": 50,
+          "over20": 22,
+          "median": 13.3
+        }
+      ],
+      "traces": [
+        [26.7, 26.7, 26.6, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 40, 80, 26.7, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.2, 53.3, 53.3, 13.5, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.3, 13.3, 13.5, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 26.7, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3, 13.5, 13.2, 13.5, 13.2, 13.4, 13.2, 13.5, 13.3, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.5, 13.2, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 26.7, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.5, 13.3, 13.3, 13.3, 13.3, 13.3, 13.5, 13.3, 13.3, 13.6, 13, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.5, 13.2, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.5, 13.2, 13.4, 13.4, 39.9, 80.1, 26.7, 13.3, 13.3, 13.3, 13.3, 13.3, 53.5, 79.8, 13.5, 13.2, 13.3, 13.4, 53.3, 26.7, 26.7, 40, 13.2, 13.4, 13.4, 13.3, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4],
+        [26.7, 26.7, 26.6, 26.7, 26.7, 26.6, 26.7, 26.7, 39.9, 26.8, 26.6, 26.6, 26.7, 13.3, 13.4, 13.3, 13.4, 13.3, 66.6, 53.4, 26.7, 26.7, 26.7, 26.6, 26.6, 26.7, 13.3, 13.4, 13.3, 13.4, 53.3, 26.6, 53.3, 26.6, 26.8, 26.6, 26.7, 26.7, 39.9, 13.4, 13.4, 13.2, 66.8, 53.2, 26.8, 26.6, 26.7, 26.6, 40.1, 13.3, 13.3, 13.4, 53.3, 53.2, 26.8, 26.6, 26.7, 26.8, 26.6, 13.2, 13.4, 13.3, 13.3, 80, 53.4, 26.6, 26.7, 26.7, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 66.6, 53.4, 40, 66.6, 26.7, 26.7, 13.4, 13.3, 66.6, 40, 26.6, 26.7, 26.7, 13.3, 13.3, 53.4, 40, 26.7, 26.6, 26.7, 26.7, 39.9, 26.7, 66.7, 40, 39.9, 26.7, 26.6, 13.4, 13.3, 13.4, 13.4, 53.3, 39.9, 40.1, 26.6, 53.3, 26.7, 26.7, 13.4, 13.2, 53.4, 40, 26.6, 26.8, 26.6, 13.3, 13.4, 13.3, 13.3, 53.4, 40, 26.7, 26.5, 40.3, 26.4, 26.7, 13.4, 13.3, 53.3, 40, 53.4, 53.2, 26.8, 13.2, 13.4, 13.4, 13.2, 53.4, 53.3, 40.1, 26.6, 26.7, 26.7, 13.3, 13.4, 13.2, 13.4, 79.9, 40.1, 26.6, 26.7, 26.6, 26.7, 26.7, 13.4, 13.2, 53.4, 40, 26.7, 26.7, 26.6, 26.7, 26.6, 26.7, 13.4, 13.3, 13.3, 13.3, 53.4, 53.3, 26.6, 26.7, 26.6, 26.7, 26.7, 26.6, 26.7, 13.4, 13.3, 13.3, 53.3, 26.7, 26.6, 26.7, 26.7, 26.7, 26.7, 26.6, 26.7, 40, 26.7, 13.3, 53.3, 26.7, 26.7, 26.7, 26.6, 26.7, 26.6, 26.7, 13.4, 26.6, 26.6, 13.4, 13.4, 13.3, 26.6, 13.3, 13.3, 13.4, 13.3, 40, 13.4, 13.4, 13.2, 13.4, 40, 40, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.3],
+        [39.9, 40.1, 40, 40, 26.7, 39.9, 26.8, 39.9, 13.4, 26.6, 13.3, 26.7, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 40, 53.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 40.1, 106.6, 13.3, 26.6, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.5, 13.2, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.6, 13.1, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.4, 13.3, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 13.5, 13.2, 13.5, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.5, 13.2, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.5, 13.2, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.4, 13.2, 13.6, 13.1, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.4, 26.6, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.5, 13.3, 13.3, 53.3, 66.6, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 53.3, 66.7, 13.3, 13.3, 13.4, 13.3, 13.4, 39.9, 26.8, 13.2, 13.3, 13.5, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4]
+      ],
+      "search": {
+        "total": 515,
+        "first": true,
+        "rendered": 24,
+        "r": {
+          "code": "T04",
+          "ms": 366.9,
+          "visible": 12,
+          "loaded": 9,
+          "images": 10,
+          "requests": 11
+        }
+      },
+      "global": [515, 24, true],
+      "final": {
+        "Timestamp": 1804702.430074,
+        "Documents": 10,
+        "Frames": 6,
+        "JSEventListeners": 3038,
+        "LayoutObjects": 1319,
+        "Nodes": 3372,
+        "Resources": 192,
+        "JSHeapUsedSize": 106368236,
+        "JSHeapTotalSize": 148750336
+      }
+    },
+    "stats-fifty": {
+      "n": 50000,
+      "pos": [0, 3300008, 784],
+      "first": {
+        "Timestamp": 1804872.879789,
+        "Documents": 5,
+        "Frames": 3,
+        "JSEventListeners": 2093,
+        "LayoutObjects": 1014,
+        "Nodes": 1306,
+        "Resources": 56,
+        "JSHeapUsedSize": 78040140,
+        "JSHeapTotalSize": 95936512
+      },
+      "links": [],
+      "frozen": {
+        "Timestamp": 1804874.001553,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1786,
+        "LayoutObjects": 820,
+        "Nodes": 957,
+        "Resources": 25,
+        "JSHeapUsedSize": 64154060,
+        "JSHeapTotalSize": 113651712
+      },
+      "select": {
+        "code": "T10",
+        "ms": 571.1,
+        "n": 50000,
+        "requests": 1
+      },
+      "limit": {
+        "counts": {},
+        "skipped": 0,
+        "truncated": false,
+        "verified": true,
+        "rows": 0,
+        "bodies": 0
+      },
+      "excluded": 49997,
+      "width": [775, 775],
+      "scroll": [
+        {
+          "k": 48000,
+          "b": [3167476, 3300008, 782],
+          "info": ["true", 403],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804889.334481,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2148,
+            "LayoutObjects": 11420,
+            "Nodes": 1745,
+            "Resources": 114,
+            "JSHeapUsedSize": 91680716,
+            "JSHeapTotalSize": 128024576
+          },
+          "pages": [1, 6],
+          "entries": 44,
+          "cost": 35947923,
+          "cancelled": 169,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [37, 598608],
+            "catalog": [1, 3644],
+            "thumb": [14, 143168],
+            "medium": [49, 1141386],
+            "selections": [1, 2413335],
+            "changes": [6, 666],
+            "preview": [1, 349146]
+          },
+          "lt": 6,
+          "worst": 239
+        },
+        {
+          "k": 50000,
+          "b": [3299226, 3300008, 782],
+          "info": ["true", 653],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1804906.026627,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 9184,
+            "LayoutObjects": 19634,
+            "Nodes": 12546,
+            "Resources": 660,
+            "JSHeapUsedSize": 103605680,
+            "JSHeapTotalSize": 148717568
+          },
+          "pages": [1, 6],
+          "entries": 72,
+          "cost": 67035826,
+          "cancelled": 1488,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [56, 2023792],
+            "catalog": [1, 3644],
+            "thumb": [39, 382701],
+            "medium": [471, 11054982],
+            "selections": [1, 2413335],
+            "changes": [10, 1110],
+            "preview": [1, 349146]
+          },
+          "lt": 6,
+          "worst": 239
+        },
+        {
+          "k": 1,
+          "b": [0, 3300008, 782],
+          "info": ["true", 143],
+          "painted": [12, 10, 2],
+          "a": {
+            "Timestamp": 1804916.801706,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2458,
+            "LayoutObjects": 17886,
+            "Nodes": 4199,
+            "Resources": 166,
+            "JSHeapUsedSize": 85309784,
+            "JSHeapTotalSize": 153174016
+          },
+          "pages": [1, 6],
+          "entries": 75,
+          "cost": 66401105,
+          "cancelled": 1817,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [83, 2322747],
+            "catalog": [1, 3644],
+            "thumb": [46, 451510],
+            "medium": [510, 11939181],
+            "selections": [1, 2413335],
+            "changes": [14, 1554],
+            "preview": [1, 349146]
+          },
+          "lt": 6,
+          "worst": 239
+        }
+      ],
+      "selected": ["true", "false", "false", "false", "true", "true"],
+      "fastFrames": [
+        {
+          "code": "T06",
+          "ms": 6359.9,
+          "frames": 453,
+          "p95": 13.5,
+          "peak": 66.7,
+          "gaps": 4,
+          "blank": 0,
+          "viewportSamples": 56,
+          "emptySamples": 0,
+          "placeholderOnly": 54,
+          "over20": 13,
+          "median": 13.3
+        },
+        {
+          "code": "T06",
+          "ms": 6360,
+          "frames": 237,
+          "p95": 53.4,
+          "peak": 66.7,
+          "gaps": 28,
+          "blank": 0,
+          "viewportSamples": 29,
+          "emptySamples": 0,
+          "placeholderOnly": 3,
+          "over20": 156,
+          "median": 26.6
+        },
+        {
+          "code": "T06",
+          "ms": 6359.7,
+          "frames": 448,
+          "p95": 13.5,
+          "peak": 80,
+          "gaps": 2,
+          "blank": 0,
+          "viewportSamples": 56,
+          "emptySamples": 0,
+          "placeholderOnly": 52,
+          "over20": 15,
+          "median": 13.3
+        }
+      ],
+      "traces": [
+        [53.4, 26.6, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.2, 26.8, 66.7, 26.5, 13.4, 13.5, 13.1, 13.4, 13.4, 13.3, 40, 53.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.2, 13.5, 13.3, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.5, 13.2, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.5, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.5, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.3, 13.3, 13.4, 13.2, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 14, 12.7, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.4, 13.4, 13.1, 13.4, 13.5, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 26.7, 13.4, 13.3, 13.3, 13.4, 13.4, 13.6, 12.9, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.5, 13.2, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.2, 13.4, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 53.4, 40, 13.3, 26.7, 26.7, 26.6, 13.4, 13.3, 13.2, 13.5, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4],
+        [13.4, 26.7, 26.7, 26.7, 26.6, 40, 26.7, 26.7, 26.6, 26.7, 26.6, 26.7, 26.6, 13.4, 13.3, 13.3, 13.4, 66.6, 40.1, 26.6, 26.7, 26.9, 26.4, 26.8, 26.6, 26.6, 40, 13.3, 13.4, 13.3, 13.4, 53.3, 53.3, 53.3, 40.1, 26.6, 26.6, 40, 26.7, 40, 53.3, 26.8, 26.6, 26.6, 26.7, 26.7, 26.6, 13.4, 13.3, 13.6, 13.2, 13.2, 53.3, 26.6, 26.8, 26.6, 26.7, 26.7, 26.6, 26.7, 13.3, 13.4, 66.6, 40, 40, 26.7, 26.6, 26.7, 13.4, 26.6, 13.3, 13.4, 13.3, 53.4, 39.9, 26.7, 26.7, 26.7, 26.6, 26.7, 13.3, 13.3, 53.4, 40, 26.6, 26.7, 26.6, 40.1, 53.3, 26.7, 13.3, 13.3, 53.4, 53.3, 53.3, 26.7, 13.3, 13.3, 13.5, 13.2, 66.7, 53.3, 53.3, 26.7, 26.7, 13.3, 13.4, 53.3, 53.4, 53.2, 26.7, 13.3, 13.3, 13.4, 13.4, 53.2, 53.4, 26.6, 26.8, 26.6, 13.3, 13.3, 13.4, 13.3, 13.5, 13.2, 53.3, 40, 26.7, 26.6, 26.9, 26.5, 26.7, 26.6, 13.4, 53.3, 26.6, 26.7, 26.8, 26.6, 26.7, 26.6, 13.3, 13.4, 13.3, 13.3, 66.7, 40, 26.7, 26.6, 26.7, 26.6, 40, 13.4, 66.6, 26.7, 26.7, 26.6, 26.7, 26.7, 26.7, 26.6, 13.3, 13.4, 13.3, 13.4, 66.6, 53.3, 40, 26.7, 26.6, 26.7, 26.7, 13.3, 13.4, 66.7, 39.9, 26.7, 26.7, 26.6, 26.7, 26.7, 26.7, 13.3, 13.2, 13.4, 13.3, 13.3, 13.5, 39.9, 26.6, 26.7, 26.7, 26.9, 26.5, 26.7, 26.5, 26.7, 40, 13.4, 13.3, 13.3, 40, 26.7, 26.7, 26.6, 26.7, 26.7, 26.6, 26.7, 40, 26.7, 26.6, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 26.6, 13.3, 26.8, 13.3, 13.3, 26.7, 39.9, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.5, 13.2, 13.4, 13.4],
+        [39.9, 40, 26.7, 40.2, 39.8, 26.7, 40.1, 26.5, 26.7, 53.3, 26.7, 13.3, 40, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.5, 13.1, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.5, 13.2, 13.3, 13.4, 13.5, 13.3, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.2, 13.5, 13.2, 13.3, 13.5, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.4, 13.2, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.2, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.5, 13.1, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.5, 13.2, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.5, 13.2, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.6, 13.1, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.5, 13.2, 13.3, 13.3, 13.4, 39.9, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.7, 13, 13.4, 13.2, 13.4, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.5, 39.7, 80, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2]
+      ],
+      "noSelection": {
+        "frame": {
+          "code": "T06",
+          "ms": 6386.4,
+          "frames": 272,
+          "p95": 40,
+          "peak": 66.5,
+          "gaps": 4,
+          "blank": 0,
+          "deltas": [13.2, 13.4, 13.4, 13.2, 40, 26.7, 26.7, 26.7, 26.6, 26.6, 26.7, 26.7, 26.6, 26.8, 26.7, 26.5, 26.7, 26.7, 26.6, 26.7, 26.7, 26.7, 26.6, 26.7, 26.7, 26.6, 26.8, 26.6, 26.6, 26.7, 26.7, 26.6, 26.7, 26.6, 26.7, 26.7, 26.7, 26.6, 26.7, 40, 13.3, 13.6, 13.1, 40, 26.6, 26.7, 26.7, 26.7, 26.6, 26.7, 26.6, 26.7, 26.7, 13.3, 13.3, 13.5, 39.9, 26.6, 26.7, 26.7, 26.7, 26.6, 26.7, 13.3, 26.7, 13.3, 13.3, 13.4, 40, 26.6, 26.7, 26.7, 26.6, 26.7, 26.6, 53.4, 26.9, 13.1, 13.3, 40, 26.7, 26.7, 26.6, 26.7, 26.7, 26.6, 13.6, 13.1, 13.3, 13.4, 40, 26.6, 26.6, 26.8, 26.6, 27, 26.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 53.3, 26.6, 26.7, 26.7, 26.6, 26.7, 26.6, 13.4, 13.3, 40, 26.7, 26.7, 26.6, 26.7, 26.7, 26.6, 26.7, 13.4, 13.3, 13.3, 13.3, 40, 26.7, 26.6, 26.7, 26.7, 26.6, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 40, 26.6, 26.7, 26.8, 26.6, 26.7, 26.7, 13.3, 13.3, 13.4, 13.3, 39.9, 26.7, 26.7, 26.6, 26.7, 26.7, 26.7, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 40, 26.6, 26.7, 26.6, 26.8, 26.6, 26.6, 26.8, 13.3, 13.3, 53.8, 26.2, 26.7, 26.6, 26.7, 26.7, 26.6, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 40, 26.6, 26.7, 26.7, 26.7, 26.6, 26.7, 26.7, 13.3, 13.4, 13.2, 13.4, 40, 26.7, 13.2, 26.8, 26.6, 26.7, 26.6, 26.8, 26.6, 26.6, 13.4, 13.5, 66.5, 26.6, 26.7, 26.7, 26.7, 26.6, 26.7, 26.7, 39.9, 13.4, 13.3, 13.3, 40, 26.7, 26.7, 26.6, 26.6, 26.7, 26.8, 26.6, 26.6, 26.7, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 40, 26.6, 26.7, 26.7, 26.6, 26.6, 26.7, 26.7, 13.3, 13.4, 26.7, 26.8, 26.4, 13.4, 13.4, 39.9, 13.3, 13.3, 13.4, 13.3, 26.7, 13.3, 26.7, 40.1, 26.5, 13.4, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4],
+          "viewportSamples": 34,
+          "emptySamples": 0,
+          "placeholderOnly": 1
+        },
+        "top": [131750, 3300008, 784],
+        "stats": {
+          "jsMiB": 112.3,
+          "nodes": 670,
+          "media": 0,
+          "canvas": 0,
+          "files": 40,
+          "images": 37,
+          "longTasks": 6,
+          "worst": 239,
+          "interrupted": 0,
+          "requests": 1409,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [101, 3669975],
+            "catalog": [1, 3644],
+            "thumb": [127, 1139994],
+            "medium": [1155, 25933814],
+            "selections": [1, 2413335],
+            "changes": [21, 2331],
+            "preview": [1, 349146]
+          },
+          "foreground": true,
+          "dpr": 1,
+          "viewport": [1586, 992]
+        },
+        "metrics": [
+          {
+            "Timestamp": 1804934.072473,
+            "Frames": 2,
+            "JSEventListeners": 1845,
+            "Nodes": 1911,
+            "LayoutCount": 1781,
+            "RecalcStyleCount": 4230,
+            "LayoutDuration": 0.859337,
+            "RecalcStyleDuration": 2.428676,
+            "ScriptDuration": 5.306538,
+            "TaskDuration": 20.311978,
+            "JSHeapUsedSize": 70846348
+          },
+          {
+            "Timestamp": 1804940.728606,
+            "Frames": 2,
+            "JSEventListeners": 11068,
+            "Nodes": 11306,
+            "LayoutCount": 2484,
+            "RecalcStyleCount": 4938,
+            "LayoutDuration": 1.233674,
+            "RecalcStyleDuration": 3.078413,
+            "ScriptDuration": 7.605316,
+            "TaskDuration": 26.042175,
+            "JSHeapUsedSize": 93518656
+          }
+        ]
+      },
+      "final": {
+        "Timestamp": 1804958.647081,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1887,
+        "LayoutObjects": 973,
+        "Nodes": 2894,
+        "Resources": 101,
+        "JSHeapUsedSize": 73276248,
+        "JSHeapTotalSize": 88481792
+      }
+    },
+    "large-fifty": {
+      "n": 50000,
+      "pos": [0, 3300008, 784],
+      "first": {
+        "Timestamp": 1805440.950898,
+        "Documents": 5,
+        "Frames": 3,
+        "JSEventListeners": 2065,
+        "LayoutObjects": 1014,
+        "Nodes": 1114,
+        "Resources": 56,
+        "JSHeapUsedSize": 76028092,
+        "JSHeapTotalSize": 94793728
+      },
+      "links": [
+        {
+          "k": 48000,
+          "target": 48000,
+          "count": "48000/50000",
+          "media": [true, 0, 4],
+          "focus": true,
+          "ordinal": 48000,
+          "top": 3167484,
+          "delta": 0,
+          "samples": [
+            {
+              "code": "T09",
+              "ms": 1074.5,
+              "preview": 1061.8,
+              "pages": 2,
+              "metaBytes": 150044,
+              "requests": 14
+            }
+          ],
+          "leave": {
+            "code": "T13",
+            "ms": 65,
+            "focus": true,
+            "saved": true,
+            "requests": 0
+          },
+          "pages": [2, 150044]
+        }
+      ],
+      "frozen": {
+        "Timestamp": 1805442.113021,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1786,
+        "LayoutObjects": 821,
+        "Nodes": 958,
+        "Resources": 25,
+        "JSHeapUsedSize": 64251800,
+        "JSHeapTotalSize": 116273152
+      },
+      "select": {
+        "code": "T10",
+        "ms": 566.7,
+        "n": 50000,
+        "requests": 1
+      },
+      "limit": {
+        "counts": {},
+        "skipped": 0,
+        "truncated": false,
+        "verified": true,
+        "rows": 0,
+        "bodies": 0
+      },
+      "excluded": 49997,
+      "width": [775, 775],
+      "scroll": [
+        {
+          "k": 48000,
+          "b": [3167476, 3300008, 782],
+          "info": ["true", 403],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1805457.244594,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2710,
+            "LayoutObjects": 11981,
+            "Nodes": 3768,
+            "Resources": 68,
+            "JSHeapUsedSize": 86704188,
+            "JSHeapTotalSize": 139821056
+          },
+          "pages": [1, 6],
+          "entries": 23,
+          "cost": 18162736,
+          "cancelled": 11,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [32, 1422816],
+            "catalog": [1, 3644],
+            "thumb": [10, 104274],
+            "medium": [22, 502560],
+            "selections": [1, 2413335],
+            "changes": [5, 555],
+            "preview": [1, 349146]
+          },
+          "lt": 6,
+          "worst": 236
+        },
+        {
+          "k": 50000,
+          "b": [3299226, 3300008, 782],
+          "info": ["true", 653],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1805468.101625,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 10238,
+            "LayoutObjects": 11784,
+            "Nodes": 9393,
+            "Resources": 75,
+            "JSHeapUsedSize": 99374048,
+            "JSHeapTotalSize": 151339008
+          },
+          "pages": [1, 6],
+          "entries": 36,
+          "cost": 29516348,
+          "cancelled": 26,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [51, 2848000],
+            "catalog": [1, 3644],
+            "thumb": [12, 123428],
+            "medium": [35, 817594],
+            "selections": [1, 2413335],
+            "changes": [7, 777],
+            "preview": [1, 349146]
+          },
+          "lt": 6,
+          "worst": 236
+        },
+        {
+          "k": 1,
+          "b": [0, 3300008, 782],
+          "info": ["true", 143],
+          "painted": [12, 10, 2],
+          "a": {
+            "Timestamp": 1805485.30132,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 1931,
+            "LayoutObjects": 13080,
+            "Nodes": 1738,
+            "Resources": 70,
+            "JSHeapUsedSize": 98782452,
+            "JSHeapTotalSize": 150028288
+          },
+          "pages": [1, 6],
+          "entries": 36,
+          "cost": 29516348,
+          "cancelled": 36,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [78, 3072431],
+            "catalog": [1, 3644],
+            "thumb": [12, 123428],
+            "medium": [41, 960836],
+            "selections": [1, 2413335],
+            "changes": [13, 1443],
+            "preview": [1, 349146]
+          },
+          "lt": 6,
+          "worst": 236
+        }
+      ],
+      "selected": ["true", "false", "false", "false", "true", "true"],
+      "fastFrames": [
+        {
+          "code": "T06",
+          "ms": 6359.8,
+          "frames": 436,
+          "p95": 26.7,
+          "peak": 53.4,
+          "gaps": 2,
+          "blank": 0,
+          "viewportSamples": 54,
+          "emptySamples": 0,
+          "placeholderOnly": 52,
+          "over20": 28,
+          "median": 13.3
+        },
+        {
+          "code": "T06",
+          "ms": 6359.8,
+          "frames": 411,
+          "p95": 26.8,
+          "peak": 80,
+          "gaps": 2,
+          "blank": 0,
+          "viewportSamples": 51,
+          "emptySamples": 0,
+          "placeholderOnly": 2,
+          "over20": 43,
+          "median": 13.3
+        },
+        {
+          "code": "T06",
+          "ms": 6373,
+          "frames": 448,
+          "p95": 26.6,
+          "peak": 53.3,
+          "gaps": 1,
+          "blank": 0,
+          "viewportSamples": 56,
+          "emptySamples": 0,
+          "placeholderOnly": 52,
+          "over20": 25,
+          "median": 13.3
+        }
+      ],
+      "traces": [
+        [40, 40, 26.6, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 40, 26.7, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 26.7, 26.6, 26.7, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 26.6, 53.4, 26.7, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 40, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 26.6, 40, 26.7, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.3, 13.5, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3, 13.5, 13.3, 13.3, 26.7, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.3, 13.2, 13.4, 13.3, 13.4, 13.3, 13.5, 13.2, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.2, 13.5, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.2, 13.3, 13.4, 13.3, 13.6, 13, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.5, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.3, 13.3, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 26.6, 13.4, 13.2, 13.4, 13.4, 13.4, 13.2, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 26.7, 40, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 26.7, 39.9, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 40, 53.3, 13.3, 13.3, 13.5, 13.2, 26.8, 13.3, 13.3, 40, 26.7, 26.6, 26.7, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4],
+        [26.6, 40, 13.5, 13.2, 13.3, 13.4, 13.3, 13.4, 13.2, 13.7, 13, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.4, 13.2, 40, 26.7, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 26.7, 13.2, 13.5, 13.4, 13.2, 13.4, 13.3, 13.4, 39.9, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.5, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 40, 26.7, 13.3, 13.3, 13.4, 27.1, 12.9, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 40, 26.7, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 40.1, 26.6, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 40, 26.7, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.3, 40.1, 26.6, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 39.9, 26.7, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 26.5, 13.4, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 39.9, 26.7, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 26.7, 13.3, 53.3, 80, 26.7, 26.7, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 39.9, 26.8, 13.3, 13.2, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 26.7, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 39.9, 13.4, 13.4, 26.6, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 40, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.5, 13.3, 40, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.5, 13.5, 13, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 39.9, 26.8, 13.3, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 40, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 26.7, 26.6, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 26.6, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 40.1, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 26.7, 26.7, 13.3, 13.4, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.4, 13.3, 13.5, 13.1, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4],
+        [26.6, 26.7, 26.6, 26.7, 26.7, 26.7, 26.6, 26.8, 26.6, 26.6, 26.7, 26.7, 26.7, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 26.7, 53.3, 13.4, 13.3, 13.3, 13.4, 13.5, 13.2, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.6, 13.1, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 40, 13.3, 13.3, 40, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.4, 13.3, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 26.9, 13.1, 13.4, 13.3, 13.2, 13.4, 13.5, 13.2, 13.4, 13.7, 12.9, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.2, 13.5, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.2, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.2, 13.3, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.2, 13.5, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.6, 13.1, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.7, 12.8, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.2, 13.5, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.4, 13.3, 13.4, 13.3, 13.2, 13.5, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.2, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 26.6, 26.6, 26.7, 26.6, 13.5, 13.2, 13.4, 26.7, 40.1, 26.5, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3]
+      ],
+      "search": {
+        "total": 515,
+        "first": true,
+        "rendered": 24,
+        "r": {
+          "code": "T04",
+          "ms": 394.6,
+          "visible": 12,
+          "loaded": 9,
+          "images": 10,
+          "requests": 11
+        }
+      },
+      "global": [515, 24, true],
+      "final": {
+        "Timestamp": 1805508.122592,
+        "Documents": 10,
+        "Frames": 6,
+        "JSEventListeners": 2975,
+        "LayoutObjects": 1319,
+        "Nodes": 2880,
+        "Resources": 167,
+        "JSHeapUsedSize": 112691604,
+        "JSHeapTotalSize": 158339072
+      }
+    },
+    "large-hundred": {
+      "n": 100000,
+      "pos": [0, 6600008, 784],
+      "first": {
+        "Timestamp": 1805547.449954,
+        "Documents": 5,
+        "Frames": 3,
+        "JSEventListeners": 2088,
+        "LayoutObjects": 1014,
+        "Nodes": 1221,
+        "Resources": 55,
+        "JSHeapUsedSize": 66757724,
+        "JSHeapTotalSize": 95055872
+      },
+      "links": [
+        {
+          "k": 99900,
+          "target": 99900,
+          "count": "99900/100000",
+          "media": [true, 0, 4],
+          "focus": true,
+          "ordinal": 99900,
+          "top": 6592884,
+          "delta": 0,
+          "samples": [
+            {
+              "code": "T09",
+              "ms": 1068.3,
+              "preview": 1059.6,
+              "pages": 2,
+              "metaBytes": 150042,
+              "requests": 14
+            }
+          ],
+          "leave": {
+            "code": "T13",
+            "ms": 67.3,
+            "focus": true,
+            "saved": true,
+            "requests": 0
+          },
+          "pages": [2, 150042]
+        }
+      ],
+      "frozen": {
+        "Timestamp": 1805549.022238,
+        "Documents": 5,
+        "Frames": 3,
+        "JSEventListeners": 2343,
+        "LayoutObjects": 1187,
+        "Nodes": 1388,
+        "Resources": 56,
+        "JSHeapUsedSize": 103230624,
+        "JSHeapTotalSize": 140349440
+      },
+      "select": {
+        "code": "T10",
+        "ms": 1091.2,
+        "n": 100000,
+        "requests": 1
+      },
+      "limit": {
+        "counts": {
+          "changes": 1
+        },
+        "skipped": 0,
+        "truncated": false,
+        "verified": true,
+        "rows": 0,
+        "bodies": 0
+      },
+      "excluded": 99997,
+      "width": [781, 781],
+      "scroll": [
+        {
+          "k": 99900,
+          "b": [6592876, 6600008, 782],
+          "info": ["true", 403],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1805564.272955,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 1854,
+            "LayoutObjects": 998,
+            "Nodes": 1559,
+            "Resources": 37,
+            "JSHeapUsedSize": 79470744,
+            "JSHeapTotalSize": 152416256
+          },
+          "pages": [1, 3],
+          "entries": 21,
+          "cost": 17618151,
+          "cancelled": 14,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [16, 224526],
+            "catalog": [1, 3651],
+            "thumb": [7, 68845],
+            "medium": [23, 502819],
+            "selections": [1, 4815254],
+            "changes": [6, 672],
+            "preview": [1, 349146]
+          },
+          "lt": 9,
+          "worst": 280
+        },
+        {
+          "k": 100000,
+          "b": [6599226, 6600008, 782],
+          "info": ["true", 653],
+          "painted": [12, 11, 1],
+          "a": {
+            "Timestamp": 1805575.475534,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 3862,
+            "LayoutObjects": 2273,
+            "Nodes": 2597,
+            "Resources": 203,
+            "JSHeapUsedSize": 101148884,
+            "JSHeapTotalSize": 152584192
+          },
+          "pages": [1, 3],
+          "entries": 78,
+          "cost": 66530341,
+          "cancelled": 14,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [16, 224526],
+            "catalog": [1, 3651],
+            "thumb": [21, 202601],
+            "medium": [90, 2148821],
+            "selections": [1, 4815254],
+            "changes": [10, 1120],
+            "preview": [1, 349146]
+          },
+          "lt": 9,
+          "worst": 280
+        },
+        {
+          "k": 1,
+          "b": [0, 6600008, 782],
+          "info": ["true", 143],
+          "painted": [12, 10, 2],
+          "a": {
+            "Timestamp": 1805590.933259,
+            "Documents": 3,
+            "Frames": 2,
+            "JSEventListeners": 2068,
+            "LayoutObjects": 9522,
+            "Nodes": 2805,
+            "Resources": 142,
+            "JSHeapUsedSize": 100070384,
+            "JSHeapTotalSize": 153464832
+          },
+          "pages": [1, 3],
+          "entries": 79,
+          "cost": 66626453,
+          "cancelled": 14,
+          "running": 0,
+          "counters": {
+            "me": [1, 28],
+            "other": [1, 286],
+            "pages": [34, 224526],
+            "catalog": [1, 3651],
+            "thumb": [23, 223333],
+            "medium": [96, 2276893],
+            "selections": [1, 4815254],
+            "changes": [16, 1792],
+            "preview": [1, 349146]
+          },
+          "lt": 10,
+          "worst": 280
+        }
+      ],
+      "selected": ["true", "false", "false", "false", "true", "true"],
+      "fastFrames": [
+        {
+          "code": "T06",
+          "ms": 6359.8,
+          "frames": 466,
+          "p95": 13.5,
+          "peak": 53.4,
+          "gaps": 1,
+          "blank": 0,
+          "viewportSamples": 58,
+          "emptySamples": 0,
+          "placeholderOnly": 56,
+          "over20": 7,
+          "median": 13.3
+        },
+        {
+          "code": "T06",
+          "ms": 6359.8,
+          "frames": 450,
+          "p95": 26.6,
+          "peak": 26.8,
+          "gaps": 0,
+          "blank": 0,
+          "viewportSamples": 56,
+          "emptySamples": 0,
+          "placeholderOnly": 0,
+          "over20": 27,
+          "median": 13.3
+        },
+        {
+          "code": "T06",
+          "ms": 6359.7,
+          "frames": 452,
+          "p95": 13.5,
+          "peak": 146.6,
+          "gaps": 2,
+          "blank": 0,
+          "viewportSamples": 56,
+          "emptySamples": 0,
+          "placeholderOnly": 54,
+          "over20": 7,
+          "median": 13.3
+        }
+      ],
+      "traces": [
+        [40, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.2, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.6, 13.1, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.4, 13.2, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.6, 13.1, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.5, 13.3, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.5, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.2, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.2, 13.5, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.5, 13.3, 13.2, 13.3, 13.4, 13.5, 13.2, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.1, 13.5, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 26.8, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 40, 53.4, 26.6, 13.4, 26.6, 13.3, 13.5, 13.3, 13.2, 13.4, 26.6, 13.4, 13.3, 13.4, 13.3, 13.3],
+        [26.7, 13.4, 13.1, 13.5, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.5, 13.2, 13.6, 13.1, 13.3, 26.7, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 26.7, 13.3, 13.3, 13.6, 13, 13.4, 26.7, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 26.6, 13.5, 13.2, 13.4, 13.3, 26.6, 13.3, 13.4, 13.4, 13.3, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 26.6, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.2, 13.5, 13.3, 13.3, 13.4, 13.3, 13.4, 13.2, 13.4, 26.7, 13.3, 13.4, 13.3, 13.3, 13.3, 26.7, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.5, 13.1, 13.4, 13.4, 13.3, 13.3, 13.3, 26.7, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.2, 13.5, 26.6, 13.3, 13.4, 13.3, 13.4, 13.3, 13.2, 13.5, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 26.7, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 26.6, 13.3, 13.5, 13.2, 26.7, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 26.8, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.5, 13.1, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.6, 13.1, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 13.3, 26.7, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 26.7, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 26.7, 13.3, 13.3, 13.3, 26.6, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.5, 13.4, 26.7, 13.1, 13.4, 13.4, 13.3, 13.4, 26.7, 13.2, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 26.5, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 26.6, 13.3, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 26.8, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 26.6, 13.4, 13.3, 13.4, 13.2, 13.5, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.5, 13.3, 13.2, 13.4, 26.7, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.3, 26.7, 13.4, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.5, 13.3, 13.2, 13.4, 13.3, 13.4, 13.2, 13.5, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3],
+        [26.6, 26.7, 13.3, 13.3, 26.7, 13.4, 13.3, 13.4, 13.3, 13.2, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.2, 13.5, 13.2, 13.5, 13.3, 13.3, 13.2, 13.5, 13.2, 13.3, 13.4, 13.4, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.5, 13.2, 13.4, 13.2, 13.5, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.5, 13.1, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.5, 13.1, 13.5, 13.2, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.5, 13.2, 13.3, 13.5, 13.2, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 146.5, 13.5, 13.3, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.5, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.5, 13.2, 13.3, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.4, 13.1, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.5, 13.3, 13.2, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.4, 13.3, 13.4, 13.2, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.3, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.4, 13.5, 13.1, 13.3, 13.4, 13.3, 13.3, 13.4, 13.3, 13.3, 13.3, 13.4, 13.3, 13.3, 13.4, 13.4, 13.3, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.4, 13.2, 13.4, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.3, 13.3, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 13.4, 13.3, 13.4, 13.3, 13.4, 13.3, 13.3, 13.4, 13.2, 26.7, 26.7, 13.3, 13.4, 13.4, 13.2, 13.3, 13.4, 13.3, 13.4, 13.3, 146.6, 13.4, 13.3, 13.5, 13.2, 13.3, 13.3, 13.4]
+      ],
+      "search": {
+        "total": 1030,
+        "first": true,
+        "rendered": 24,
+        "r": {
+          "code": "T04",
+          "ms": 619,
+          "visible": 12,
+          "loaded": 9,
+          "images": 10,
+          "requests": 11
+        }
+      },
+      "global": [1030, 24, true],
+      "final": {
+        "Timestamp": 1805614.250533,
+        "Documents": 10,
+        "Frames": 6,
+        "JSEventListeners": 3058,
+        "LayoutObjects": 1305,
+        "Nodes": 3022,
+        "Resources": 194,
+        "JSHeapUsedSize": 120307552,
+        "JSHeapTotalSize": 155353088
+      }
+    }
+  }
+}

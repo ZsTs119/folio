@@ -1,0 +1,120 @@
+{
+  "profile": "batch10000",
+  "folder": 107,
+  "test": "Designated Chrome bench4, API bench3 uploads, local worker, benchadmin synthetic changes only",
+  "clock": "same host epoch ms, post-finish response vs first observer frame",
+  "confirmed": [
+    [
+      [1, 1797369991591],
+      [5, 1797369991703]
+    ],
+    [
+      [6, 1797370012093],
+      [12, 1797370012250]
+    ],
+    [
+      [13, 1797370094829],
+      [14, 1797370094855]
+    ]
+  ],
+  "observed": [
+    [1797369994003, 5],
+    [1797370014153, 12]
+  ],
+  "msAfterLastReceipt": [2300, 1903],
+  "beforeAndAfter": {
+    "viewport": [1586, 992],
+    "scroll": 9758,
+    "coordinates": [
+      [269, 153],
+      [993, 417]
+    ],
+    "selected": 8,
+    "sameIds": true,
+    "sameFocus": true,
+    "total": 500,
+    "noticeHeight": 38,
+    "quantity": 1
+  },
+  "previewHeld": true,
+  "settingsHeld": true,
+  "widthOverflow": [
+    [320, 568, 0],
+    [390, 844, 0],
+    [568, 320, 0],
+    [768, 1024, 0],
+    [1280, 720, 0]
+  ],
+  "minorCollision": "top check partly behind the compact notice",
+  "failed": {
+    "click": 1797370080650,
+    "observed": 1797370080678,
+    "actionMs": 33,
+    "scroll": 9265,
+    "total": 500,
+    "selected": 8
+  },
+  "retry": {
+    "click": 1797370100177,
+    "observed": 1797370100232,
+    "actionMs": 57,
+    "pending": 2,
+    "total": 512,
+    "selected": 8,
+    "sameIds": true,
+    "focusOrdinal": 11,
+    "accepted": [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+  },
+  "withdraw": {
+    "at": 1797370175136,
+    "observed": 1797370176489,
+    "ms": 1353,
+    "pending": 1,
+    "total": 512,
+    "frozen": 512
+  },
+  "finalAccept": {
+    "click": 1797370182814,
+    "observed": 1797370182870,
+    "actionMs": 58,
+    "total": 513,
+    "pending": 0,
+    "focusOrdinal": 12,
+    "frozen": 512,
+    "firstSelected": false
+  },
+  "edit": {
+    "ordinal": 11,
+    "remoteRevision": 2,
+    "conflictVisible": true,
+    "saveDisabled": true,
+    "mergedRevision": 3,
+    "fieldsVerified": 2
+  },
+  "restriction": {
+    "at": 1797370235847,
+    "originalDisabled": true,
+    "copyRemoved": true,
+    "restrictedPreview": true,
+    "source": 403,
+    "original": 403,
+    "ticket": 403
+  },
+  "removed": {
+    "at": 1797370265645,
+    "lookup": 404,
+    "previewClosed": true,
+    "oldNameCleared": true,
+    "oldReasonCleared": true,
+    "selected": 0,
+    "focusOrdinal": 12,
+    "total": 512
+  },
+  "inventoryChecked": {
+    "original": 10000,
+    "uploaded": 500,
+    "externalAdditions": 14,
+    "toTrash": 2,
+    "remaining": 10512
+  }
+}

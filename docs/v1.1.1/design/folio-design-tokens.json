@@ -1,0 +1,175 @@
+{
+  "version": "1.1.1",
+  "anchor": "web/src/global.css",
+  "units": "CSS px",
+  "primitive": {
+    "light": {
+      "canvas": "#fefefe",
+      "panel": "#ffffff",
+      "ink": "#1d1d1f",
+      "secondary": "#66676d",
+      "tint": "#f6f6f8",
+      "rule": "#12141c1a",
+      "glass": "#fafafce8",
+      "select": "#e5efff",
+      "action": "#0069d9",
+      "ring": "#2989f8",
+      "danger": "#c33c34",
+      "shadow": "#10141923"
+    },
+    "dark": {
+      "canvas": "#151618",
+      "panel": "#202124",
+      "ink": "#f4f4f5",
+      "secondary": "#b8b8bb",
+      "tint": "#222327",
+      "rule": "#ffffff24",
+      "glass": "#2a2b2eea",
+      "select": "#1c426b",
+      "action": "#65adff",
+      "ring": "#59a9ff",
+      "danger": "#ff847b",
+      "shadow": "#0000005c"
+    }
+  },
+  "semantic": {
+    "surface.base": "canvas",
+    "surface.floating": "glass",
+    "surface.skeleton": "tint",
+    "surface.inspector": "panel",
+    "border.hairline": "rule",
+    "text.primary": "ink",
+    "text.supporting": "secondary",
+    "action.primary": "action",
+    "status.error": "danger",
+    "selection.fill": "select",
+    "selection.focus": "ring",
+    "elevation.ambient": "shadow"
+  },
+  "css": {
+    "canvas": "--bg",
+    "panel": "--panel",
+    "ink": "--ink",
+    "secondary": "--sub",
+    "tint": "--tint",
+    "rule": "--line",
+    "glass": "--glass",
+    "select": "--select",
+    "action": "--blue",
+    "ring": "--ring",
+    "danger": "--warn",
+    "shadow": "--shadow"
+  },
+  "type": {
+    "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif",
+    "size": {
+      "note": 13,
+      "body": 15,
+      "name": 17,
+      "heading": 22
+    },
+    "line": 1.45,
+    "weight": [
+      400,
+      500,
+      600
+    ],
+    "letterSpacing": "-0.012em"
+  },
+  "space": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    16,
+    18,
+    24,
+    32
+  ],
+  "radius": {
+    "tip": 8,
+    "media": 11,
+    "menu": 16,
+    "surface": 24,
+    "pill": 999
+  },
+  "motion": {
+    "press": 80,
+    "hover": 120,
+    "image": 150,
+    "menu": 160,
+    "modal": 220,
+    "viewer": 280,
+    "theme": 300,
+    "hoverDelay": 500,
+    "scrubDelay": 450,
+    "intentTravelPx": 8,
+    "curve": "ease-out",
+    "reduced": "remove non-essential transitions, keep intent delays"
+  },
+  "elevation": {
+    "offsetY": 8,
+    "blur": 24,
+    "border": 1,
+    "backdrop": 18
+  },
+  "opacity": {
+    "disabled": 0.42,
+    "overlay": 0.78
+  },
+  "layer": [
+    "content",
+    "selection",
+    "notice",
+    "tooltip",
+    "menu",
+    "dialog"
+  ],
+  "icon": {
+    "small": 15,
+    "base": 20,
+    "stroke": 1.6,
+    "tapTarget": 44
+  },
+  "components": {
+    "tooltip": {
+      "bg": "surface.floating",
+      "text": "text.primary",
+      "radius": "tip",
+      "pad": [
+        7,
+        11
+      ],
+      "maxWidth": 360,
+      "gap": 8
+    },
+    "incoming": {
+      "bg": "surface.floating",
+      "text": "action.primary",
+      "radius": "pill",
+      "height": 38,
+      "gap": 8
+    },
+    "scrub": {
+      "text": "#ffffff",
+      "bg": "#151416b8",
+      "progress": 3,
+      "edge": 7
+    },
+    "thumb": {
+      "bg": "surface.skeleton",
+      "radius": "media",
+      "aspect": 1.196
+    },
+    "recovery": {
+      "label": "text.primary",
+      "action": "action.primary"
+    },
+    "selection": {
+      "ring": "selection.focus",
+      "gap": 2,
+      "width": 2
+    }
+  }
+}

@@ -162,7 +162,7 @@ function Organize({ time, manual }: DemoProps) {
               key={i}
               aria-pressed={picked}
               aria-label={'示例视频 ' + (i + 1) + '，' + name}
-              title={name}
+              data-tip={name}
               className={!manual && time < 60 + i * 135 ? 'faded' : ''}
               onClick={() => select(selected.map((v, k) => (i === k ? !v : v)))}
             >
@@ -649,7 +649,7 @@ function Share({ time, manual, interact, reduce }: DemoProps) {
         data-example-preview=""
         aria-expanded={preview}
         aria-label={preview ? '收起示例预览' : video ? '预览示例视频时间点' : '预览海岸灯塔示例图片'}
-        title={video ? '当前时间链接会保留这一秒' : '右键选择「复制站内链接」'}
+        data-tip={video ? '当前时间链接会保留这一秒' : '右键选择「复制站内链接」'}
         onClick={() => enlarge(!preview)}
         onContextMenu={(e) => {
           e.preventDefault()

@@ -136,6 +136,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request, _ user) error {
 	if e := s.Q.RemoveSession(r.Context(), sessionKey(r)); e != nil {
 		return e
 	}
+	s.views.forget(sessionKey(r))
 	s.setCookie(w, r, "", -1)
 	return ok(w, nil)
 }

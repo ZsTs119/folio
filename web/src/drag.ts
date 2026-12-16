@@ -1,10 +1,10 @@
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { changeItems } from './Collections'
-import { ext, run, locationPath, type Asset, type Folder } from './model'
+import { currentSession, ext, run, locationPath, type Picked, type Folder } from './model'
 import type { useLib } from './Workspace'
 
 type Library = ReturnType<typeof useLib>
-type Payload = { folder: Folder } | { assets: Asset[] }
+type Payload = { folder: Folder } | { assets: Picked[] }
 
 // Native drag events are used only for files coming from the OS. For library items,
 // track the pointer ourselves so that the target, count and cancellation stay in sync.
@@ -12,6 +12,8 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
   if (!e.isPrimary || e.button !== 0 || e.pointerType === 'touch' || s.mobile || s.trash) return
   if ((e.target as HTMLElement).closest('input,textarea,.disclosure')) return
   const { currentTarget: source, clientX: x, clientY: y, pointerId } = e
+  s.cancelMove.current?.()
+  const epoch = currentSession()
   const group = 'folder' in payload ? payload.folder : null
   const items = 'assets' in payload ? payload.assets : []
   let active = false
@@ -83,6 +85,7 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
     if (!active) {
       if (Math.hypot(ev.clientX - x, ev.clientY - y) < 6) return
       active = true
+      s.scrub.end()
       if (source.isConnected) source.setPointerCapture(pointerId)
       if (items.length) s.setIDs(items.map((f) => f.id))
       ghost = document.createElement('div')
@@ -113,7 +116,14 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
     lastEvent = ev
     if (!frame) frame = requestAnimationFrame(scroll)
   }
+  function cancel(restore = true) {
+    if (ctrl.signal.aborted) return
+    cleanup()
+    if (restore && active && items.length && epoch === currentSession())
+      s.selection.restore(s.selection.picks)
+  }
   function cleanup() {
+    if (s.cancelMove.current === cancel) s.cancelMove.current = undefined
     ctrl.abort()
     cancelAnimationFrame(frame)
     window.clearTimeout(timer)
@@ -132,9 +142,16 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
   }
   function finish(ev: PointerEvent) {
     if (ev.pointerId !== pointerId) return
+    if (epoch !== currentSession()) {
+      cancel(false)
+      return
+    }
     if (active) locate(ev)
+    if (!active || target === null) {
+      cancel()
+      return
+    }
     cleanup()
-    if (!active || target === null) return
     const [kind, id] = target.split(':')
     if (kind === 'trash' && s.admin) {
       s.ask(group ? { type: 'deleteFolder', folder: group } : { type: 'delete', items })
@@ -150,37 +167,24 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
     else if (kind === 'collection') {
       const collection = s.tree.collections.find((c) => c.id === id && c.edit)
       if (collection)
-        run(
-          changeItems(
-            collection,
-            'add',
-            items.map((a) => a.id),
-          ).then(() => s.guide.used('multi')),
-        )
+        run(changeItems(collection, 'add', items, '', s.retainUnfinished).then(() => s.guide.used('multi')))
     } else if (kind === 'sort') {
-      if (s.collection?.edit)
-        run(
-          changeItems(
-            s.collection,
-            'move',
-            items.map((a) => a.id),
-            id,
-          ),
-        )
+      if (s.collection?.edit) run(changeItems(s.collection, 'move', items, id, s.retainUnfinished))
     } else if (items.some((a) => a.folder !== target)) run(s.moveFiles(items, target))
   }
+  s.cancelMove.current = cancel
   window.addEventListener('pointermove', move, options)
   window.addEventListener('pointerup', finish, options)
-  window.addEventListener('pointercancel', cleanup, options)
+  window.addEventListener('pointercancel', () => cancel(), options)
   // A click moves focus between controls. Only leaving this window cancels a drag.
-  window.addEventListener('blur', cleanup, { signal: ctrl.signal })
+  window.addEventListener('blur', () => cancel(), { signal: ctrl.signal })
   window.addEventListener(
     'keydown',
     (ev) => {
       if (ev.key === 'Escape' && active) {
         ev.preventDefault()
         ev.stopImmediatePropagation()
-        cleanup()
+        cancel()
       }
     },
     options,

@@ -153,14 +153,15 @@ export function Directory({
             className="grow"
             disabled={k === omit}
             aria-pressed={k === id}
-            title={path(k)}
             onClick={() => {
               pick(k)
               expand((old) => [...new Set([...old, ...locationPath(folders, k).map((v) => v.id)])])
             }}
           >
             {k ? <Folder size={19} /> : <LayoutGrid size={19} />}
-            <span className="grow ellipsis">{q ? path(k) : f?.name || special(k)}</span>
+            <span className="grow ellipsis" data-full={path(k)}>
+              {q ? path(k) : f?.name || special(k)}
+            </span>
             {k === id && <Check size={18} />}
           </button>
         </div>
@@ -193,6 +194,7 @@ export function Directory({
         <input
           type="text"
           autoFocus
+          data-initial-focus
           placeholder="搜索文件夹"
           value={q}
           onChange={(e) => find(e.target.value)}
@@ -225,9 +227,7 @@ export function Directory({
         )}
       </div>
       <footer>
-        <div className="ellipsis muted" title={path(id)}>
-          {valid ? path(id) : '请选择其他位置'}
-        </div>
+        <div className="ellipsis muted">{valid ? path(id) : '请选择其他位置'}</div>
         {deep !== undefined && (
           <label className="row">
             <input type="checkbox" checked={sub} onChange={(e) => include(e.target.checked)} />
@@ -257,7 +257,7 @@ export function FolderSelect(p: DirectoryProps) {
         onClick={() => show(true)}
       >
         <Folder size={18} />
-        <span className="grow ellipsis" title={name}>
+        <span className="grow ellipsis" data-full={name}>
           {name}
         </span>
         <ChevronRight size={16} />

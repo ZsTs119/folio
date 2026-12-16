@@ -1,0 +1,2518 @@
+{
+  "flat1000": {
+    "folderStats": {
+      "ms": 12.485,
+      "read": 62,
+      "hit": 23,
+      "tmp": 0,
+      "ops": [
+        [
+          "Sort",
+          "",
+          8,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Recursive Union",
+          "",
+          23,
+          1,
+          "",
+          0
+        ],
+        [
+          "Sort",
+          "",
+          8,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          6,
+          1,
+          "",
+          0
+        ],
+        [
+          "Sort",
+          "",
+          6000,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          1000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          6,
+          1,
+          "",
+          0
+        ],
+        [
+          "Recursive Union",
+          "",
+          0,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "first": {
+      "ms": 4.787,
+      "read": 24,
+      "hit": 1206,
+      "tmp": 0,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          0
+        ],
+        [
+          "WindowAgg",
+          "",
+          100,
+          1,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          1000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          100,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          100,
+          "",
+          0
+        ]
+      ]
+    },
+    "last": {
+      "ms": 7.41,
+      "read": 21,
+      "hit": 6314,
+      "tmp": 0,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          0
+        ],
+        [
+          "WindowAgg",
+          "",
+          1000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          1000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          1000,
+          "",
+          0
+        ]
+      ]
+    },
+    "snapshot": {
+      "ms": 7.375,
+      "read": 0,
+      "hit": 6335,
+      "tmp": 0,
+      "ops": [
+        [
+          "WindowAgg",
+          "",
+          1000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          1000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          1000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          1000,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids": {
+      "ms": 0.41,
+      "read": 0,
+      "hit": 56,
+      "tmp": 0,
+      "ops": [
+        [
+          "Sort",
+          "",
+          1000,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          1000,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids_last": {
+      "ms": 0.365,
+      "read": 0,
+      "hit": 56,
+      "tmp": 0,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          0
+        ],
+        [
+          "Sort",
+          "",
+          1000,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          1000,
+          1,
+          "",
+          0
+        ]
+      ]
+    }
+  },
+  "flat10000": {
+    "folderStats": {
+      "ms": 109.347,
+      "read": 525,
+      "hit": 21,
+      "tmp": 989,
+      "ops": [
+        [
+          "Sort",
+          "",
+          8,
+          1,
+          "quicksort",
+          989
+        ],
+        [
+          "Recursive Union",
+          "",
+          23,
+          1,
+          "",
+          0
+        ],
+        [
+          "Hash Join",
+          "",
+          8,
+          1,
+          "",
+          989
+        ],
+        [
+          "Merge Join",
+          "",
+          8,
+          1,
+          "",
+          989
+        ],
+        [
+          "Sort",
+          "",
+          8,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          6,
+          1,
+          "",
+          989
+        ],
+        [
+          "Sort",
+          "",
+          60000,
+          1,
+          "external merge",
+          989
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          6,
+          1,
+          "",
+          0
+        ],
+        [
+          "Recursive Union",
+          "",
+          0,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "first": {
+      "ms": 42.114,
+      "read": 102,
+      "hit": 1627,
+      "tmp": 563,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          563
+        ],
+        [
+          "WindowAgg",
+          "",
+          100,
+          1,
+          "",
+          563
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          100,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          100,
+          "",
+          0
+        ]
+      ]
+    },
+    "last": {
+      "ms": 85.222,
+      "read": 117,
+      "hit": 50468,
+      "tmp": 563,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          563
+        ],
+        [
+          "WindowAgg",
+          "",
+          10000,
+          1,
+          "",
+          563
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          10000,
+          "",
+          0
+        ]
+      ]
+    },
+    "snapshot": {
+      "ms": 80.357,
+      "read": 0,
+      "hit": 50585,
+      "tmp": 563,
+      "ops": [
+        [
+          "WindowAgg",
+          "",
+          10000,
+          1,
+          "",
+          563
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          10000,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids": {
+      "ms": 4.151,
+      "read": 0,
+      "hit": 517,
+      "tmp": 0,
+      "ops": [
+        [
+          "Sort",
+          "",
+          10000,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids_last": {
+      "ms": 3.891,
+      "read": 0,
+      "hit": 517,
+      "tmp": 0,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          0
+        ],
+        [
+          "Sort",
+          "",
+          10000,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ]
+      ]
+    }
+  },
+  "tree10000": {
+    "folderStats": {
+      "ms": 380.126,
+      "read": 739,
+      "hit": 73729,
+      "tmp": 0,
+      "ops": [
+        [
+          "Sort",
+          "",
+          108,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Recursive Union",
+          "",
+          723,
+          1,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          106,
+          1,
+          "",
+          0
+        ],
+        [
+          "Sort",
+          "",
+          108,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Sort",
+          "",
+          723,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          97,
+          723,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          70000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          70000,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          70000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_variants",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          7,
+          1,
+          "",
+          0
+        ],
+        [
+          "Recursive Union",
+          "",
+          0,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "first": {
+      "ms": 41.671,
+      "read": 94,
+      "hit": 1635,
+      "tmp": 563,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          563
+        ],
+        [
+          "WindowAgg",
+          "",
+          100,
+          1,
+          "",
+          563
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          100,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          100,
+          "",
+          0
+        ]
+      ]
+    },
+    "last": {
+      "ms": 82.199,
+      "read": 117,
+      "hit": 50468,
+      "tmp": 563,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          563
+        ],
+        [
+          "WindowAgg",
+          "",
+          10000,
+          1,
+          "",
+          563
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          10000,
+          "",
+          0
+        ]
+      ]
+    },
+    "snapshot": {
+      "ms": 78.597,
+      "read": 0,
+      "hit": 50585,
+      "tmp": 563,
+      "ops": [
+        [
+          "WindowAgg",
+          "",
+          10000,
+          1,
+          "",
+          563
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          10000,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids": {
+      "ms": 4.356,
+      "read": 0,
+      "hit": 517,
+      "tmp": 0,
+      "ops": [
+        [
+          "Sort",
+          "",
+          10000,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids_last": {
+      "ms": 3.965,
+      "read": 0,
+      "hit": 517,
+      "tmp": 0,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          0
+        ],
+        [
+          "Sort",
+          "",
+          10000,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ]
+      ]
+    }
+  },
+  "media10000": {
+    "folderStats": {
+      "ms": 199.546,
+      "read": 0,
+      "hit": 180799,
+      "tmp": 1830,
+      "ops": [
+        [
+          "Sort",
+          "",
+          8,
+          1,
+          "quicksort",
+          1830
+        ],
+        [
+          "Recursive Union",
+          "",
+          23,
+          1,
+          "",
+          0
+        ],
+        [
+          "Hash Join",
+          "",
+          8,
+          1,
+          "",
+          1830
+        ],
+        [
+          "Merge Join",
+          "",
+          8,
+          1,
+          "",
+          1830
+        ],
+        [
+          "Sort",
+          "",
+          8,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          6,
+          1,
+          "",
+          1830
+        ],
+        [
+          "Sort",
+          "",
+          60000,
+          1,
+          "external merge",
+          1830
+        ],
+        [
+          "Nested Loop",
+          "",
+          60000,
+          1,
+          "",
+          841
+        ],
+        [
+          "Hash Join",
+          "",
+          60000,
+          1,
+          "",
+          841
+        ],
+        [
+          "Hash Join",
+          "",
+          60000,
+          1,
+          "",
+          841
+        ],
+        [
+          "Hash",
+          "",
+          60000,
+          1,
+          "",
+          711
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_variants",
+          1,
+          60000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          6,
+          1,
+          "",
+          0
+        ],
+        [
+          "Recursive Union",
+          "",
+          0,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "first": {
+      "ms": 50.339,
+      "read": 0,
+      "hit": 41124,
+      "tmp": 561,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          561
+        ],
+        [
+          "WindowAgg",
+          "",
+          100,
+          1,
+          "",
+          561
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_variants",
+          3,
+          100,
+          "",
+          0
+        ]
+      ]
+    },
+    "last": {
+      "ms": 83.236,
+      "read": 0,
+      "hit": 50793,
+      "tmp": 1131,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          1131
+        ],
+        [
+          "Result",
+          "",
+          10000,
+          1,
+          "",
+          1131
+        ],
+        [
+          "Sort",
+          "",
+          10000,
+          1,
+          "external merge",
+          1131
+        ],
+        [
+          "WindowAgg",
+          "",
+          10000,
+          1,
+          "",
+          561
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_variants",
+          3,
+          10000,
+          "",
+          0
+        ]
+      ]
+    },
+    "snapshot": {
+      "ms": 76.495,
+      "read": 0,
+      "hit": 50793,
+      "tmp": 1182,
+      "ops": [
+        [
+          "Sort",
+          "",
+          10000,
+          1,
+          "external merge",
+          1182
+        ],
+        [
+          "WindowAgg",
+          "",
+          10000,
+          1,
+          "",
+          561
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          10000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_variants",
+          3,
+          10000,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids": {
+      "ms": 4.082,
+      "read": 0,
+      "hit": 511,
+      "tmp": 0,
+      "ops": [
+        [
+          "Sort",
+          "",
+          10000,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids_last": {
+      "ms": 3.944,
+      "read": 0,
+      "hit": 511,
+      "tmp": 0,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          0
+        ],
+        [
+          "Sort",
+          "",
+          10000,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          10000,
+          1,
+          "",
+          0
+        ]
+      ]
+    }
+  },
+  "flat50000": {
+    "folderStats": {
+      "ms": 523.19,
+      "read": 2573,
+      "hit": 21,
+      "tmp": 4949,
+      "ops": [
+        [
+          "Sort",
+          "",
+          8,
+          1,
+          "quicksort",
+          4949
+        ],
+        [
+          "Recursive Union",
+          "",
+          23,
+          1,
+          "",
+          0
+        ],
+        [
+          "Hash Join",
+          "",
+          8,
+          1,
+          "",
+          4949
+        ],
+        [
+          "Merge Join",
+          "",
+          8,
+          1,
+          "",
+          4949
+        ],
+        [
+          "Sort",
+          "",
+          8,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          6,
+          1,
+          "",
+          4949
+        ],
+        [
+          "Sort",
+          "",
+          300000,
+          1,
+          "external merge",
+          4949
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          50000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          6,
+          1,
+          "",
+          0
+        ],
+        [
+          "Recursive Union",
+          "",
+          0,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "first": {
+      "ms": 151.051,
+      "read": 458,
+      "hit": 3923,
+      "tmp": 2813,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          2813
+        ],
+        [
+          "WindowAgg",
+          "",
+          100,
+          1,
+          "",
+          2813
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          50000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          100,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          100,
+          "",
+          0
+        ]
+      ]
+    },
+    "last": {
+      "ms": 381.989,
+      "read": 598,
+      "hit": 299939,
+      "tmp": 2813,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          2813
+        ],
+        [
+          "WindowAgg",
+          "",
+          50000,
+          1,
+          "",
+          2813
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          50000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          50000,
+          "",
+          0
+        ]
+      ]
+    },
+    "snapshot": {
+      "ms": 369.207,
+      "read": 0,
+      "hit": 300537,
+      "tmp": 2813,
+      "ops": [
+        [
+          "WindowAgg",
+          "",
+          50000,
+          1,
+          "",
+          2813
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          50000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          50000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          50000,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids": {
+      "ms": 53.338,
+      "read": 1194,
+      "hit": 9,
+      "tmp": 0,
+      "ops": [
+        [
+          "Index Only Scan",
+          "folio_assets",
+          50000,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids_last": {
+      "ms": 13.414,
+      "read": 0,
+      "hit": 1203,
+      "tmp": 0,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_assets",
+          50000,
+          1,
+          "",
+          0
+        ]
+      ]
+    }
+  },
+  "flat100000": {
+    "folderStats": {
+      "ms": 1152.133,
+      "read": 2524,
+      "hit": 2628,
+      "tmp": 23369,
+      "ops": [
+        [
+          "Sort",
+          "",
+          8,
+          1,
+          "quicksort",
+          23369
+        ],
+        [
+          "Recursive Union",
+          "",
+          23,
+          1,
+          "",
+          0
+        ],
+        [
+          "Hash Join",
+          "",
+          8,
+          1,
+          "",
+          23369
+        ],
+        [
+          "Merge Join",
+          "",
+          8,
+          1,
+          "",
+          23369
+        ],
+        [
+          "Sort",
+          "",
+          8,
+          1,
+          "quicksort",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          6,
+          1,
+          "",
+          23369
+        ],
+        [
+          "Sort",
+          "",
+          600000,
+          1,
+          "external merge",
+          19745
+        ],
+        [
+          "Seq Scan",
+          "folio_assets",
+          100000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          6,
+          1,
+          "",
+          0
+        ],
+        [
+          "Recursive Union",
+          "",
+          0,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "first": {
+      "ms": 325.362,
+      "read": 3294,
+      "hit": 4269,
+      "tmp": 5625,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          5625
+        ],
+        [
+          "WindowAgg",
+          "",
+          100,
+          1,
+          "",
+          5625
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          100000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          100,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          100,
+          "",
+          0
+        ]
+      ]
+    },
+    "last": {
+      "ms": 857.412,
+      "read": 4221,
+      "hit": 596248,
+      "tmp": 5625,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          5625
+        ],
+        [
+          "WindowAgg",
+          "",
+          100000,
+          1,
+          "",
+          5625
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          100000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          100000,
+          "",
+          0
+        ]
+      ]
+    },
+    "snapshot": {
+      "ms": 722.129,
+      "read": 0,
+      "hit": 600469,
+      "tmp": 5625,
+      "ops": [
+        [
+          "WindowAgg",
+          "",
+          100000,
+          1,
+          "",
+          5625
+        ],
+        [
+          "Index Scan",
+          "folio_assets",
+          100000,
+          1,
+          "",
+          0
+        ],
+        [
+          "Memoize",
+          "",
+          1,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Index Scan",
+          "folio_blobs",
+          1,
+          200,
+          "",
+          0
+        ],
+        [
+          "Seq Scan",
+          "folio_restrictions",
+          0,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_asset_tags",
+          1,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Aggregate",
+          "",
+          1,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Heap Scan",
+          "folio_asset_variants",
+          3,
+          100000,
+          "",
+          0
+        ],
+        [
+          "Bitmap Index Scan",
+          "",
+          3,
+          100000,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids": {
+      "ms": 129.849,
+      "read": 2384,
+      "hit": 9,
+      "tmp": 0,
+      "ops": [
+        [
+          "Index Only Scan",
+          "folio_assets",
+          100000,
+          1,
+          "",
+          0
+        ]
+      ]
+    },
+    "ids_last": {
+      "ms": 26.605,
+      "read": 0,
+      "hit": 2393,
+      "tmp": 0,
+      "ops": [
+        [
+          "Limit",
+          "",
+          100,
+          1,
+          "",
+          0
+        ],
+        [
+          "Index Only Scan",
+          "folio_assets",
+          100000,
+          1,
+          "",
+          0
+        ]
+      ]
+    }
+  }
+}

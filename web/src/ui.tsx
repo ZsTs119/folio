@@ -1,6 +1,15 @@
-import { useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
-import * as Pop from '@radix-ui/react-dropdown-menu'
+import {
+  useId,
+  useRef,
+  useState,
+  useContext,
+  useEffect,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+} from 'react'
+import { Modal, useDialogLayer } from './Modal'
+export { Modal } from './Modal'
+import * as Pop from '@radix-ui/react-menu'
 import { AnimatePresence, motion } from 'motion/react'
 import {
   Archive,
@@ -19,7 +28,9 @@ import {
   Video,
   X,
 } from 'lucide-react'
-import { API, ext, initials, statuses, url, useNotice, type Person, type Entry, type Status } from './model'
+import { MediaContext, PooledImage } from './PooledImage'
+import { thumbnailSize, versionOf, type Priority } from './mediaPool'
+import { API, ext, initials, statuses, useNotice, type Person, type Entry, type Status } from './model'
 
 export function Icon({
   title,
@@ -28,7 +39,7 @@ export function Icon({
   ...p
 }: ButtonHTMLAttributes<HTMLButtonElement> & { title: string }) {
   return (
-    <button title={title} aria-label={title} type="button" className={'icon ' + className} {...p}>
+    <button data-tip={title} aria-label={title} type="button" className={'icon ' + className} {...p}>
       {children}
     </button>
   )
@@ -48,43 +59,6 @@ export function Avatar({ person: p, size = 32, photo }: { person: Person; size?:
     >
       {source ? <img alt="" src={source} /> : <b>{initials(p.name)}</b>}
     </span>
-  )
-}
-export function Modal({
-  title,
-  children,
-  close,
-  className = '',
-}: {
-  title: string
-  children: ReactNode
-  close: () => void
-  className?: string
-}) {
-  const previous = useRef(document.activeElement)
-  return (
-    <Dialog.Root open onOpenChange={(v) => !v && close()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="shade" />
-        <Dialog.Content
-          onCloseAutoFocus={(e) => {
-            const node = previous.current
-            if (node instanceof HTMLElement && node.isConnected) {
-              e.preventDefault()
-              node.focus({ preventScroll: true })
-            }
-          }}
-          onEscapeKeyDown={(e) => {
-            if (e.isComposing || e.keyCode === 229) e.preventDefault()
-          }}
-          aria-describedby={undefined}
-          className={'surface modal ' + className}
-        >
-          <Dialog.Title className="sr">{title}</Dialog.Title>
-          {children}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
   )
 }
 export function Prompt({
@@ -152,15 +126,61 @@ export function Dropdown({
   label: string
   align?: 'start' | 'end' | 'center'
 }) {
+  const layer = useDialogLayer()
+  const [open, show] = useState(false)
+  const id = useId()
+  const button = useRef<HTMLButtonElement>(null)
+  const restore = useRef(true)
+  // A real element as the positioning reference can keep the entire
+  // workspace alive after logout. Supply its bounds and let React clear the
+  // only reference to the trigger on unmount.
+  const anchor = useRef({
+    getBoundingClientRect: () => button.current?.getBoundingClientRect() ?? new DOMRect(),
+  })
+  function toggle(value: boolean) {
+    if (value) restore.current = true
+    show(value)
+  }
   return (
-    <Pop.Root modal={false}>
-      <Pop.Trigger asChild>
-        <button type="button" aria-label={label} title={label} className="menu-trigger">
-          {trigger}
-        </button>
-      </Pop.Trigger>
-      <Pop.Portal>
-        <Pop.Content align={align} sideOffset={7} collisionPadding={12} className="menu surface">
+    <Pop.Root modal={false} open={open} onOpenChange={toggle}>
+      <Pop.Anchor virtualRef={anchor} />
+      <button
+        type="button"
+        aria-label={label}
+        className="menu-trigger"
+        ref={button}
+        aria-haspopup="menu"
+        aria-controls={open ? id : undefined}
+        aria-expanded={open}
+        data-state={open ? 'open' : 'closed'}
+        onClick={() => toggle(!open)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' && !e.nativeEvent.isComposing) {
+            e.preventDefault()
+            toggle(true)
+          }
+        }}
+      >
+        {trigger}
+      </button>
+      <Pop.Portal container={layer}>
+        <Pop.Content
+          id={id}
+          aria-label={label}
+          align={align}
+          sideOffset={7}
+          collisionPadding={12}
+          className="menu surface"
+          hideWhenDetached
+          onInteractOutside={(e) => {
+            if (e.target instanceof Node && button.current?.contains(e.target)) e.preventDefault()
+            else restore.current = false
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault()
+            if (restore.current && button.current?.isConnected) button.current.focus({ preventScroll: true })
+          }}
+        >
           {options.map(({ text, icon, red, on, do: act, disabled, line }, i) => (
             <div key={text + i}>
               {line && <Pop.Separator className="rule" />}
@@ -171,7 +191,7 @@ export function Dropdown({
                 onSelect={() => act?.()}
               >
                 {icon}
-                <span className="ellipsis" title={text}>
+                <span className="ellipsis" data-full={text}>
                   {text}
                 </span>
                 {on && <Check size={16} />}
@@ -220,10 +240,7 @@ export function StatusGlyph({ status }: { status: Status }) {
   const S = { none: Circle, candidate: Star, approved: CheckCircle2, retired: Archive, blocked: Ban }[status]
   return <S size={17} className={'status-' + status} aria-label={statuses[status]} />
 }
-export function FileThumb({ file, medium = false }: { file: Entry; medium?: boolean }) {
-  const kind = file.kind
-  const [failed, failedAt] = useState('')
-  const name = medium && file.variants?.includes('medium') ? 'medium' : 'thumb'
+function FallbackIcon({ kind, extension }: { kind: Entry['kind']; extension: string }) {
   const Glyph = {
     image: Photo,
     video: Video,
@@ -235,7 +252,38 @@ export function FileThumb({ file, medium = false }: { file: Entry; medium?: bool
     text: FileText,
     other: File,
   }[kind]
-  const href = url(file.id, name)
+  return (
+    <span className={'file-glyph ' + kind}>
+      <Glyph size="37%" strokeWidth={1.2} />
+      {kind !== 'folder' && <small>{extension}</small>}
+    </span>
+  )
+}
+export function FileThumb({
+  file,
+  medium = false,
+  box,
+  priority = 1,
+}: {
+  file: Entry
+  medium?: boolean
+  priority?: Priority
+  box?: { width: number; height: number; contain: boolean; dpr: number }
+}) {
+  const kind = file.kind
+  const [failed, failedAt] = useState('')
+  const name = box
+    ? thumbnailSize(file, box.width, box.height, box.contain, box.dpr)
+    : medium && file.variants?.includes('medium')
+      ? 'medium'
+      : 'thumb'
+  const stamp = versionOf(file)
+  const href = stamp + '/' + name
+  const pool = useContext(MediaContext)?.pool
+  useEffect(() => {
+    if (!pool || failed !== href) return
+    return pool.onRecovery(file.id, () => failedAt(''))
+  }, [pool, file.id, href, failed])
   if (
     failed !== href &&
     kind !== 'folder' &&
@@ -243,19 +291,14 @@ export function FileThumb({ file, medium = false }: { file: Entry; medium?: bool
     ['video', 'image', 'audio'].includes(kind)
   )
     return (
-      <img
+      <PooledImage
         className="thumb-img"
-        alt=""
-        draggable={false}
-        loading="lazy"
-        src={href}
-        onError={() => failedAt(href)}
+        id={file.id}
+        version={stamp}
+        variant={name}
+        priority={priority}
+        onFailure={() => failedAt(href)}
       />
     )
-  return (
-    <span className={'file-glyph ' + kind}>
-      <Glyph size="37%" strokeWidth={1.2} />
-      {kind !== 'folder' && <small>{ext(file.name)}</small>}
-    </span>
-  )
+  return <FallbackIcon kind={kind} extension={ext(file.name)} />
 }

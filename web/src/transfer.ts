@@ -9,10 +9,18 @@ import {
   type Draft,
   type Plan,
 } from './drafts'
-import { API, api, refresh, RequestError } from './model'
+import { API, api, currentSession, RequestError } from './model'
 
 export type Phase =
-  'waiting' | 'checking' | 'uploading' | 'paused' | 'failed' | 'finishing' | 'done' | 'conflict' | 'skipped'
+  | 'waiting'
+  | 'checking'
+  | 'uploading'
+  | 'paused'
+  | 'failed'
+  | 'finishing'
+  | 'done'
+  | 'conflict'
+  | 'skipped'
 export type Transport = '直传' | '中转' | '部分中转' | '断点续传' | '断点续传 · 中转' | '复用原件'
 interface Task {
   batch: string
@@ -20,7 +28,10 @@ interface Task {
   asset?: string
   revise?: boolean
   key: string
-  file: File
+  file?: File
+  name: string
+  bytes: number
+  mediaState?: 'queued' | 'failed' | 'ready' | 'gone'
   folder: string
   relative: string
   phase: Phase
@@ -31,7 +42,6 @@ interface Task {
   target?: string
   speed?: number
   transport?: Transport
-  preview?: string
   conflict?: 'same' | 'name'
   existingName?: string
   path?: string
@@ -58,6 +68,7 @@ interface Session {
   next?: string
   reused?: boolean
   asset?: string
+  folder?: string
   name?: string
 }
 export const transfers = create<TransferState>(() => ({
@@ -68,6 +79,14 @@ export const transfers = create<TransferState>(() => ({
 }))
 const state = transfers.getState
 const change = transfers.setState
+const confirmed = new Set<string>()
+export function justUploaded() {
+  return [...confirmed].slice(0, 1000)
+}
+export function acknowledged(ids: string[]) {
+  for (const id of ids) confirmed.delete(id)
+}
+
 let running = false
 let current: { key: string; cancel: AbortController } | null = null
 function update(t: Task, a: Partial<Task>) {
@@ -83,6 +102,8 @@ export function submitFiles(rows: { draft: Draft; plan: Plan }[]) {
       key: input.itemKey,
       batch: input.batchKey,
       file,
+      name: file.name,
+      bytes: file.size,
       folder: input.folder,
       relative: input.relative,
       hash: input.digest,
@@ -91,21 +112,19 @@ export function submitFiles(rows: { draft: Draft; plan: Plan }[]) {
       phase: 'waiting',
       id: draft.taskID,
       mode: draft.mode,
-      preview: file.type.startsWith('image/') && file.size < 15e6 ? URL.createObjectURL(file) : undefined,
     })
   }
   if (!tasks.length) return
-  const ids = tasks.map((t) => t.key)
-  updateRows(ids, (d) => ({ ...d, submitted: true }))
+  const ids = new Set(tasks.map((t) => t.key))
+  updateRows([...ids], (d) => ({ ...d, submitted: true }))
   change({
-    tasks: [...state().tasks.filter((t) => !ids.includes(t.key)), ...tasks],
+    tasks: [...state().tasks.filter((t) => !ids.has(t.key)), ...tasks],
     open: true,
     destination: null,
   })
   void pump()
 }
 export function revise(t: Task) {
-  if (t.preview) URL.revokeObjectURL(t.preview)
   change({ tasks: state().tasks.filter((d) => d.key !== t.key), open: false })
   repairDraft(t.key)
 }
@@ -192,12 +211,38 @@ function needsConfirmation(t: Task, result: Session) {
   change({ showConflicts: true })
   return true
 }
+function terminal(t: Task, phase: 'done' | 'skipped', result?: Session, transport?: Transport): Task {
+  const { key, batch, name, bytes, folder, relative } = t
+  return {
+    key,
+    batch,
+    name,
+    bytes,
+    folder: result?.folder ?? folder,
+    relative: result?.folder ? '' : relative,
+    phase,
+    percent: 100,
+    id: phase === 'skipped' ? t.id : undefined,
+    target: result?.name,
+    asset: result?.asset,
+    transport,
+  }
+}
+
+function finishTask(t: Task, result: Session, transport?: Transport) {
+  const receipt = terminal(t, 'done', result, transport)
+  if (result.asset) confirmed.add(result.asset)
+  removeDraft(t.key)
+  change({ tasks: state().tasks.map((item) => (item.key === t.key ? receipt : item)) })
+}
+
 async function transmit(t: Task, signal: AbortSignal) {
   const file = t.file
+  if (!file) throw Error('请重新选择原文件')
   update(t, { phase: 'checking', percent: 0, message: '', transport: undefined })
   const hash = t.hash || (await fileDigest(file, signal, (percent) => update(t, { percent })))
   signal.throwIfAborted()
-  update(t, { hash })
+  if (!t.hash) update(t, { hash })
   const start = await retry(
     () =>
       api<Session>(
@@ -219,15 +264,7 @@ async function transmit(t: Task, signal: AbortSignal) {
   signal.throwIfAborted()
   if (needsConfirmation(t, start)) return
   if (start.state === 'done') {
-    update(t, {
-      phase: 'done',
-      percent: 100,
-      target: start.name,
-      asset: start.asset,
-      transport: start.reused ? '复用原件' : undefined,
-    })
-    removeDraft(t.key)
-    refresh()
+    finishTask(t, start, start.reused ? '复用原件' : undefined)
     return
   }
   update(t, { id: start.id, phase: 'uploading', percent: 0 })
@@ -265,16 +302,33 @@ async function transmit(t: Task, signal: AbortSignal) {
           throw e
         signal.throwIfAborted()
         direct = false
+        // The PUT may have succeeded despite a lost response. Confirm the
+        // server's part list before switching to the relay.
+        const server = await retry(() => api<Session>(base, 'GET', undefined, signal), signal)
+        if (server.parts.includes(n)) {
+          complete += blob.size
+          rest.add(n)
+          continue
+        }
       }
     }
     if (!direct) {
-      await retry(() => put(API + base + '/parts/' + n, blob, false, signal, progress), signal)
+      let uncertain = false
+      await retry(async () => {
+        if (uncertain) {
+          const server = await api<Session>(base, 'GET', undefined, signal)
+          if (server.parts.includes(n)) return
+        }
+        uncertain = true
+        await put(API + base + '/parts/' + n, blob, false, signal, progress)
+      }, signal)
       relayCount++
     }
     complete += blob.size
   }
   update(t, { phase: 'finishing', percent: 100 })
   const result = await retry(() => api<Session>(base + '/finish', 'POST', undefined, signal), signal)
+  signal.throwIfAborted()
   if (needsConfirmation(t, result)) return
   // Report the acknowledged requests, never a configuration flag. After resuming,
   // parts from an older page have no trustworthy transport record.
@@ -287,15 +341,14 @@ async function transmit(t: Task, signal: AbortSignal) {
     : rest.size
       ? '断点续传'
       : '直传'
-  update(t, { phase: 'done', target: result.name, asset: result.asset, percent: 100, transport })
-  removeDraft(t.key)
-  refresh()
+  finishTask(t, result, transport)
 }
 async function pump() {
   if (running) return
   running = true
+  const session = currentSession()
   try {
-    while (true) {
+    while (session === currentSession()) {
       const skipped = state().tasks.find((x) => x.phase === 'skipped' && x.id)
       if (skipped) {
         update(skipped, { id: undefined })
@@ -321,6 +374,9 @@ async function pump() {
     }
   } finally {
     running = false
+    if (session === currentSession() && confirmed.size && typeof window !== 'undefined')
+      window.dispatchEvent(new Event('folio:transferred'))
+    if (session !== currentSession() && state().tasks.some((t) => t.phase === 'waiting')) void pump()
   }
 }
 export function pause(t: Task) {
@@ -335,27 +391,99 @@ export function clear(t: Task) {
   removeDraft(t.key)
   if (current?.key === t.key) current.cancel.abort()
   if (t.id && !['done', 'skipped'].includes(t.phase)) void api('/uploads/' + t.id, 'DELETE').catch(() => {})
-  if (t.preview) URL.revokeObjectURL(t.preview)
   change({ tasks: state().tasks.filter((v) => v.key !== t.key) })
 }
+export function clearCompleted() {
+  change({ tasks: state().tasks.filter((t) => t.phase !== 'done' && t.phase !== 'skipped') })
+}
+
 export function closeSession() {
+  confirmed.clear()
   leaveDrafts()
   current?.cancel.abort()
-  for (const t of state().tasks) {
-    if (t.preview) URL.revokeObjectURL(t.preview)
-  }
   change({ tasks: [], open: false, showConflicts: false, destination: null })
 }
 export function resolveConflicts(values: Record<string, string>) {
+  const decisions = new Map<string, 'keep' | 'number' | null>()
   const tasks = state().tasks.map((t) => {
     if (t.phase !== 'conflict') return t
     const v = values[t.key] || (t.conflict === 'same' ? 'skip' : 'keep')
     const mode = t.conflict === 'same' ? 'keep' : 'number'
-    if (v === 'skip') removeDraft(t.key)
-    else updateRows([t.key], (d) => ({ ...d, mode }))
-    return { ...t, phase: v === 'keep' ? 'waiting' : 'skipped', mode } as Task
+    decisions.set(t.key, v === 'keep' ? mode : null)
+    return v === 'keep'
+      ? { ...t, phase: 'waiting' as const, mode: mode as Task['mode'] }
+      : terminal(t, 'skipped')
+  })
+  updateRows([...decisions.keys()], (draft) => {
+    const mode = decisions.get(draft.input.itemKey)
+    return mode ? { ...draft, mode } : null
   })
   change({ tasks, showConflicts: false })
   void pump()
 }
 export type { Task }
+
+// While the workspace is visible one timer tracks only unresolved previews.
+// No task depends on a page still being resident. Terminal tasks leave the set.
+export function followPreviews() {
+  const owner = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let busy = false
+  let after = 0
+  const pending = (t: Task) => t.phase === 'done' && t.asset && (!t.mediaState || t.mediaState === 'queued')
+  function schedule() {
+    if (owner.signal.aborted || timer || busy || !state().tasks.some(pending)) return
+    timer = setTimeout(poll, 2500)
+  }
+  async function poll() {
+    timer = undefined
+    const active = [
+      ...new Set(
+        state()
+          .tasks.filter(pending)
+          .map((t) => t.asset!),
+      ),
+    ]
+    if (!active.length || owner.signal.aborted) return
+    // A slow first group must not starve later uploads.
+    after = after % active.length
+    const ids = active.slice(after, after + 500)
+    after += ids.length
+    busy = true
+    try {
+      const statuses = await api<Record<string, 'ready' | 'queued' | 'failed'>>(
+        '/uploads/states',
+        'POST',
+        { ids },
+        owner.signal,
+      )
+      if (owner.signal.aborted) return
+      const watched = new Set(ids)
+      const rows = state().tasks
+      const updated = rows.map((t) => {
+        if (!t.asset || !watched.has(t.asset) || !pending(t)) return t
+        const mediaState = statuses[t.asset] || ('gone' as const)
+        return t.mediaState === mediaState ? t : { ...t, mediaState }
+      })
+      if (updated.some((t, i) => t !== rows[i])) change({ tasks: updated })
+    } catch {
+      // A transient failure does not change the verified upload outcome.
+    } finally {
+      busy = false
+      schedule()
+    }
+  }
+  const off = transfers.subscribe(schedule)
+  schedule()
+  return () => {
+    off()
+    clearTimeout(timer)
+    owner.abort()
+  }
+}
+
+export async function retryTaskPreview(t: Task) {
+  if (t.mediaState !== 'failed' || !t.asset) return
+  await api('/assets/' + t.asset + '/preview', 'POST')
+  update(t, { mediaState: 'queued' })
+}

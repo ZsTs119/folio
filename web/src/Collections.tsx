@@ -29,29 +29,40 @@ import {
   url,
   save,
   recall,
+  type Picked,
   type Asset,
+  currentSession,
   type Collection,
 } from './model'
 import { Icon, Avatar, Modal, Prompt } from './ui'
 import { Segment } from './Choices'
 import { share } from './links'
+import { batches, submitRows } from './selection'
 
 export async function changeItems(
   c: Collection,
   action: 'add' | 'remove' | 'move',
-  ids: string[],
+  rows: Picked[],
   before = '',
+  remaining?: (rows: Picked[], done: number) => void,
 ) {
+  let completed = 0
   let revision = c.revision,
     total = 0
   try {
-    for (let i = 0; i < ids.length; i += 300) {
-      const result = await post<{ revision: number; count: number }>('/collections/' + c.id + '/items', {
-        revision,
-        ids: ids.slice(i, i + 300),
-        action,
-        before,
-      })
+    const epoch = currentSession()
+    for (const part of batches(rows)) {
+      if (epoch !== currentSession()) throw new DOMException('请求已取消', 'AbortError')
+      const result = await submitRows<{ revision: number; count: number }>(
+        '/collections/' + c.id + '/items',
+        part,
+        {
+          revision,
+          action,
+          before,
+        },
+      )
+      completed += part.length
       revision = result.revision
       total += result.count
     }
@@ -59,11 +70,16 @@ export async function changeItems(
       action === 'move'
         ? '选集顺序已更新'
         : action === 'add'
-          ? '已加入 ' + total + ' 项' + (total < ids.length ? '，已跳过重复项' : '')
+          ? '已加入 ' + total + ' 项' + (total < rows.length ? '，已跳过重复项' : '')
           : '已移出 ' + total + ' 个引用，原素材保留',
     )
   } catch (e) {
-    if (total) throw Error('已完成 ' + total + ' 项。' + (e as Error).message)
+    if (completed) {
+      remaining?.(rows, completed)
+      throw Error(
+        '已处理 ' + completed + ' 项，剩余 ' + (rows.length - completed) + ' 项。' + (e as Error).message,
+      )
+    }
     throw e
   } finally {
     refresh()
@@ -117,7 +133,6 @@ export function CollectionNav() {
                     <Context.Trigger asChild>
                       <button
                         data-move-target={c.edit ? 'collection:' + c.id : undefined}
-                        title={c.name}
                         className={
                           'nav-row collection-node ' +
                           (s.collection?.id === c.id && !s.filter.global ? 'current ' : '') +
@@ -207,7 +222,7 @@ export function CollectionDetails({ collection: c }: { collection: Collection })
               aria-label={'协作成员，共 ' + people.length + ' 人'}
             >
               {people.map((p) => (
-                <span key={p.id} title={p.name}>
+                <span key={p.id} data-tip={p.name}>
                   <Avatar person={p} size={39} />
                 </span>
               ))}
@@ -263,12 +278,11 @@ export function CollectionDetails({ collection: c }: { collection: Collection })
     </section>
   )
 }
-export function CollectionMenu({ rows, file }: { rows: Asset[]; file: Asset }) {
+export function CollectionMenu({ rows, file }: { rows: Picked[]; file: Asset }) {
   const s = useLib()
   const c = s.filter.global ? undefined : s.collection
-  const i = s.items.findIndex((x) => x.id === file.id)
+  const i = s.assets.index(file.id)
   const one = rows.length === 1
-  const ids = rows.map((a) => a.id)
   return (
     <>
       <Context.Item className="choice" onSelect={() => s.ask({ type: 'addCollection', items: rows })}>
@@ -295,16 +309,16 @@ export function CollectionMenu({ rows, file }: { rows: Asset[]; file: Asset }) {
             <>
               <Context.Item
                 className="choice"
-                disabled={i < 1}
-                onSelect={() => run(changeItems(c, 'move', ids, s.items[i - 1].id))}
+                disabled={i < 1 || !s.assets.at(i - 1)}
+                onSelect={() => run(changeItems(c, 'move', rows, s.assets.at(i - 1)!.id))}
               >
                 <ArrowUp size={17} />
                 上移
               </Context.Item>
               <Context.Item
                 className="choice"
-                disabled={i >= s.total - 1 || (!s.items[i + 2] && s.items.length < s.total)}
-                onSelect={() => run(changeItems(c, 'move', ids, s.items[i + 2]?.id))}
+                disabled={i >= s.total - 1 || (!s.assets.at(i + 2) && i + 2 < s.total)}
+                onSelect={() => run(changeItems(c, 'move', rows, s.assets.at(i + 2)?.id))}
               >
                 <ArrowDown size={17} />
                 下移
@@ -313,7 +327,9 @@ export function CollectionMenu({ rows, file }: { rows: Asset[]; file: Asset }) {
           )}
           <Context.Item
             className="choice"
-            onSelect={() => run(changeItems(c, 'remove', ids).then(() => s.setIDs([])))}
+            onSelect={() =>
+              run(changeItems(c, 'remove', rows, '', s.retainUnfinished).then(() => s.setIDs([])))
+            }
           >
             <Minus size={17} />
             移出选集
@@ -330,7 +346,7 @@ export function CollectionForm({
 }: {
   collection?: Collection
   team?: boolean
-  items?: Asset[]
+  items?: Picked[]
 }) {
   const s = useLib()
   const [name, write] = useState(c?.name || '')
@@ -347,6 +363,7 @@ export function CollectionForm({
   )
   const matches = eligible.filter((p) => p.name.toLocaleLowerCase().includes(q.trim().toLocaleLowerCase()))
   const close = () => s.ask(null)
+  const [created, remember] = useState<Collection>()
   async function submit() {
     if (busy) return
     working(true)
@@ -360,13 +377,12 @@ export function CollectionForm({
       }
       const result = c
         ? await update(c, manage ? attrs : { description })
-        : await post<Collection>('/collections', attrs)
+        : created
+          ? await api<Collection>('/collections/' + created.id)
+          : await post<Collection>('/collections', attrs)
       if (items) {
-        await changeItems(
-          result,
-          'add',
-          items.map((a) => a.id),
-        )
+        if (!c) remember(result)
+        await changeItems(result, 'add', items, '', s.retainUnfinished)
         s.guide.used('multi')
       }
       close()
@@ -379,8 +395,19 @@ export function CollectionForm({
     }
   }
   return (
-    <Prompt title={c ? '编辑选集' : '新建选集'} close={close} submit={submit} action="保存" scrollBody>
-      {!c && (
+    <Prompt
+      title={created ? '继续加入选集' : c ? '编辑选集' : '新建选集'}
+      close={close}
+      submit={submit}
+      action={created ? '重试剩余项' : '保存'}
+      scrollBody
+    >
+      {created && (
+        <p className="muted">
+          已创建「{created.name}」，剩余 {items?.length} 项待加入。
+        </p>
+      )}
+      {!c && !created && (
         <Segment
           label="选集归属"
           value={team ? 'team' : 'mine'}
@@ -390,7 +417,8 @@ export function CollectionForm({
       )}
       <input
         autoFocus
-        disabled={!manage}
+        data-initial-focus
+        disabled={!manage || !!created}
         className="field"
         placeholder="选集名称"
         aria-label="选集名称"
@@ -443,7 +471,6 @@ export function CollectionForm({
                     className="choice"
                     key={p.id}
                     aria-label={label}
-                    title={label}
                     aria-pressed={selected}
                     onClick={() =>
                       choose(selected ? members.filter((id) => id !== p.id) : [...members, p.id])
@@ -472,7 +499,7 @@ export function CollectionForm({
     </Prompt>
   )
 }
-export function AddCollection({ items }: { items: Asset[] }) {
+export function AddCollection({ items }: { items: Picked[] }) {
   const s = useLib()
   const [busy, working] = useState(false)
   const close = () => s.ask(null)
@@ -490,11 +517,7 @@ export function AddCollection({ items }: { items: Asset[] }) {
             onClick={() => {
               working(true)
               run(
-                changeItems(
-                  c,
-                  'add',
-                  items.map((a) => a.id),
-                )
+                changeItems(c, 'add', items, '', s.retainUnfinished)
                   .then(() => {
                     s.guide.used('multi')
                     close()
@@ -504,7 +527,7 @@ export function AddCollection({ items }: { items: Asset[] }) {
             }}
           >
             {c.team ? <Users size={18} /> : <Layers size={18} />}
-            <span className="ellipsis" title={c.name}>
+            <span className="ellipsis" data-full={c.name}>
               {c.name}
             </span>
             <span className="muted">{c.total} 项</span>

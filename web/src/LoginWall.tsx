@@ -201,7 +201,7 @@ export const LoginWall = memo(function LoginWall({
       {movie && (
         <button
           type="button"
-          title={label}
+          data-tip={label}
           aria-label={label}
           className="wall-toggle"
           onClick={() => {

@@ -88,7 +88,7 @@
 .menu.surface {
   max-height: min(75dvh, var(--radix-popper-available-height, 75dvh));
   overflow: auto;
-  transform-origin: var(--radix-dropdown-menu-content-transform-origin, top center);
+  transform-origin: var(--radix-popper-transform-origin, top center);
 }
 /* A context menu can be wider than either side of the pointer.
    Keep it inside the room reported by Radix after choosing a side. */
@@ -504,7 +504,9 @@ html[data-theme='dark'] .folder-symbol.filled .folder-front {
   min-height: 42px;
   border-radius: 14px;
 }
-.scrub-line {
+.scrub-layer::after {
+  content: '';
+  width: var(--progress, 0);
   display: block;
   position: absolute;
   left: 0;
@@ -1383,7 +1385,24 @@ html[data-theme] .search:focus-within {
 .download-panel {
   width: 580px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+.download-panel > *,
+.download-panel .row,
+.download-panel .grow {
+  min-width: 0;
+}
+.download-panel .pack[open] + .download-action {
+  align-self: flex-start;
+}
+.download-panel .pack summary {
+  overflow-wrap: anywhere;
+}
+.download-panel .counts span {
+  display: inline-block;
+  white-space: nowrap;
+  margin-right: 12px;
 }
 .download-panel .counts {
   padding: 13px;
@@ -1416,6 +1435,7 @@ html[data-theme] .search:focus-within {
 }
 .release-files section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
   padding: 11px 0;
   border-top: 1px solid var(--line);
@@ -1465,6 +1485,14 @@ html[data-theme] .search:focus-within {
   bottom: calc(anchor(--selection-bar top) + 12px);
 }
 /* Size the selection tools to the remaining grid, including when both inspectors are open. */
+.selection-status .fixed-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  text-align: center;
+  line-height: 1.2;
+}
+
 @container selection (max-width: 1080px) {
   .selected-bar {
     gap: 2px;
@@ -1478,7 +1506,7 @@ html[data-theme] .search:focus-within {
     margin: 0 5px;
   }
 }
-@container selection (max-width: 910px) {
+@container selection (max-width: 1010px) {
   .selection-status > button {
     display: grid;
     line-height: 1.25;
@@ -1575,6 +1603,23 @@ html[data-theme] .search:focus-within {
 @media (max-width: 800px) {
   .download-panel {
     padding: 18px;
+  }
+  .download-panel .pack div,
+  .download-panel .delivery-file > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .download-panel > .row:has(.pack[open]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .download-panel > .row:has(.pack[open]) .download-action {
+    max-width: 120px;
+  }
+  .download-panel .download-action > .pill {
+    padding-inline: 10px;
+    white-space: nowrap;
   }
   .collection-info {
     padding-inline: 3px;
@@ -1675,13 +1720,6 @@ html[data-theme] .search:focus-within {
   }
 }
 @media (max-width: 380px) {
-  .workspace .search:not(:has(.token)) {
-    padding-inline: 6px;
-    gap: 4px;
-  }
-  .workspace .search:not(:has(.token)) > svg {
-    width: 15px;
-  }
   .results-bar {
     gap: 5px;
     font-size: 12px;
@@ -1692,20 +1730,6 @@ html[data-theme] .search:focus-within {
   .results-bar .choice-field > button {
     padding-inline: 6px;
     gap: 4px;
-  }
-}
-@media (max-width: 470px) {
-  .workspace .search .token {
-    min-width: 36px;
-  }
-  .workspace .search .text-search:not(:first-of-type) {
-    display: none;
-  }
-  .workspace .search:has(.token) > .icon {
-    display: none;
-  }
-  .workspace .search:has(.token) > svg {
-    display: none;
   }
 }
 @media (max-height: 545px) {
@@ -1792,5 +1816,244 @@ html[data-theme] body {
 @media (max-height: 700px) {
   .folder-view .folder-grid {
     padding-top: 12px;
+  }
+}
+
+.task-window {
+  overflow-y: auto;
+  max-height: min(43dvh, 420px);
+  min-width: 0;
+  scrollbar-width: thin;
+}
+.task-window:focus-visible {
+  outline-offset: -2px;
+}
+.progress-panel .task-window .task {
+  min-height: 92px;
+}
+.task-spacer {
+  position: relative;
+}
+.task-slot {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+}
+
+.scrub-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scrub-layer video {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+.scrub-layer video.drawn {
+  opacity: 1;
+}
+.tile .timing.reading > svg {
+  display: none;
+}
+.tile .timing.reading {
+  background: #101114b8;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+  max-width: calc(100% - 12px);
+}
+
+/* In the workspace's own coordinate system, independent of scroll and
+   selection. Keep the hit area above the canvas and below menu layers. */
+.incoming-notice {
+  position: absolute;
+  z-index: 15;
+  left: 50%;
+  translate: -50% 0;
+  height: 38px;
+  max-width: calc(100% - 24px);
+  padding: 0 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 550;
+  gap: 8px;
+  color: var(--blue);
+  animation: hover-text-in 150ms ease-out;
+}
+.incoming-notice:hover { background-color: var(--panel); }
+.incoming-notice:active:not(:disabled) {
+  transition: scale 80ms ease-out;
+  scale: .98;
+}
+.incoming-notice[aria-busy='true'] { opacity: 1; }
+body.moving-items .incoming-notice,
+body:has([role='menu'],[role='dialog']) .incoming-notice,
+.workspace:has(.folder-editor,textarea:focus,input:not([type='range']):focus,[contenteditable='true']:focus) .incoming-notice {
+  display: none;
+}
+@media (max-width: 800px) {
+  .incoming-notice { font-size: 14px; padding: 0 14px; }
+  .incoming-notice:after { content: ''; position: absolute; inset: -4px 0; }
+}
+
+.folder-conflict {
+  background: var(--tint);
+  padding: 12px;
+  margin-block: 10px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.folder-conflict p { white-space: pre-wrap; font-size: 14px; margin-block: 5px; }
+.folder-conflict button { padding: 5px 10px 3px 0; font-size: 14px; }
+
+@media (max-width: 520px) {
+  .incoming-notice { padding-inline: 10px; font-size: 13px; gap: 6px; }
+}
+@media (max-width: 374px) {
+  .incoming-notice:not([aria-busy="true"]) > svg { display: none; }
+}
+
+.selection-issues {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
+  width: min(520px, 94vw);
+}
+.issue-list {
+  max-height: 42dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.issue-list > .row {
+  padding: 10px 0;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+}
+.issue-list .muted, .issue-list small {
+  flex-shrink: 0;
+}
+.issue-list .grow, .banned .grow {
+  min-width: 0;
+}
+.banned small {
+  overflow-wrap: anywhere;
+}
+.batch-pages {
+  justify-content: space-between;
+  margin: 10px 0;
+}
+.batch-pages > button {
+  padding: 7px 4px;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .issue-list > .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px;
+    font-size: 14px;
+  }
+  .issue-list .grow {
+    grid-area: 2 / 1 / 3 / 3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 800px), (pointer: coarse) {
+  .folder-editor-actions .pill,
+  .dialog-layer .prompt footer .pill,
+  .dialog-layer .review footer .pill,
+  .dialog-layer .dialog-actions .pill,
+  .dialog-layer .download-action .pill {
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .progress-panel .task .icon,
+  .task-window .icon {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Keep the active field and its controls inside the mobile toolbar.
+   A menu opened from the count belongs to the same editing session. */
+@media (min-width: 541px) and (max-width: 800px) {
+  .toolbar .search > :is(.menu-trigger, .icon) {
+    flex: none;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .toolbar .search > .token {
+    min-height: 36px;
+  }
+}
+@media (min-width: 801px) {
+  .toolbar .search > .menu-trigger {
+    flex: none;
+    min-width: 24px;
+    min-height: 32px;
+  }
+  .toolbar .search input {
+    min-width: 64px;
+  }
+  .toolbar .search:has(.menu-trigger) {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  .toolbar .search:has(.menu-trigger) > .token:after {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .toolbar .top-center:has(> .search:focus-within, > .search > .menu-trigger[aria-expanded='true']) > .tools {
+    display: none;
+  }
+  .toolbar .search {
+    gap: 2px;
+    padding-inline: 4px;
+  }
+  .toolbar .search > svg,
+  .toolbar .search:not(:focus-within):not(:has(> .menu-trigger[aria-expanded='true'])) > :is(.icon, .close-search) {
+    display: none;
+  }
+  .toolbar .search input {
+    width: 0;
+    min-width: 0;
+    padding-inline: 5px;
+  }
+  .toolbar .search > :is(.icon, .menu-trigger, .close-search) {
+    flex: none;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .toolbar .search .term-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: var(--select);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .toolbar .search .close-search {
+    color: var(--blue);
+    font-size: 14px;
+  }
+}
+@media (max-width: 359px) {
+  .toolbar .search:not(:focus-within) > .menu-trigger[aria-expanded='false'] {
+    display: none;
+  }
+  .toolbar .search:focus-within:has(.menu-trigger) input::placeholder {
+    color: transparent;
   }
 }

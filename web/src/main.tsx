@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { AnimatePresence, MotionConfig } from 'motion/react'
 import {
   api,
   client,
+  currentSession,
   preference,
   recall,
   RequestError,
@@ -15,10 +16,42 @@ import {
 } from './model'
 import { Login } from './Login'
 import { Toast } from './ui'
+import { Notices } from './Modal'
+import { HoverText } from './HoverText'
 import './global.css'
 import './login.css'
 
-const Workspace = lazy(() => import('./Workspace'))
+// Only load the workspace after authentication. Commit an already loaded
+// module immediately rather than extending a fallback on every warm visit.
+function SignedIn({ user }: { user: User }) {
+  const [module, setModule] = useState<typeof import('./Workspace') | null>()
+  useEffect(() => {
+    let active = true
+    import('./Workspace').then(
+      (value) => {
+        if (active) setModule(value)
+      },
+      () => {
+        if (active) setModule(null)
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [])
+  if (module === null)
+    return (
+      <div className="center-state">
+        <strong>工作区载入失败</strong>
+        <button className="pill" onClick={() => location.reload()}>
+          重新载入
+        </button>
+      </div>
+    )
+  if (!module) return <div className="splash" />
+  const Workspace = module.default
+  return <Workspace user={user} />
+}
 function App() {
   const query = useQuery({
     queryKey: ['me'],
@@ -31,9 +64,24 @@ function App() {
       }
     },
     staleTime: 30000,
+    refetchOnWindowFocus: (q) => !q.state.data,
+    refetchOnReconnect: (q) => !q.state.data,
     refetchInterval: (q) => (q.state.data ? 120000 : false),
   })
   const user = query.data || null
+  const last = useRef({ epoch: currentSession(), user })
+  useLayoutEffect(() => {
+    const prior = last.current
+    if (
+      prior.epoch === currentSession() &&
+      prior.user &&
+      (prior.user.id !== user?.id ||
+        prior.user.role !== user.role ||
+        prior.user.mustChange !== user.mustChange)
+    )
+      setSession(user)
+    last.current = { epoch: currentSession(), user }
+  }, [user])
   useEffect(() => {
     if (query.isSuccess && !user) {
       client.removeQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
@@ -89,11 +137,12 @@ function App() {
       ) : query.isError && !user ? (
         retry
       ) : user && !user.mustChange ? (
-        <Suspense fallback={<div className="splash" />}>
-          <Workspace key={user.id} user={user} />
-        </Suspense>
+        <SignedIn key={user.id + ':' + user.role + ':' + currentSession()} user={user} />
       ) : null}
-      <Toast />
+      <Notices>
+        <HoverText key={user?.id || 'guest'} />
+        <Toast />
+      </Notices>
     </MotionConfig>
   )
 }

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="prototype-default-screen" content="P-001" />
+    <title>Folio · 素材浏览交互稿</title>
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <header class="review">
+      <div class="review-line">
+        <div class="version">素材浏览 <small>V1.1.1 交互稿</small></div>
+        <nav id="cases" aria-label="演示场景"></nav>
+        <div class="tools"><button id="theme"></button><button id="reset">重置</button></div>
+      </div>
+    </header>
+    <main>
+      <div class="brief">
+        <div>
+          <span id="number"></span>
+          <h1 id="title"></h1>
+        </div>
+        <p id="lead"></p>
+        <div id="simulation" role="group" aria-label="模拟操作"></div>
+      </div>
+      <section class="surface" id="screen" data-screen-id="P-001" aria-label="素材区示例">
+        <div id="screenhead">
+          <div class="location">
+            <span id="folder"></span><strong id="heading">海岸外景</strong><span id="total"></span>
+          </div>
+          <span id="hint"></span>
+        </div>
+        <div class="notice-area"><div id="notice" aria-live="polite"></div></div>
+        <div id="items"></div>
+        <div id="footer">
+          <span id="picked" role="status"></span><button id="clear">取消选择</button
+          ><span id="position"></span>
+        </div>
+      </section>
+      <div class="foot">
+        <p>按住 ⌘ 或 Ctrl 可多选。空格预览，方向键翻看，Esc 返回。触屏点按可查看完整名称。</p>
+        <details>
+          <summary>示例与边界</summary>
+          <p>
+            此页面只演示局部控件，顶部切换和模拟操作不进入正式产品。所有条目均为合成样本，多条记录复用图片。刷新重置该场景，所有操作均留在此页。
+          </p>
+          <p>
+            四幅图片来自 Folio 教学示例。视频 Crashing waves in the San Juan Islands，由 Nick Teague / BLM
+            Oregon &amp; Washington 于 2018 年拍摄。沿用 Folio 6
+            秒静音节选，已裁切、调色、缩放及转码。作者未为本项目背书。
+          </p>
+          <p>
+            <a
+              href="https://www.flickr.com/photos/blmoregon/40007700135"
+              rel="noopener noreferrer"
+              target="_blank"
+              >作品来源</a
+            >
+            ·
+            <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener noreferrer" target="_blank"
+              >CC BY 2.0</a
+            >
+          </p>
+        </details>
+      </div>
+    </main>
+    <div id="tip" role="tooltip" hidden></div>
+    <dialog id="viewer" data-screen-id="M-001" aria-labelledby="viewName">
+      <div class="viewbar">
+        <button id="close" aria-label="关闭预览" autofocus></button><span id="viewIndex"></span
+        ><strong id="viewName"></strong>
+      </div>
+      <div class="stage">
+        <button id="prev" aria-label="上一项"></button>
+        <div id="picture"></div>
+        <button id="next" aria-label="下一项"></button>
+      </div>
+      <div id="player">
+        <button id="play">播放</button><span id="current"></span
+        ><input type="range" min="0" max="6" step="0.01" aria-label="视频进度" id="seek" /><span>00:06</span>
+      </div>
+      <p id="viewCaption"></p>
+    </dialog>
+    <script type="module" src="src/ui.js"></script>
+  </body>
+</html>

@@ -1,0 +1,122 @@
+{
+  "profile": "media10000",
+  "network": "Chrome isolated block for individual requests. Weak = 150ms + 10/2 Mbps. Reset after trial.",
+  "page": {
+    "before": {
+      "viewerCount": 100,
+      "missing": 101,
+      "postUnblockCount": 100,
+      "retryInViewer": false,
+      "wrongRetryAtTop": true
+    },
+    "after": {
+      "forward": {
+        "item": 100,
+        "after": 101,
+        "originalFocus": 100,
+        "countRequests": 2,
+        "formats": [
+          [1586, 992, 192, 44],
+          [320, 568, 192, 44]
+        ]
+      },
+      "reverse": {
+        "fromLink": 150,
+        "through": [138, 127, 115, 103, 101],
+        "target": 100,
+        "countRequests": 2,
+        "anchorOnClose": 150
+      },
+      "gallery": {
+        "topRetry": false,
+        "wrongButtonAtTop": false,
+        "buttonWH": [139, 44],
+        "afterLocatorClick": [6100, 6348],
+        "locatorRequestEventsTruncated": true,
+        "afterActualPointerClick": [12700, 12700],
+        "requestedOffsets": [200, 200]
+      },
+      "location": {
+        "asset": 101,
+        "clipDecodes": 1,
+        "firstPageAttempts": 2,
+        "neighbor": 1,
+        "focus": 101
+      }
+    }
+  },
+  "image": {
+    "before": {
+      "emptyHintAtNormalZoom": true,
+      "bottomAt568": 272,
+      "filmAt568": 262,
+      "bottomOverlap": 10,
+      "arrowsIntersectAt320": true
+    },
+    "after": {
+      "triggerRecoveryInPlace": true,
+      "renderedWidth": 1600,
+      "thumbWidth": 640,
+      "blockedDuringRetry": [640, 640],
+      "fullOnNext": 1600,
+      "originalRequests": 0,
+      "othersAfterOneRecovered": [0, 640, 0],
+      "afterForeground": [640, 640, 320],
+      "additionalOnResume": {
+        "me": 1,
+        "changes": 1,
+        "medium": 1,
+        "thumb": 1
+      },
+      "widths320": [279, 279],
+      "layoutWHactions": [
+        [568, 320, 196, 44],
+        [320, 568, 196, 44]
+      ],
+      "bottomAfterFix": 204,
+      "filmAt568": 262
+    }
+  },
+  "hover": {
+    "quickMouseMoves": 20,
+    "previewRequests": 0,
+    "blockedRequests": 1,
+    "blockedKeptCoverWidth": 640,
+    "slowCoverOpacity": 1,
+    "readyStateAtDraw": 4,
+    "timeline": {
+      "motion": [0, 0.5, 1, 0.5, 0.1],
+      "requestedMs": [34, 3017, 5960, 3017, 598],
+      "lastPresentedMs": [0, 3000, 5875, 3000, 500]
+    },
+    "muted": true,
+    "sourceRequests": 0,
+    "unintendedHoverOnScroll": 0
+  },
+  "video": {
+    "before": "First lazy media load with immediate blocked source stayed at readyState 0 and showed no error, even after Space. Later mounts handled that error.",
+    "after": {
+      "firstLazyBlockedTrials": 4,
+      "recovered": 4,
+      "restoredState": [true, 0, 4],
+      "seekChecks": [
+        [3875, 3875],
+        [3125, 3125]
+      ],
+      "initialLinkMs": 3059,
+      "linkPlaying": true,
+      "manualPauseMs": 3133,
+      "linkReturn": 157,
+      "threeAudioPlaysWaves": [3, 3]
+    }
+  },
+  "pdf": {
+    "blocked": true,
+    "retryReady": [561, 794]
+  },
+  "verification": {
+    "unit": "Expiry of an idle higher resolution entry previously replaced a live small entry after sleep. Failing test reproduced. After correction 17 window tests passed.",
+    "originalCount": 10000,
+    "originalDigestOrderSHA256": "64591da9d1b581aed1d1ca59ba0b3204b55e854495fe0d7cf97baf60fd88d4e6"
+  }
+}

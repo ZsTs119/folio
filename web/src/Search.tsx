@@ -9,6 +9,25 @@ export function SearchBox() {
   const s = useLib()
   const input = useRef<HTMLInputElement>(null)
   const { filter: f, q, suggestion } = s
+  // Leave a usable text field even when tags and a committed text search
+  // coexist. On narrow screens every collapsed term remains removable.
+  const compact = s.width <= 540
+  const inline = compact ? 0 : s.width < 1450 ? 1 : 2
+  const foldText = !!f.q && !s.trash && f.tags.length >= inline
+  function removeTerm(id?: string) {
+    if (id) s.toggleTag(id)
+    else s.goto({ ...f, q: '' })
+    input.current?.focus({ preventScroll: true })
+  }
+  function clear() {
+    s.clearSearch()
+    input.current?.focus({ preventScroll: true })
+  }
+  const extra = f.tags.slice(inline).map((id) => ({
+    text: '移除 ' + (s.tree.tags.find((t) => t.id === id)?.name || '标签'),
+    do: () => removeTerm(id),
+  }))
+  if (foldText) extra.push({ text: '移除文字 ' + f.q, do: () => removeTerm() })
   function commit(tag?: string) {
     if (tag) {
       s.toggleTag(tag)
@@ -22,40 +41,26 @@ export function SearchBox() {
   return (
     <div className="search" data-pop>
       <Search size={20} />
-      {f.tags.slice(0, s.mobile ? 1 : 2).map((id) => {
+      {f.tags.slice(0, inline).map((id) => {
         const t = s.tree.tags.find((a) => a.id === id)
         return (
           t && (
-            <button
-              key={id}
-              aria-label={'移除 ' + t.name}
-              title={'移除 ' + t.name}
-              className="token"
-              onClick={() => s.toggleTag(id)}
-            >
+            <button key={id} aria-label={'移除 ' + t.name} className="token" onClick={() => removeTerm(id)}>
               <TagName tag={t} />
               <X size={14} />
             </button>
           )
         )
       })}
-      {f.tags.length > (s.mobile ? 1 : 2) && (
+      {extra.length > 0 && (
         <Dropdown
-          label="更多搜索标签"
-          trigger={'+' + (f.tags.length - (s.mobile ? 1 : 2))}
-          options={f.tags.slice(s.mobile ? 1 : 2).map((id) => ({
-            text: '移除 ' + s.tree.tags.find((t) => t.id === id)?.name,
-            do: () => s.toggleTag(id),
-          }))}
+          label={compact || foldText ? '搜索条件' : '更多搜索标签'}
+          trigger={compact ? <span className="term-count">{extra.length}</span> : '+' + extra.length}
+          options={compact ? [...extra, { text: '清除搜索', line: true, do: clear }] : extra}
         />
       )}
-      {!!f.q && !s.trash && (
-        <button
-          className="token text-search"
-          aria-label={'移除文字 ' + f.q}
-          title={'移除文字搜索 ' + f.q}
-          onClick={() => s.goto({ ...f, q: '' })}
-        >
+      {!!f.q && !s.trash && !foldText && (
+        <button className="token text-search" aria-label={'移除文字 ' + f.q} onClick={() => removeTerm()}>
           <span className="ellipsis">{f.q}</span>
           <X size={13} />
         </button>
@@ -73,11 +78,15 @@ export function SearchBox() {
         placeholder={
           s.trash
             ? '搜索回收站'
-            : f.tags.length || f.q
-              ? ''
-              : s.collection && !f.global
-                ? '搜索选集'
-                : '搜索素材'
+            : compact
+              ? extra.length && s.width < 360 && !s.searchOpen
+                ? '搜索 · ' + extra.length
+                : '搜索'
+              : f.tags.length || f.q
+                ? ''
+                : s.collection && !f.global
+                  ? '搜索选集'
+                  : '搜索素材'
         }
         value={q}
         onFocus={() => {
@@ -124,53 +133,71 @@ export function SearchBox() {
           }
         }}
       />
-      {(q || s.filtered) && (
-        <Icon title="清除搜索" onClick={() => s.clearSearch()}>
+      {(q || s.filtered) && !(compact && extra.length) && (
+        <Icon title="清除搜索" onClick={clear}>
           <X size={16} />
         </Icon>
       )}
-      {open && (
-        <div className="menu surface search-suggest" onMouseDown={(e) => e.preventDefault()}>
-          {!!s.matches.length && <small className="muted">标签</small>}
-          <div id="suggestions" role="listbox" className="match-scroll">
-            {s.matches.map((t) => (
-              <button
-                type="button"
-                key={t.id}
-                tabIndex={-1}
-                id={'match-' + t.id}
-                role="option"
-                aria-selected={t.id === suggestion?.id}
-                className="choice"
-                onClick={() => commit(t.id)}
-              >
-                <TagName tag={t} />
-                {suggestion === t && (
-                  <kbd>
-                    <CornerDownLeft size={15} />
-                  </kbd>
-                )}
-              </button>
-            ))}
-          </div>
-          <button className="choice text-option" tabIndex={-1} onClick={() => commit()}>
-            <Search size={19} />
-            <span className="ellipsis">按文字搜索“{q}”</span>
-            <kbd>{suggestion ? '⇧ + ' : ''}↵</kbd>
-          </button>
-          <footer className="muted">
-            <kbd>
-              <ArrowUp size={13} />
-              <ArrowDown size={13} />
-            </kbd>
-            选择 <kbd>↵</kbd>
-            {suggestion ? '添加标签' : '搜索'} <kbd>Esc</kbd>收起
-          </footer>
-        </div>
+      {compact && (
+        <button
+          className="close-search"
+          aria-label="收起搜索栏"
+          onClick={(e) => {
+            s.searching(false)
+            e.currentTarget.blur()
+          }}
+        >
+          收起
+        </button>
       )}
+      {open && <Suggestions commit={commit} />}
     </div>
   )
 }
+function Suggestions({ commit }: { commit: (tag?: string) => void }) {
+  const s = useLib()
+  const { q, suggestion } = s
+  return (
+    <div className="menu surface search-suggest" onMouseDown={(e) => e.preventDefault()}>
+      {!!s.matches.length && <small className="muted">标签</small>}
+      <div id="suggestions" role="listbox" className="match-scroll">
+        {s.matches.map((t) => (
+          <button
+            type="button"
+            key={t.id}
+            tabIndex={-1}
+            id={'match-' + t.id}
+            role="option"
+            aria-selected={t.id === suggestion?.id}
+            className="choice"
+            onClick={() => commit(t.id)}
+          >
+            <TagName tag={t} />
+            {suggestion === t && (
+              <kbd>
+                <CornerDownLeft size={15} />
+              </kbd>
+            )}
+          </button>
+        ))}
+      </div>
+      <button className="choice text-option" tabIndex={-1} onClick={() => commit()}>
+        <Search size={19} />
+        <span className="ellipsis">按文字搜索“{q}”</span>
+        <kbd>{suggestion ? '⇧ + ' : ''}↵</kbd>
+      </button>
+      <footer className="muted">
+        <kbd>
+          <ArrowUp size={13} />
+          <ArrowDown size={13} />
+        </kbd>
+        选择 <kbd>↵</kbd>
+        {suggestion ? '添加标签' : '搜索'} <kbd>Esc</kbd>收起
+      </footer>
+    </div>
+  )
+}
+
 export function ScopeSwitch() {
   const s = useLib()
   return (
@@ -194,8 +221,14 @@ export function ScopeSwitch() {
 export function ResultsBar() {
   const s = useLib(),
     f = s.filter
-  if (s.trash) return null
-  return (s.folder && s.folder.children) || s.filtered || (s.folder && f.deep) ? (
+  if (s.trash || !(s.folder?.children || s.filtered || (s.folder && f.deep))) return null
+  return <Results />
+}
+
+function Results() {
+  const s = useLib(),
+    f = s.filter
+  return (
     <div className="results-bar row">
       {!s.filtered && s.folder && (
         <Segment
@@ -225,5 +258,5 @@ export function ResultsBar() {
         </span>
       ) : null}
     </div>
-  ) : null
+  )
 }

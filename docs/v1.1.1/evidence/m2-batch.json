@@ -1,0 +1,66 @@
+{
+  "profile": "batch10000",
+  "viewport": [1586, 992, 1],
+  "T01_ms_cacheDisabled": [755.8, 720.5, 670.2, 707.5, 702, 705.9, 685.4, 690.9, 708.3, 713.4, 715.2, 709.5, 708, 706.5, 694.5, 685.8, 830.8, 712.9, 730.1, 780],
+  "T11": {
+    "mode": "relay",
+    "targetBefore": 0,
+    "targetAfter": 500,
+    "originalNames": true,
+    "totals": {
+      "made": 100,
+      "revoked": 100,
+      "selected": 500,
+      "bytes": 431769,
+      "puts": 500,
+      "finished": 500,
+      "acceptedMs": 32107
+    },
+    "live": 0,
+    "files": 0,
+    "countOrder": [
+      "entries",
+      "encodedBodySize",
+      "responseStatus==0"
+    ],
+    "counts": {
+      "other": [27, 729363, 1],
+      "catalog": [12, 44549, 0],
+      "list": [17, 957048, 1],
+      "view": [146, 2891218, 0],
+      "plan": [6, 1149398, 0],
+      "transfer": [2014, 345205, 0]
+    },
+    "deltaIncludedInOther": [27, 729188],
+    "longTasks": 6,
+    "worstMs": 409,
+    "T03_single_ms": 114,
+    "T04_single_ms": 356.3,
+    "T05_single_ms": 43.6,
+    "T05_persistentSelection": false,
+    "T06": [
+      {
+        "ms": 10372.9,
+        "frames": 639,
+        "p95": 26.7,
+        "peak": 106.7,
+        "gaps": 6,
+        "blank": 0
+      },
+      {
+        "ms": 10359.7,
+        "frames": 669,
+        "p95": 26.7,
+        "peak": 66.7,
+        "gaps": 5,
+        "blank": 0
+      }
+    ],
+    "verifiedUploadedDigests": 500,
+    "verifiedSeedInvariants": 10000,
+    "ready": 500,
+    "errors": 0,
+    "reopenCount": 500,
+    "manualClear": 0
+  }
+}

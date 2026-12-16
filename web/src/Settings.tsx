@@ -69,7 +69,7 @@ export default function Settings() {
           <button className="account-button" onClick={() => set('profile')}>
             <Avatar person={s.user} size={59} />
             <span>
-              <b className="ellipsis" title={s.user.name}>
+              <b className="ellipsis" data-full={s.user.name}>
                 {s.user.name}
               </b>
               <small>{s.admin ? '管理员' : '成员'}</small>
@@ -118,7 +118,7 @@ function Profile() {
   const [edit, show] = useState(false)
   return (
     <div className="profile-form">
-      <button onClick={() => show(true)} className="portrait-button" title="编辑头像">
+      <button onClick={() => show(true)} className="portrait-button" data-tip="编辑头像">
         <Avatar person={u} size={118} />
         <span>编辑头像</span>
       </button>
@@ -222,7 +222,7 @@ function EditAvatar({ close }: { close: () => void }) {
         {['海蓝', '雾蓝', '松绿', '琥珀', '暮紫', '石墨'].map((c, n) => (
           <button
             key={c}
-            title={c}
+            data-tip={c}
             aria-label={c}
             className={n === color && !photo ? 'color-on' : ''}
             aria-pressed={n === color && !photo}
@@ -341,7 +341,7 @@ function Appearance() {
           type="button"
           className="wall-zoom blue"
           aria-label="预览登录壁纸"
-          title="预览登录壁纸"
+          data-tip="预览登录壁纸"
           onClick={() => showPreview(true)}
         >
           <Maximize2 size={15} />
@@ -538,11 +538,11 @@ function Members() {
           <div key={v.id} className={'member-row ' + (v.disabled ? 'muted' : '')}>
             <span className="row member-identity">
               <Avatar person={v} size={37} />
-              <span className="ellipsis" title={v.name}>
+              <span className="ellipsis" data-full={v.name}>
                 {v.name}
               </span>
             </span>
-            <span className="ellipsis selectable member-account" title={v.account}>
+            <span className="ellipsis selectable member-account" data-full={v.account}>
               {v.account}
             </span>
             <span className="member-role">{v.role === 'admin' ? '管理员' : '成员'}</span>
@@ -794,12 +794,12 @@ function History() {
                 </time>
                 <span className="row activity-person">
                   {p && <Avatar person={p} size={28} />}
-                  <span className="ellipsis" title={p?.name}>
+                  <span className="ellipsis" data-full={p?.name}>
                     {p?.name}
                   </span>
                 </span>
                 <span className="activity-kind">{actions[v.action] || v.action}</span>
-                <span className="ellipsis activity-subject" title={v.name}>
+                <span className="ellipsis activity-subject" data-full={v.name}>
                   {v.name}
                 </span>
                 {on ? <ChevronDown size={17} /> : <ChevronRight size={17} />}

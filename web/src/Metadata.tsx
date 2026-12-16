@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Pencil, Plus, Play, X } from 'lucide-react'
 import { api, clock, notify, post, refresh, RequestError, run, type Asset } from './model'
 import { useLib } from './Workspace'
@@ -106,6 +106,14 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
   const [remote, compare] = useState<Asset>()
   const [error, report] = useState('')
   const [busy, setBusy] = useState(false)
+  const s = useLib()
+  const live = s.items.find((file) => file.id === initial.id)
+  useEffect(() => {
+    if (!busy && live && live.revision > Math.max(base.revision, remote?.revision ?? 0)) {
+      compare(live)
+      report('其他人已修改。核对差异后可保留本地修改并重新提交。')
+    }
+  }, [live, base.revision, busy, remote?.revision])
   const path = '/assets/' + base.id
   const keys = [...fields, 'clips' as const]
   function render(value: Asset, k: (typeof keys)[number]) {
@@ -143,7 +151,7 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
         }}
       >
         <header className="row">
-          <h2 className="grow ellipsis" title={initial.name}>
+          <h2 className="grow ellipsis" data-full={initial.name}>
             {initial.name}
           </h2>
           <Icon title="关闭" onClick={close}>
@@ -170,7 +178,7 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
                 <div className="row clip-fields" key={i}>
                   {(['start', 'end'] as const).map((k) => (
                     <input
-                      title={k === 'start' ? '开始秒数' : '结束秒数'}
+                      data-tip={k === 'start' ? '开始秒数' : '结束秒数'}
                       aria-label={k === 'start' ? '开始秒数' : '结束秒数'}
                       className="field"
                       key={k}

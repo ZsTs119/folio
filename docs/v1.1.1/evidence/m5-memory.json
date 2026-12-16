@@ -1,0 +1,1464 @@
+{
+  "profile": "candidate flat10000. Warm-up plus three fixed circuits on one document in the Chrome extension at 1586x992 with focus emulation. Additional three-round diagnostics after the last grid resize change. User removed the separate 8h run. No long-run inference.",
+  "definitions": {
+    "weak": [
+      "tracked",
+      "connected",
+      "detached",
+      "sourced",
+      "decoded",
+      "playing",
+      "canvasPixels"
+    ],
+    "swaps": "workspaces / grids / files are tracked, connected, detached. media is players, workers, object URL balance, live source files. Reading detached DOM can change lifetimes. Last sample after clearing debugger DOM tracking. No manual JS GC.",
+    "method": "Each group: 10 returns via empty folder, enter again, 50 verified silent scrubs, 10 videos, JPG query + 30 next images, 5 PDFs, 20 muted audio plays, 20 alternating text queries, return to empty. One empty-folder click in R2 timed out. The visit counter was 56. Continued via keyboard to 65 before entering for media. No skipped steps."
+  },
+  "samples": [
+    {
+      "round": 0,
+      "idleMs": 189447,
+      "cdp": {
+        "Timestamp": 1816273.727972,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1555,
+        "LayoutObjects": 501,
+        "Nodes": 1186,
+        "Resources": 167,
+        "JSHeapUsedSize": 73436044,
+        "JSHeapTotalSize": 75628544
+      },
+      "counts": {
+        "ms": 309535,
+        "wallMs": 309039,
+        "signins": 1,
+        "visits": 23,
+        "searches": 21,
+        "unique": 44,
+        "scrubs": 50,
+        "videos": 10,
+        "pictures": 31,
+        "pdfs": 5,
+        "rendered": 5,
+        "audio": 20,
+        "waves": 20,
+        "destroyed": 20,
+        "audibleHover": 0,
+        "plays": 20,
+        "hides": 0,
+        "restores": 0,
+        "created": 105,
+        "revoked": 105,
+        "workers": 5,
+        "terminated": 5,
+        "files": 0,
+        "maxHover": 1,
+        "maxPlayers": 1,
+        "faults": 0,
+        "reads": 294,
+        "pending": 0,
+        "peak": 6,
+        "timers": 3,
+        "intervals": 2,
+        "liveFiles": 0,
+        "canvasPixels": 0,
+        "activePlayers": 0,
+        "urls": 0,
+        "liveWorkers": 0,
+        "taskRows": 0
+      },
+      "weak": {
+        "image": [1228, 0, 42, 20, 0, 0, 0],
+        "workspace": [1, 1, 0, 0, 0, 0, 0],
+        "virtual": [33, 0, 2, 0, 0, 0, 0],
+        "file": [792, 0, 48, 0, 0, 0, 0],
+        "tile": [792, 0, 48, 0, 0, 0, 0],
+        "hover": [50, 0, 0, 0, 0, 0, 0],
+        "dialog": [36, 0, 0, 0, 0, 0, 0],
+        "player": [10, 0, 0, 0, 0, 0, 0],
+        "canvas": [95, 0, 0, 0, 0, 0, 0],
+        "audio": [20, 0, 0, 0, 0, 0, 0]
+      },
+      "cache": {
+        "hits": 753,
+        "started": 105,
+        "cancelled": 0,
+        "failed": 0,
+        "evicted": 105,
+        "shared": 0,
+        "entries": 0,
+        "active": 0,
+        "running": 0,
+        "bytes": 0,
+        "blobBytes": 0,
+        "pixels": 0,
+        "inMap": 0,
+        "allocation": [
+          [4]
+        ],
+        "kinds": [0, 0, 0],
+        "viewKeys": {
+          "catalog": 1,
+          "count": 1,
+          "assets": 1,
+          "pin": 1
+        }
+      },
+      "connectedElements": 326,
+      "interrupted": 0
+    },
+    {
+      "round": 1,
+      "idleMs": 171478,
+      "cdp": {
+        "Timestamp": 1816532.842391,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 8834,
+        "LayoutObjects": 7443,
+        "Nodes": 7781,
+        "Resources": 217,
+        "JSHeapUsedSize": 89777536,
+        "JSHeapTotalSize": 133722112
+      },
+      "counts": {
+        "ms": 568636,
+        "wallMs": 568140,
+        "signins": 1,
+        "visits": 45,
+        "searches": 42,
+        "unique": 44,
+        "scrubs": 100,
+        "videos": 20,
+        "pictures": 62,
+        "pdfs": 10,
+        "rendered": 10,
+        "audio": 40,
+        "waves": 40,
+        "destroyed": 40,
+        "audibleHover": 0,
+        "plays": 40,
+        "hides": 0,
+        "restores": 0,
+        "created": 210,
+        "revoked": 210,
+        "workers": 10,
+        "terminated": 10,
+        "files": 0,
+        "maxHover": 1,
+        "maxPlayers": 1,
+        "faults": 0,
+        "reads": 566,
+        "pending": 0,
+        "peak": 6,
+        "timers": 3,
+        "intervals": 2,
+        "liveFiles": 0,
+        "canvasPixels": 0,
+        "activePlayers": 0,
+        "urls": 0,
+        "liveWorkers": 0,
+        "taskRows": 0
+      },
+      "weak": {
+        "image": [2455, 0, 487, 252, 0, 0, 0],
+        "workspace": [1, 1, 0, 0, 0, 0, 0],
+        "virtual": [66, 0, 23, 0, 0, 0, 0],
+        "file": [1584, 0, 552, 0, 0, 0, 0],
+        "tile": [1584, 0, 552, 0, 0, 0, 0],
+        "hover": [100, 0, 0, 0, 0, 0, 0],
+        "dialog": [72, 0, 1, 0, 0, 0, 0],
+        "player": [20, 0, 0, 0, 0, 0, 0],
+        "canvas": [190, 0, 0, 0, 0, 0, 0],
+        "audio": [40, 0, 1, 0, 0, 0, 0]
+      },
+      "cache": {
+        "hits": 1506,
+        "started": 210,
+        "cancelled": 0,
+        "failed": 0,
+        "evicted": 210,
+        "shared": 0,
+        "entries": 0,
+        "active": 0,
+        "running": 0,
+        "bytes": 0,
+        "blobBytes": 0,
+        "pixels": 0,
+        "inMap": 0,
+        "allocation": [
+          [4]
+        ],
+        "kinds": [0, 0, 0],
+        "viewKeys": {
+          "catalog": 1,
+          "count": 1,
+          "assets": 1,
+          "pin": 1
+        }
+      },
+      "connectedElements": 326,
+      "interrupted": 0
+    },
+    {
+      "round": 2,
+      "idleMs": 169202,
+      "cdp": {
+        "Timestamp": 1816819.115745,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1672,
+        "LayoutObjects": 502,
+        "Nodes": 1540,
+        "Resources": 173,
+        "JSHeapUsedSize": 70647896,
+        "JSHeapTotalSize": 81174528
+      },
+      "counts": {
+        "ms": 854907,
+        "wallMs": 854411,
+        "signins": 1,
+        "visits": 67,
+        "searches": 63,
+        "unique": 44,
+        "scrubs": 150,
+        "videos": 30,
+        "pictures": 93,
+        "pdfs": 15,
+        "rendered": 15,
+        "audio": 60,
+        "waves": 60,
+        "destroyed": 60,
+        "audibleHover": 0,
+        "plays": 60,
+        "hides": 0,
+        "restores": 0,
+        "created": 315,
+        "revoked": 315,
+        "workers": 15,
+        "terminated": 15,
+        "files": 0,
+        "maxHover": 1,
+        "maxPlayers": 1,
+        "faults": 0,
+        "reads": 849,
+        "pending": 0,
+        "peak": 6,
+        "timers": 3,
+        "intervals": 2,
+        "liveFiles": 0,
+        "canvasPixels": 0,
+        "activePlayers": 0,
+        "urls": 0,
+        "liveWorkers": 0,
+        "taskRows": 0
+      },
+      "weak": {
+        "image": [3682, 0, 66, 33, 0, 0, 0],
+        "workspace": [1, 1, 0, 0, 0, 0, 0],
+        "virtual": [99, 0, 3, 0, 0, 0, 0],
+        "file": [2376, 0, 72, 0, 0, 0, 0],
+        "tile": [2376, 0, 72, 0, 0, 0, 0],
+        "hover": [150, 0, 0, 0, 0, 0, 0],
+        "dialog": [108, 0, 0, 0, 0, 0, 0],
+        "player": [30, 0, 0, 0, 0, 0, 0],
+        "canvas": [285, 0, 0, 0, 0, 0, 0],
+        "audio": [60, 0, 0, 0, 0, 0, 0]
+      },
+      "cache": {
+        "hits": 2259,
+        "started": 315,
+        "cancelled": 0,
+        "failed": 0,
+        "evicted": 315,
+        "shared": 0,
+        "entries": 0,
+        "active": 0,
+        "running": 0,
+        "bytes": 0,
+        "blobBytes": 0,
+        "pixels": 0,
+        "inMap": 0,
+        "allocation": [
+          [4]
+        ],
+        "kinds": [0, 0, 0],
+        "viewKeys": {
+          "catalog": 1,
+          "count": 1,
+          "assets": 1,
+          "pin": 1
+        }
+      },
+      "connectedElements": 326,
+      "interrupted": 0
+    },
+    {
+      "round": 3,
+      "idleMs": 169803,
+      "cdp": {
+        "Timestamp": 1817071.805545,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 7932,
+        "LayoutObjects": 7029,
+        "Nodes": 7983,
+        "Resources": 214,
+        "JSHeapUsedSize": 83553768,
+        "JSHeapTotalSize": 137654272
+      },
+      "counts": {
+        "ms": 1107600,
+        "wallMs": 1107105,
+        "signins": 1,
+        "visits": 89,
+        "searches": 84,
+        "unique": 44,
+        "scrubs": 200,
+        "videos": 40,
+        "pictures": 124,
+        "pdfs": 20,
+        "rendered": 20,
+        "audio": 80,
+        "waves": 80,
+        "destroyed": 80,
+        "audibleHover": 0,
+        "plays": 80,
+        "hides": 0,
+        "restores": 0,
+        "created": 420,
+        "revoked": 420,
+        "workers": 20,
+        "terminated": 20,
+        "files": 0,
+        "maxHover": 1,
+        "maxPlayers": 1,
+        "faults": 0,
+        "reads": 1120,
+        "pending": 0,
+        "peak": 6,
+        "timers": 3,
+        "intervals": 2,
+        "liveFiles": 0,
+        "canvasPixels": 0,
+        "activePlayers": 0,
+        "urls": 0,
+        "liveWorkers": 0,
+        "taskRows": 0
+      },
+      "weak": {
+        "image": [4909, 0, 511, 265, 0, 0, 0],
+        "workspace": [1, 1, 0, 0, 0, 0, 0],
+        "virtual": [132, 0, 24, 0, 0, 0, 0],
+        "file": [3168, 0, 576, 0, 0, 0, 0],
+        "tile": [3168, 0, 576, 0, 0, 0, 0],
+        "hover": [200, 0, 0, 0, 0, 0, 0],
+        "dialog": [144, 0, 1, 0, 0, 0, 0],
+        "player": [40, 0, 0, 0, 0, 0, 0],
+        "canvas": [380, 0, 0, 0, 0, 0, 0],
+        "audio": [80, 0, 1, 0, 0, 0, 0]
+      },
+      "cache": {
+        "hits": 3012,
+        "started": 420,
+        "cancelled": 0,
+        "failed": 0,
+        "evicted": 420,
+        "shared": 0,
+        "entries": 0,
+        "active": 0,
+        "running": 0,
+        "bytes": 0,
+        "blobBytes": 0,
+        "pixels": 0,
+        "inMap": 0,
+        "allocation": [
+          [4]
+        ],
+        "kinds": [0, 0, 0],
+        "viewKeys": {
+          "catalog": 1,
+          "count": 1,
+          "assets": 1,
+          "pin": 1
+        }
+      },
+      "connectedElements": 326,
+      "interrupted": 0
+    }
+  ],
+  "R1LaterOtherFolder": {
+    "cdp": {
+      "Timestamp": 1816565.980399,
+      "Documents": 3,
+      "Frames": 2,
+      "JSEventListeners": 1692,
+      "LayoutObjects": 806,
+      "Nodes": 1422,
+      "Resources": 61,
+      "JSHeapUsedSize": 59702520,
+      "JSHeapTotalSize": 67280896
+    },
+    "counts": {
+      "ms": 601782,
+      "wallMs": 601286,
+      "signins": 1,
+      "visits": 56,
+      "searches": 42,
+      "unique": 44,
+      "scrubs": 100,
+      "videos": 20,
+      "pictures": 62,
+      "pdfs": 10,
+      "rendered": 10,
+      "audio": 40,
+      "waves": 40,
+      "destroyed": 40,
+      "audibleHover": 0,
+      "plays": 40,
+      "hides": 0,
+      "restores": 0,
+      "created": 220,
+      "revoked": 210,
+      "workers": 10,
+      "terminated": 10,
+      "files": 0,
+      "maxHover": 1,
+      "maxPlayers": 1,
+      "faults": 0,
+      "reads": 599,
+      "pending": 0,
+      "peak": 6,
+      "timers": 5,
+      "intervals": 2,
+      "liveFiles": 0,
+      "canvasPixels": 0,
+      "activePlayers": 0,
+      "urls": 10,
+      "liveWorkers": 0,
+      "taskRows": 0
+    },
+    "weak": {
+      "image": [2599, 24, 42, 20, 0, 0, 0],
+      "workspace": [1, 1, 0, 0, 0, 0, 0],
+      "virtual": [72, 1, 2, 0, 0, 0, 0],
+      "file": [1728, 24, 48, 0, 0, 0, 0],
+      "tile": [1728, 24, 48, 0, 0, 0, 0],
+      "hover": [100, 0, 0, 0, 0, 0, 0],
+      "dialog": [72, 0, 0, 0, 0, 0, 0],
+      "player": [20, 0, 0, 0, 0, 0, 0],
+      "canvas": [190, 0, 0, 0, 0, 0, 0],
+      "audio": [40, 0, 0, 0, 0, 0, 0]
+    },
+    "cache": {
+      "hits": 1556,
+      "started": 220,
+      "cancelled": 0,
+      "failed": 0,
+      "evicted": 210,
+      "shared": 0,
+      "entries": 10,
+      "active": 10,
+      "running": 0,
+      "bytes": 8319606,
+      "blobBytes": 195446,
+      "pixels": 2031040,
+      "inMap": 0,
+      "allocation": [
+        [4],
+        [160772]
+      ],
+      "kinds": [0, 2, 8],
+      "viewKeys": {
+        "catalog": 1,
+        "count": 1,
+        "assets": 2,
+        "pin": 1
+      }
+    },
+    "connectedElements": 547,
+    "interrupted": 0
+  },
+  "R3BeforeTree": {
+    "cdp": {
+      "Timestamp": 1817081.023977,
+      "Documents": 3,
+      "Frames": 2,
+      "JSEventListeners": 8232,
+      "LayoutObjects": 7036,
+      "Nodes": 7990,
+      "Resources": 219,
+      "JSHeapUsedSize": 86278440,
+      "JSHeapTotalSize": 137654272
+    },
+    "counts": {
+      "ms": 1116831,
+      "wallMs": 1116335,
+      "signins": 1,
+      "visits": 89,
+      "searches": 84,
+      "unique": 44,
+      "scrubs": 200,
+      "videos": 40,
+      "pictures": 124,
+      "pdfs": 20,
+      "rendered": 20,
+      "audio": 80,
+      "waves": 80,
+      "destroyed": 80,
+      "audibleHover": 0,
+      "plays": 80,
+      "hides": 0,
+      "restores": 0,
+      "created": 420,
+      "revoked": 420,
+      "workers": 20,
+      "terminated": 20,
+      "files": 0,
+      "maxHover": 1,
+      "maxPlayers": 1,
+      "faults": 0,
+      "reads": 1125,
+      "pending": 0,
+      "peak": 6,
+      "timers": 4,
+      "intervals": 2,
+      "liveFiles": 0,
+      "canvasPixels": 0,
+      "activePlayers": 0,
+      "urls": 0,
+      "liveWorkers": 0,
+      "taskRows": 0
+    },
+    "weak": {
+      "image": [4909, 0, 511, 265, 0, 0, 0],
+      "workspace": [1, 1, 0, 0, 0, 0, 0],
+      "virtual": [132, 0, 24, 0, 0, 0, 0],
+      "file": [3168, 0, 576, 0, 0, 0, 0],
+      "tile": [3168, 0, 576, 0, 0, 0, 0],
+      "hover": [200, 0, 0, 0, 0, 0, 0],
+      "dialog": [144, 0, 1, 0, 0, 0, 0],
+      "player": [40, 0, 0, 0, 0, 0, 0],
+      "canvas": [380, 0, 0, 0, 0, 0, 0],
+      "audio": [80, 0, 1, 0, 0, 0, 0]
+    },
+    "cache": {
+      "hits": 3012,
+      "started": 420,
+      "cancelled": 0,
+      "failed": 0,
+      "evicted": 420,
+      "shared": 0,
+      "entries": 0,
+      "active": 0,
+      "running": 0,
+      "bytes": 0,
+      "blobBytes": 0,
+      "pixels": 0,
+      "inMap": 0,
+      "allocation": [
+        [4]
+      ],
+      "kinds": [0, 0, 0],
+      "viewKeys": {
+        "catalog": 1,
+        "count": 1,
+        "assets": 1,
+        "pin": 1
+      }
+    },
+    "connectedElements": 326,
+    "interrupted": 0
+  },
+  "R3AfterTree": {
+    "cdp": {
+      "Timestamp": 1817093.324567,
+      "Documents": 3,
+      "Frames": 2,
+      "JSEventListeners": 1657,
+      "LayoutObjects": 502,
+      "Nodes": 1468,
+      "Resources": 52,
+      "JSHeapUsedSize": 60219348,
+      "JSHeapTotalSize": 66613248
+    },
+    "counts": {
+      "ms": 1129124,
+      "wallMs": 1128628,
+      "signins": 1,
+      "visits": 89,
+      "searches": 84,
+      "unique": 44,
+      "scrubs": 200,
+      "videos": 40,
+      "pictures": 124,
+      "pdfs": 20,
+      "rendered": 20,
+      "audio": 80,
+      "waves": 80,
+      "destroyed": 80,
+      "audibleHover": 0,
+      "plays": 80,
+      "hides": 0,
+      "restores": 0,
+      "created": 420,
+      "revoked": 420,
+      "workers": 20,
+      "terminated": 20,
+      "files": 0,
+      "maxHover": 1,
+      "maxPlayers": 1,
+      "faults": 0,
+      "reads": 1130,
+      "pending": 0,
+      "peak": 6,
+      "timers": 4,
+      "intervals": 2,
+      "liveFiles": 0,
+      "canvasPixels": 0,
+      "activePlayers": 0,
+      "urls": 0,
+      "liveWorkers": 0,
+      "taskRows": 0
+    },
+    "weak": {
+      "image": [4909, 0, 66, 33, 0, 0, 0],
+      "workspace": [1, 1, 0, 0, 0, 0, 0],
+      "virtual": [132, 0, 3, 0, 0, 0, 0],
+      "file": [3168, 0, 72, 0, 0, 0, 0],
+      "tile": [3168, 0, 72, 0, 0, 0, 0],
+      "hover": [200, 0, 0, 0, 0, 0, 0],
+      "dialog": [144, 0, 0, 0, 0, 0, 0],
+      "player": [40, 0, 0, 0, 0, 0, 0],
+      "canvas": [380, 0, 0, 0, 0, 0, 0],
+      "audio": [80, 0, 0, 0, 0, 0, 0]
+    },
+    "cache": {
+      "hits": 3012,
+      "started": 420,
+      "cancelled": 0,
+      "failed": 0,
+      "evicted": 420,
+      "shared": 0,
+      "entries": 0,
+      "active": 0,
+      "running": 0,
+      "bytes": 0,
+      "blobBytes": 0,
+      "pixels": 0,
+      "inMap": 0,
+      "allocation": [
+        [4]
+      ],
+      "kinds": [0, 0, 0],
+      "viewKeys": {
+        "catalog": 1,
+        "count": 1,
+        "assets": 1,
+        "pin": 1
+      }
+    },
+    "connectedElements": 326,
+    "interrupted": 0
+  },
+  "afterExtraDirectoryCycles": [
+    {
+      "cycles": 0,
+      "detachedRoots": 28,
+      "cdp": {
+        "Timestamp": 1817103.936606,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1657,
+        "LayoutObjects": 502,
+        "Nodes": 1472,
+        "Resources": 52,
+        "JSHeapUsedSize": 60210644,
+        "JSHeapTotalSize": 65564672
+      },
+      "counts": {
+        "ms": 1139736,
+        "wallMs": 1139240,
+        "signins": 1,
+        "visits": 89,
+        "searches": 84,
+        "unique": 44,
+        "scrubs": 200,
+        "videos": 40,
+        "pictures": 124,
+        "pdfs": 20,
+        "rendered": 20,
+        "audio": 80,
+        "waves": 80,
+        "destroyed": 80,
+        "audibleHover": 0,
+        "plays": 80,
+        "hides": 0,
+        "restores": 0,
+        "created": 420,
+        "revoked": 420,
+        "workers": 20,
+        "terminated": 20,
+        "files": 0,
+        "maxHover": 1,
+        "maxPlayers": 1,
+        "faults": 0,
+        "reads": 1134,
+        "pending": 0,
+        "peak": 6,
+        "timers": 4,
+        "intervals": 2,
+        "liveFiles": 0,
+        "canvasPixels": 0,
+        "activePlayers": 0,
+        "urls": 0,
+        "liveWorkers": 0,
+        "taskRows": 0
+      },
+      "weak": {
+        "image": [4909, 0, 66, 33, 0, 0, 0],
+        "workspace": [1, 1, 0, 0, 0, 0, 0],
+        "virtual": [132, 0, 3, 0, 0, 0, 0],
+        "file": [3168, 0, 72, 0, 0, 0, 0],
+        "tile": [3168, 0, 72, 0, 0, 0, 0],
+        "hover": [200, 0, 0, 0, 0, 0, 0],
+        "dialog": [144, 0, 0, 0, 0, 0, 0],
+        "player": [40, 0, 0, 0, 0, 0, 0],
+        "canvas": [380, 0, 0, 0, 0, 0, 0],
+        "audio": [80, 0, 0, 0, 0, 0, 0]
+      },
+      "cache": {
+        "hits": 3012,
+        "started": 420,
+        "cancelled": 0,
+        "failed": 0,
+        "evicted": 420,
+        "shared": 0,
+        "entries": 0,
+        "active": 0,
+        "running": 0,
+        "bytes": 0,
+        "blobBytes": 0,
+        "pixels": 0,
+        "inMap": 0,
+        "allocation": [
+          [4]
+        ],
+        "kinds": [0, 0, 0],
+        "viewKeys": {
+          "catalog": 1,
+          "count": 1,
+          "assets": 1,
+          "pin": 1
+        }
+      },
+      "connectedElements": 326,
+      "interrupted": 0
+    },
+    {
+      "cycles": 20,
+      "detachedRoots": 44,
+      "cdp": {
+        "Timestamp": 1817110.130736,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1673,
+        "LayoutObjects": 502,
+        "Nodes": 1501,
+        "Resources": 62,
+        "JSHeapUsedSize": 60700848,
+        "JSHeapTotalSize": 66088960
+      },
+      "counts": {
+        "ms": 1145929,
+        "wallMs": 1145434,
+        "signins": 1,
+        "visits": 129,
+        "searches": 84,
+        "unique": 44,
+        "scrubs": 200,
+        "videos": 40,
+        "pictures": 124,
+        "pdfs": 20,
+        "rendered": 20,
+        "audio": 80,
+        "waves": 80,
+        "destroyed": 80,
+        "audibleHover": 0,
+        "plays": 80,
+        "hides": 0,
+        "restores": 0,
+        "created": 431,
+        "revoked": 421,
+        "workers": 20,
+        "terminated": 20,
+        "files": 0,
+        "maxHover": 1,
+        "maxPlayers": 1,
+        "faults": 0,
+        "reads": 1189,
+        "pending": 0,
+        "peak": 6,
+        "timers": 5,
+        "intervals": 2,
+        "liveFiles": 0,
+        "canvasPixels": 0,
+        "activePlayers": 0,
+        "urls": 10,
+        "liveWorkers": 0,
+        "taskRows": 0
+      },
+      "weak": {
+        "image": [5389, 0, 66, 33, 0, 0, 0],
+        "workspace": [1, 1, 0, 0, 0, 0, 0],
+        "virtual": [152, 0, 3, 0, 0, 0, 0],
+        "file": [3648, 0, 72, 0, 0, 0, 0],
+        "tile": [3648, 0, 72, 0, 0, 0, 0],
+        "hover": [200, 0, 0, 0, 0, 0, 0],
+        "dialog": [144, 0, 0, 0, 0, 0, 0],
+        "player": [40, 0, 0, 0, 0, 0, 0],
+        "canvas": [380, 0, 0, 0, 0, 0, 0],
+        "audio": [80, 0, 0, 0, 0, 0, 0]
+      },
+      "cache": {
+        "hits": 3198,
+        "started": 434,
+        "cancelled": 4,
+        "failed": 0,
+        "evicted": 420,
+        "shared": 0,
+        "entries": 10,
+        "active": 0,
+        "running": 0,
+        "bytes": 8319606,
+        "blobBytes": 195446,
+        "pixels": 2031040,
+        "inMap": 0,
+        "allocation": [
+          [4],
+          [160772]
+        ],
+        "kinds": [0, 2, 8],
+        "viewKeys": {
+          "catalog": 1,
+          "count": 1,
+          "assets": 2,
+          "pin": 1
+        }
+      },
+      "connectedElements": 326,
+      "interrupted": 0
+    },
+    {
+      "cycles": 20,
+      "detachedRoots": 48,
+      "cdp": {
+        "Timestamp": 1817115.707644,
+        "Documents": 3,
+        "Frames": 2,
+        "JSEventListeners": 1673,
+        "LayoutObjects": 502,
+        "Nodes": 1505,
+        "Resources": 62,
+        "JSHeapUsedSize": 61016212,
+        "JSHeapTotalSize": 67137536
+      },
+      "counts": {
+        "ms": 1151514,
+        "wallMs": 1151018,
+        "signins": 1,
+        "visits": 169,
+        "searches": 84,
+        "unique": 44,
+        "scrubs": 200,
+        "videos": 40,
+        "pictures": 124,
+        "pdfs": 20,
+        "rendered": 20,
+        "audio": 80,
+        "waves": 80,
+        "destroyed": 80,
+        "audibleHover": 0,
+        "plays": 80,
+        "hides": 0,
+        "restores": 0,
+        "created": 431,
+        "revoked": 421,
+        "workers": 20,
+        "terminated": 20,
+        "files": 0,
+        "maxHover": 1,
+        "maxPlayers": 1,
+        "faults": 0,
+        "reads": 1230,
+        "pending": 0,
+        "peak": 6,
+        "timers": 5,
+        "intervals": 2,
+        "liveFiles": 0,
+        "canvasPixels": 0,
+        "activePlayers": 0,
+        "urls": 10,
+        "liveWorkers": 0,
+        "taskRows": 0
+      },
+      "weak": {
+        "image": [5869, 0, 66, 33, 0, 0, 0],
+        "workspace": [1, 1, 0, 0, 0, 0, 0],
+        "virtual": [172, 0, 3, 0, 0, 0, 0],
+        "file": [4128, 0, 72, 0, 0, 0, 0],
+        "tile": [4128, 0, 72, 0, 0, 0, 0],
+        "hover": [200, 0, 0, 0, 0, 0, 0],
+        "dialog": [144, 0, 0, 0, 0, 0, 0],
+        "player": [40, 0, 0, 0, 0, 0, 0],
+        "canvas": [380, 0, 0, 0, 0, 0, 0],
+        "audio": [80, 0, 0, 0, 0, 0, 0]
+      },
+      "cache": {
+        "hits": 3398,
+        "started": 434,
+        "cancelled": 4,
+        "failed": 0,
+        "evicted": 420,
+        "shared": 0,
+        "entries": 10,
+        "active": 0,
+        "running": 0,
+        "bytes": 8319606,
+        "blobBytes": 195446,
+        "pixels": 2031040,
+        "inMap": 0,
+        "allocation": [
+          [4],
+          [160772]
+        ],
+        "kinds": [0, 2, 8],
+        "viewKeys": {
+          "catalog": 1,
+          "count": 1,
+          "assets": 2,
+          "pin": 1
+        }
+      },
+      "connectedElements": 326,
+      "interrupted": 0
+    }
+  ],
+  "logoutBeforeDebuggerReset": {
+    "image": [5870, 1, 66],
+    "workspace": [1, 0, 1],
+    "virtual": [172, 0, 3],
+    "file": [4128, 0, 72],
+    "tile": [4128, 0, 72],
+    "hover": [200, 0, 0],
+    "dialog": [144, 0, 0],
+    "player": [40, 0, 0],
+    "canvas": [380, 0, 0],
+    "audio": [80, 0, 0]
+  },
+  "swapTrial": [
+    {
+      "label": "empty",
+      "roots": 5,
+      "largest": [
+        [
+          "DIV",
+          1,
+          0
+        ],
+        [
+          "splash",
+          1,
+          0
+        ],
+        [
+          "splash",
+          1,
+          0
+        ]
+      ],
+      "nodes": 616,
+      "listeners": 1423,
+      "workspaces": [1, 1, 0],
+      "media": [0, 0, 0, 0],
+      "session": 1
+    },
+    {
+      "label": "keyboard",
+      "roots": 20,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "folder-info ",
+          55,
+          11
+        ],
+        [
+          "ellipsis",
+          2,
+          1
+        ]
+      ],
+      "nodes": 928,
+      "listeners": 1528,
+      "workspaces": [1, 1, 0],
+      "grids": [12, 0, 1],
+      "files": [288, 0, 24],
+      "media": [0, 0, 10, 0],
+      "session": 1
+    },
+    {
+      "label": "pointer",
+      "roots": 22,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "folder-info ",
+          55,
+          11
+        ],
+        [
+          "ellipsis",
+          2,
+          1
+        ]
+      ],
+      "nodes": 930,
+      "listeners": 1498,
+      "workspaces": [1, 1, 0],
+      "grids": [22, 0, 1],
+      "files": [528, 0, 24],
+      "media": [0, 0, 10, 0],
+      "session": 1
+    },
+    {
+      "label": "logout1",
+      "roots": 25,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "folder-info ",
+          55,
+          11
+        ],
+        [
+          "DIV",
+          29,
+          1
+        ]
+      ],
+      "nodes": 635,
+      "listeners": 1546,
+      "workspaces": [1, 0, 0],
+      "grids": [22, 0, 1],
+      "files": [528, 0, 24],
+      "media": [0, 0, 0, 0],
+      "session": 1
+    },
+    {
+      "label": "next",
+      "roots": 30,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "folder-info ",
+          55,
+          11
+        ],
+        [
+          "DIV",
+          29,
+          1
+        ]
+      ],
+      "nodes": 1001,
+      "listeners": 1650,
+      "workspaces": [2, 1, 0],
+      "grids": [22, 0, 1],
+      "files": [528, 0, 24],
+      "media": [0, 0, 0, 0],
+      "session": 2
+    },
+    {
+      "label": "logout2",
+      "roots": 33,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "folder-info ",
+          55,
+          11
+        ],
+        [
+          "DIV",
+          29,
+          1
+        ]
+      ],
+      "nodes": 693,
+      "listeners": 1551,
+      "workspaces": [2, 0, 0],
+      "grids": [28, 0, 1],
+      "files": [672, 0, 24],
+      "media": [0, 0, 0, 0],
+      "session": 2
+    },
+    {
+      "label": "back",
+      "roots": 36,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "folder-info ",
+          55,
+          11
+        ],
+        [
+          "DIV",
+          29,
+          1
+        ]
+      ],
+      "nodes": 1022,
+      "listeners": 1649,
+      "workspaces": [3, 1, 0],
+      "grids": [28, 0, 1],
+      "files": [672, 0, 24],
+      "media": [0, 0, 0, 0],
+      "session": 3
+    },
+    {
+      "label": "filter",
+      "roots": 68,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "folder-info ",
+          55,
+          11
+        ],
+        [
+          "DIV",
+          29,
+          1
+        ]
+      ],
+      "nodes": 1055,
+      "listeners": 1649,
+      "workspaces": [3, 1, 0],
+      "grids": [41, 0, 1],
+      "files": [984, 0, 24],
+      "media": [0, 0, 30, 0],
+      "session": 3
+    },
+    {
+      "label": "media",
+      "roots": 89,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "folder-info ",
+          55,
+          11
+        ]
+      ],
+      "nodes": 1322,
+      "listeners": 1715,
+      "workspaces": [3, 1, 0],
+      "grids": [44, 0, 2],
+      "files": [1056, 0, 48],
+      "media": [0, 0, 47, 0],
+      "session": 3
+    },
+    {
+      "label": "logout3",
+      "roots": 93,
+      "largest": [
+        [
+          "workspace ",
+          330,
+          3
+        ],
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "virtual",
+          242,
+          6
+        ]
+      ],
+      "nodes": 1379,
+      "listeners": 1680,
+      "workspaces": [3, 0, 1],
+      "grids": [44, 0, 2],
+      "files": [1056, 0, 48],
+      "media": [0, 0, 0, 0],
+      "session": 3
+    },
+    {
+      "label": "next2",
+      "roots": 97,
+      "largest": [
+        [
+          "workspace ",
+          330,
+          3
+        ],
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "virtual",
+          242,
+          6
+        ]
+      ],
+      "nodes": 1722,
+      "listeners": 1782,
+      "workspaces": [4, 1, 1],
+      "grids": [44, 0, 2],
+      "files": [1056, 0, 48],
+      "media": [0, 0, 0, 0],
+      "session": 4
+    },
+    {
+      "label": "afterDomReset",
+      "roots": 15,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "FORM",
+          18,
+          4
+        ],
+        [
+          "center-state",
+          3,
+          1
+        ]
+      ],
+      "nodes": 907,
+      "listeners": 1672,
+      "workspaces": [4, 1, 0],
+      "grids": [44, 0, 1],
+      "files": [1056, 0, 24],
+      "media": [0, 0, 0, 0],
+      "session": 4
+    },
+    {
+      "label": "scrubOnly",
+      "roots": 27,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "FORM",
+          18,
+          4
+        ],
+        [
+          "center-state",
+          3,
+          1
+        ]
+      ],
+      "nodes": 919,
+      "listeners": 1638,
+      "workspaces": [4, 1, 0],
+      "grids": [45, 0, 1],
+      "files": [1080, 0, 24],
+      "media": [0, 0, 10, 0],
+      "session": 4
+    },
+    {
+      "label": "afterScrub",
+      "roots": 30,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "FORM",
+          18,
+          4
+        ],
+        [
+          "center-state",
+          3,
+          1
+        ]
+      ],
+      "nodes": 909,
+      "listeners": 1634,
+      "workspaces": [5, 1, 0],
+      "grids": [45, 0, 1],
+      "files": [1080, 0, 24],
+      "media": [0, 0, 0, 0],
+      "session": 5
+    },
+    {
+      "label": "s1",
+      "roots": 16,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "FORM",
+          18,
+          4
+        ],
+        [
+          "center-state",
+          3,
+          1
+        ]
+      ],
+      "nodes": 895,
+      "listeners": 1664,
+      "workspaces": [5, 1, 0],
+      "grids": [45, 0, 1],
+      "files": [1080, 0, 24],
+      "media": [0, 0, 0, 0],
+      "session": 5
+    },
+    {
+      "label": "videoImages",
+      "roots": 18,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "FORM",
+          18,
+          4
+        ],
+        [
+          "center-state",
+          3,
+          1
+        ]
+      ],
+      "nodes": 910,
+      "listeners": 1638,
+      "workspaces": [6, 1, 0],
+      "grids": [48, 0, 1],
+      "files": [1152, 0, 24],
+      "media": [0, 0, 0, 0],
+      "session": 6
+    },
+    {
+      "label": "pdfAudio",
+      "roots": 19,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "FORM",
+          18,
+          4
+        ],
+        [
+          "center-state",
+          3,
+          1
+        ]
+      ],
+      "nodes": 898,
+      "listeners": 1634,
+      "workspaces": [7, 1, 0],
+      "grids": [49, 0, 1],
+      "files": [1176, 0, 24],
+      "media": [0, 0, 0, 0],
+      "session": 7
+    },
+    {
+      "label": "logoutFinal",
+      "roots": 20,
+      "largest": [
+        [
+          "virtual",
+          242,
+          6
+        ],
+        [
+          "DIV",
+          29,
+          1
+        ],
+        [
+          "FORM",
+          18,
+          4
+        ]
+      ],
+      "nodes": 614,
+      "listeners": 1815,
+      "workspaces": [7, 0, 0],
+      "grids": [49, 0, 1],
+      "files": [1176, 0, 24],
+      "media": [0, 0, 0, 0],
+      "session": 7
+    }
+  ],
+  "notes": "No unreleased object URL, active media, running worker, pending fetch or image cache at the four idle checks. Reclamation of DOM and memory is asynchronous. A separate switch trial observed one grid of 24 detached tiles even after clearing the debugger and logout. No heap-owner proof or GPU memory measurement."
+}

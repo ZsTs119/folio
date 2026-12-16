@@ -1,18 +1,38 @@
-import { createContext, lazy, Suspense, useContext, useEffect, useRef, useState, useMemo } from 'react'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import {
+  createContext,
+  lazy,
+  Suspense,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useMemo,
+} from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { onlySorting, useAssetWindow } from './useAssetWindow'
+import { type Cursor, type Delta } from './pageBook'
+import { usePicks, batches, submitRows, type BatchIssues } from './selection'
+import { useWorkspaceSession } from './useWorkspaceSession'
+import { MediaContext } from './PooledImage'
+import { Scrubber } from './scrub'
 import { AnimatePresence, motion } from 'motion/react'
 import { UploadCloud } from 'lucide-react'
 import {
   type Asset,
+  type Picked,
   type Catalog,
   type Filter,
   type User,
   type Tag,
   type Group,
+  RequestError,
   type Collection,
   type Folder,
   type Trashed,
   clean,
+  client,
+  currentSession,
   activeFilters,
   api,
   post,
@@ -33,7 +53,7 @@ import {
 } from './model'
 import { addFiles, drafts, openDrafts } from './drafts'
 import { UploadReview } from './UploadReview'
-import { transfers, dropped, closeSession } from './transfer'
+import { transfers, dropped, closeSession, followPreviews } from './transfer'
 import { Conflicts } from './Transfers'
 import { Sidebar, Toolbar } from './Navigation'
 import { Inspector, Gallery, SelectionBar } from './Gallery'
@@ -46,26 +66,26 @@ import { useExplore } from './explore/useExplore'
 import { Hints } from './explore/Hints'
 import { route } from './links'
 import { DownloadPanel } from './Downloads'
+import Viewer from './Viewer'
 import { AddCollection, CollectionForm, DeleteCollection } from './Collections'
 import { RenameBatch } from './RenameBatch'
 const Explore = lazy(() => import('./explore/Explore'))
-const Viewer = lazy(() => import('./Viewer'))
 const Settings = lazy(() => import('./Settings'))
 export type Ask =
   | { type: 'create' | 'renameFolder' | 'moveFolder' | 'deleteFolder'; folder?: Folder; parent?: string }
   | {
       type: 'rename' | 'move' | 'delete' | 'block' | 'unblock' | 'changeTags'
-      items: Asset[]
+      items: Picked[]
       value?: string
     }
-  | { type: 'newTag' | 'editTag' | 'removeTag'; tag?: Tag; items?: Asset[] }
+  | { type: 'newTag' | 'editTag' | 'removeTag'; tag?: Tag; items?: Picked[] }
   | { type: 'uploadTarget' }
   | { type: 'logout' }
-  | { type: 'collection'; collection?: Collection; items?: Asset[]; team?: boolean }
+  | { type: 'collection'; collection?: Collection; items?: Picked[]; team?: boolean }
   | { type: 'deleteCollection'; collection: Collection }
-  | { type: 'addCollection' | 'renameBatch'; items: Asset[] }
+  | { type: 'addCollection' | 'renameBatch'; items: Picked[] }
   | { type: 'copy'; text: string; what: string }
-  | { type: 'invalidLink' }
+  | { type: 'invalidLink'; offline?: boolean }
   | { type: 'group'; group?: Group }
   | { type: 'groupTags' }
   | { type: 'metadata'; file: Asset }
@@ -94,7 +114,7 @@ function useWorkspace(user: User) {
   const [nav, setNav] = useState<Nav>({ stack: [{ ...clean, ...savedLocation }], index: 0 })
   const filter = nav.stack[nav.index]
   // Each history entry has its own position, even when two entries use the same query.
-  const positions = useRef(new WeakMap<Filter, number>())
+  const positions = useRef(new WeakMap<Filter, Cursor>())
   const [q, setQ] = useState('')
   const [searchOpen, searching] = useState(false)
   const [ime, composing] = useState(false)
@@ -106,7 +126,36 @@ function useWorkspace(user: User) {
   const [stars, starTags] = useState(() => recall<string[]>('stars-' + user.id, []))
   const [linkedFolder, expandLink] = useState('')
   const [anchor, scrollAnchor] = useState('')
-  const [previewTime, seek] = useState<number | null>(null)
+  const [previewTime, setTime] = useState<number | null>(null)
+  const [pausedStart, setPausedStart] = useState(false)
+  const [scrub] = useState(() => new Scrubber())
+  function seek(time: number | null, paused = false) {
+    setTime(time)
+    setPausedStart(paused)
+  }
+  useEffect(() => {
+    const stop = () => scrub.end()
+    const ctrl = new AbortController()
+    const options = { signal: ctrl.signal, capture: true }
+    document.addEventListener(
+      'scroll',
+      (e) => {
+        if (e.target === document || (e.target instanceof Element && e.target.matches('.canvas'))) stop()
+      },
+      options,
+    )
+    document.addEventListener('visibilitychange', stop, options)
+    document.addEventListener('contextmenu', stop, options)
+    // Capturing descendant events would treat the video's initial intrinsic
+    // resize and the first click's focus change as losing the window.
+    window.addEventListener('blur', stop, { signal: ctrl.signal })
+    window.addEventListener('resize', stop, { signal: ctrl.signal })
+    window.addEventListener('keydown', stop, options)
+    return () => {
+      ctrl.abort()
+      stop()
+    }
+  }, [scrub])
   function rememberTags(tags: string[]) {
     tagHistory((old) => {
       const next = [...new Set([...tags, ...old])].slice(0, 10)
@@ -120,19 +169,20 @@ function useWorkspace(user: User) {
     save('stars-' + user.id, next)
   }
   const keyScope = [user.id, user.role] as const
-  const [ids, selectIDs] = useState<string[]>([])
+  const [resolvingLink, resolveLink] = useState(() => !!location.hash)
+  const [previewOrigin, origin] = useState('')
+  const [returning, restoreFocus] = useState('')
   function setIDs(ids: string[]) {
     focusDir('')
     showRules(false)
-    selectIDs(ids)
+    selection.choose(ids)
   }
   function selectFolder(id: string, rule = false) {
-    selectIDs([])
+    selection.choose([])
     focusDir(id)
     showRules(rule)
     if (rule) showRight(true)
   }
-  const [snapshot, lock] = useState<{ query: string; items: Asset[] }>()
   const [popup, setPopup] = useState<Popup>(null)
   const [foldersOpen, setFoldersOpen] = useState(() => recall('folder-section-' + user.id, true))
   function showFolders(open: boolean) {
@@ -145,7 +195,6 @@ function useWorkspace(user: User) {
   const [linked, locate] = useState<Asset>()
   const onUndo = useRef<(() => Promise<void>) | null>(null)
   const opening = useRef(false)
-  const returnFocus = useRef<HTMLElement | null>(null)
   const previewScroll = useRef<number | null>(null)
   function undo() {
     if (!onUndo.current) return
@@ -164,6 +213,8 @@ function useWorkspace(user: User) {
   const [overlayLeft, setOverlayLeft] = useState(false)
   const [overlayRight, setOverlayRight] = useState(false)
   const [width, setWidth] = useState(innerWidth)
+  const session = useWorkspaceSession(user, width <= 800)
+  useEffect(() => (session.ready ? followPreviews() : undefined), [session.ready])
   const [prefs, changePrefs] = useState(() =>
     recall('layout-' + user.id, {
       list: false,
@@ -175,6 +226,7 @@ function useWorkspace(user: User) {
     }),
   )
   const [drop, setDrop] = useState<string | null>(null)
+  const cancelMove = useRef<((restore?: boolean) => void) | undefined>(undefined)
   const [openNodes, setNodes] = useState<string[]>(() => recall('tree-' + user.id, []))
   const uploadOpen = transfers((s) => s.open)
   useEffect(() => openDrafts(user.id), [user.id])
@@ -198,6 +250,7 @@ function useWorkspace(user: User) {
   const catalog = useQuery({
     queryKey: ['library', ...keyScope, 'catalog'],
     queryFn: ({ signal }) => api<Catalog>('/catalog', 'GET', undefined, signal),
+    refetchOnWindowFocus: false,
   })
   const tree = catalog.data || empty
   const fpath = locationPath(tree.folders, filter.folder)
@@ -210,6 +263,7 @@ function useWorkspace(user: User) {
       : { ...filter }
   if (!activeFilters(current) && current.global) current.global = false
   const query = params(current)
+  useLayoutEffect(() => () => cancelMove.current?.(false), [filter, query])
   const queryRef = useRef(query)
   queryRef.current = query
   const filtered = activeFilters(current)
@@ -220,6 +274,27 @@ function useWorkspace(user: User) {
       : []
   const inspected = tree.folders.find((f) => f.id === focusFolder) || fpath.at(-1)
   const collection = tree.collections?.find((c) => c.id === filter.collection)
+  useEffect(() => {
+    if (!catalog.data || catalog.isFetching) return
+    const collections = new Set(tree.collections.map((c) => c.id)),
+      folders = new Set(tree.folders.map((f) => f.id))
+    // Never keep an inaccessible page alive until the normal history TTL.
+    // Do this after the active observer has moved to a safe location.
+    client.removeQueries({
+      predicate: (q) => {
+        if (
+          q.getObserversCount() ||
+          q.queryKey[0] !== 'library' ||
+          !['assets', 'count'].includes(String(q.queryKey[3]))
+        )
+          return false
+        const p = new URLSearchParams(String(q.queryKey[4]))
+        const c = p.get('collection'),
+          f = p.get('folder')
+        return !!((c && !collections.has(c)) || (f && !folders.has(f)))
+      },
+    })
+  }, [query, catalog.data, catalog.isFetching])
   useEffect(() => {
     if (!catalog.data || catalog.isFetching || location.hash || opening.current) return
     if (
@@ -246,29 +321,117 @@ function useWorkspace(user: User) {
     enabled: admin && trash,
   })
   const trashList = (bin.data || []).filter((t) => t.name.toLowerCase().includes(q.toLowerCase()))
-  const assets = useInfiniteQuery({
-    queryKey: ['library', ...keyScope, 'assets', query],
-    enabled: !trash,
-    queryFn: ({ pageParam, signal }) =>
-      api<{ items: Asset[]; total: number }>(
-        '/assets?' + query + '&offset=' + pageParam,
-        'GET',
-        undefined,
-        signal,
-      ),
-    initialPageParam: 0,
-    getNextPageParam: (last, pages) => {
-      const count = pages.reduce((a, p) => a + p.items.length, 0)
-      return count < last.total && last.items.length ? count : undefined
-    },
-    refetchInterval: (q) =>
-      q.state.data?.pages.some((p) => p.items.some((a) => a.state === 'queued')) ? 3000 : false,
+  const resume = draft.tag || draft.text ? undefined : positions.current.get(filter)
+  function lost() {
+    cancelMove.current?.(false)
+    session.media.pool.invalidate()
+    selection.choose([])
+    selection.dismissIssues()
+    dismiss()
+    view('')
+    locate(undefined)
+    ask(null)
+    scrollAnchor('')
+    restoreFocus('')
+    if (location.hash) history.replaceState(null, '', location.pathname)
+    if (filter.folder || filter.collection) {
+      goto({ ...clean, sort: filter.sort })
+      setNav((n) => {
+        const stack = n.stack.filter((f) =>
+          filter.collection ? f.collection !== filter.collection : f.folder !== filter.folder,
+        )
+        return { stack, index: stack.length - 1 }
+      })
+    }
+    client.removeQueries({ predicate: (q) => q.queryKey[3] === 'assets' && !q.getObserversCount() })
+    void catalog.refetch()
+    notify('当前内容已不可访问，请重新选择')
+  }
+  function changed(delta: Delta) {
+    const removed = new Set(delta.removed)
+    const changed = [...(delta.patch || []), ...(delta.page?.items || [])]
+    const invalid = new Set(removed)
+    const prior = new Map(items.map((a) => [a.id, a]))
+    let mediaReady = false
+    for (const a of changed) {
+      const old = prior.get(a.id)
+      if (old && (old.media !== a.media || (old.status === 'blocked') !== (a.status === 'blocked'))) {
+        invalid.add(a.id)
+        if (old.state === 'queued' && a.state !== 'queued') mediaReady = true
+      }
+    }
+    for (const batch of delta.statuses || []) for (const id of batch.ids) invalid.add(id)
+    if (invalid.size || delta.page || delta.catalog) cancelMove.current?.()
+    const pin = ids.length === 1 ? ids[0] : ''
+    if (pin && (invalid.has(pin) || delta.catalog) && !removed.has(pin)) {
+      void client.invalidateQueries({ queryKey: ['library', ...keyScope, 'pin', pin] })
+    }
+    if (dialog?.type === 'download' && (invalid.size || delta.catalog)) {
+      void client.invalidateQueries({ queryKey: ['library', ...keyScope, 'delivery'] })
+    }
+    if (invalid.size) session.media.pool.invalidate(invalid)
+    if (delta.catalog || mediaReady) void catalog.refetch({ cancelRefetch: false })
+    if (dialog?.type === 'metadata' && removed.has(dialog.file.id)) {
+      ask(null)
+      notify('该素材已不在当前范围，编辑已关闭')
+    }
+    if (linked) {
+      const update = changed.find((a) => a.id === linked.id)
+      if (update) locate(update)
+    }
+    if (removed.has(viewID)) {
+      view('')
+      locate(undefined)
+      if (location.hash) history.replaceState(null, '', location.pathname)
+    }
+    if (removed.size && ids.some((i) => removed.has(i))) notify('部分素材已离开当前范围，已从选择中移除')
+    selection.sync(delta)
+    if (linked && removed.has(linked.id)) locate(undefined)
+  }
+  const assets = useAssetWindow({
+    user,
+    query,
+    enabled: !trash && !resolvingLink,
+    anchor,
+    resume,
+    watch: [viewID],
+    ready: session.ready,
+    checkDensity: session.checkDensity,
+    changed,
+    lost,
   })
-  const items = useMemo(
-    () =>
-      Array.from(new Map(assets.data?.pages.flatMap((page) => page.items).map((a) => [a.id, a])).values()),
-    [assets.data],
-  )
+  const { items } = assets
+  const selection = usePicks(user, query, items, assets.data?.view, linked)
+  const { ids } = selection.picks
+  const { selected } = selection
+  const fixed = !!selection.picks.expires
+  useLayoutEffect(() => {
+    if (!fixed && dialog?.type === 'download' && dialog.target.ranges?.size) ask(null)
+  }, [fixed, dialog])
+  const selectedIDs = useMemo(() => new Set(ids), [ids])
+  const total = trash ? trashList.length : assets.data?.total || 0
+  async function selectAll() {
+    if (!total) return
+    focusDir('')
+    showRules(false)
+    await selection.freeze()
+  }
+  function selectRange(start: number, end: number) {
+    const from = Math.min(start, end),
+      to = Math.max(start, end)
+    const rows: string[] = []
+    for (let i = from; i <= to; i++) {
+      const row = assets.at(i)
+      if (!row) {
+        focusDir('')
+        showRules(false)
+        void selection.freeze(from, to)
+        return
+      }
+      rows.push(row.id)
+    }
+    setIDs(rows)
+  }
   const guide = useExplore(
     user,
     catalog.isSuccess && assets.isSuccess,
@@ -285,38 +448,28 @@ function useWorkspace(user: User) {
       trash
     ),
   )
+  useEffect(() => {
+    if (
+      guide.page ||
+      viewID ||
+      dialog ||
+      settings ||
+      popup ||
+      reviewing ||
+      uploadOpen ||
+      !session.ready ||
+      drop
+    )
+      scrub.end()
+  }, [guide.page, viewID, dialog, settings, popup, reviewing, uploadOpen, session.ready, drop, scrub])
   const [guideLoaded, enableGuide] = useState(false)
   useEffect(() => {
     if (guide.page) enableGuide(true)
   }, [guide.page])
-  const queued = useRef(new Set<string>())
-  useEffect(() => {
-    if (items.some((a) => a.state !== 'queued' && queued.current.has(a.id))) void catalog.refetch()
-    queued.current = new Set(items.filter((a) => a.state === 'queued').map((a) => a.id))
-  }, [items])
   const visibleItem = items.find((a) => a.id === viewID) || (linked?.id === viewID ? linked : undefined)
   useEffect(() => {
     if (linked && items.some((a) => a.id === linked.id)) locate(undefined)
   }, [linked, items])
-  const fixed = snapshot?.query === query ? snapshot.items : undefined
-  async function selectAll() {
-    if (!items.length) return
-    const rows = assets.hasNextPage
-      ? (await api<{ items: Asset[] }>('/assets?snapshot=1&' + query)).items
-      : items
-    if (queryRef.current !== query) return
-    lock({ query, items: rows })
-    setIDs(rows.map((a) => a.id))
-    notify('已固定选择 ' + rows.length + ' 项，可逐项取消')
-  }
-  const selected = useMemo(() => {
-    const s = new Set(ids)
-    return (fixed || items).filter((a) => s.has(a.id))
-  }, [ids, items, fixed])
-  useEffect(() => {
-    if (!ids.length) lock(undefined)
-  }, [ids.length])
-  const total = trash ? trashList.length : assets.data?.pages[0]?.total || 0
   const folder = fpath.at(-1)
   const title = trash
     ? '回收站'
@@ -387,8 +540,18 @@ function useWorkspace(user: User) {
     expandLink('')
   }, [linkedFolder, tree.folders, filter.folder, user.id])
   function savePosition() {
-    if (container.current && !draft.tag && !draft.text)
-      positions.current.set(filter, container.current.scrollTop)
+    const cursor = assets.cursor()
+    if (container.current && !draft.tag && !draft.text) {
+      positions.current.set(filter, {
+        id: '',
+        index: 0,
+        inset: 0,
+        columns: 0,
+        height: 0,
+        ...cursor,
+        top: container.current.scrollTop,
+      })
+    }
   }
   function goto(v: Filter) {
     savePosition()
@@ -397,7 +560,6 @@ function useWorkspace(user: User) {
     if (v.global && !activeFilters(v)) v = { ...v, global: false }
     if (location.hash && !opening.current) history.replaceState(null, '', location.pathname)
     previewScroll.current = null
-    returnFocus.current = null
     locate(undefined)
     dismiss()
     setQ('')
@@ -405,8 +567,9 @@ function useWorkspace(user: User) {
     searching(false)
     previewQuery({})
     scrollAnchor('')
-    lock(undefined)
-    setIDs([])
+    restoreFocus('')
+    origin('')
+    if (!onlySorting(query, params(v))) setIDs([])
     selectTrash([])
     view('')
     if (mobile) showLeft(false)
@@ -430,8 +593,9 @@ function useWorkspace(user: User) {
     searching(false)
     previewQuery({})
     scrollAnchor('')
-    lock(undefined)
-    setIDs([])
+    restoreFocus('')
+    origin('')
+    if (!onlySorting(query, params(v))) setIDs([])
     selectTrash([])
     dismiss()
     setNav({ ...nav, index: idx })
@@ -454,8 +618,13 @@ function useWorkspace(user: User) {
     dismiss()
     addFiles(files, to, user.maxBytes, !to && (inbox || filter.scope === 'unfiled' || target === ''))
   }
+  function retainUnfinished(rows: Picked[], completed: number) {
+    const remaining = rows.slice(completed)
+    setIDs(remaining.map((a) => a.id))
+    ask((old) => (old && 'items' in old && old.items === rows ? { ...old, items: remaining } : old))
+  }
   async function batch(
-    rows: Asset[],
+    rows: Picked[],
     action: string,
     value = '',
     enabled = false,
@@ -464,11 +633,11 @@ function useWorkspace(user: User) {
   ) {
     let completed = 0
     try {
-      for (let i = 0; i < rows.length; i += 300) {
-        const part = rows.slice(i, i + 300)
-        await post('/batch', {
+      const epoch = currentSession()
+      for (const part of batches(rows)) {
+        if (epoch !== currentSession()) throw new DOMException('请求已取消', 'AbortError')
+        await submitRows('/batch', part, {
           action,
-          ids: part.map((a) => a.id),
           value,
           enabled,
           reason,
@@ -481,7 +650,7 @@ function useWorkspace(user: User) {
       if (action === 'tag' && enabled) rememberTags([value])
     } catch (e) {
       if (completed) {
-        setIDs(rows.slice(completed).map((a) => a.id))
+        retainUnfinished(rows, completed)
         throw Error(
           '已完成 ' +
             completed +
@@ -499,7 +668,7 @@ function useWorkspace(user: User) {
       }
     }
   }
-  async function moveFiles(rows: Asset[], to: string) {
+  async function moveFiles(rows: Picked[], to: string) {
     if (!rows.some((a) => a.folder !== to)) throw Error('已在此位置')
     const moves: { id: string; name: string }[] = []
     async function restore() {
@@ -524,11 +693,11 @@ function useWorkspace(user: User) {
     }
     let done = 0
     try {
-      for (let i = 0; i < rows.length; i += 300) {
-        const part = rows.slice(i, i + 300)
-        const res = await post<{ moves: typeof moves }>('/batch', {
+      const epoch = currentSession()
+      for (const part of batches(rows)) {
+        if (epoch !== currentSession()) throw new DOMException('请求已取消', 'AbortError')
+        const res = await submitRows<{ moves: typeof moves }>('/batch', part, {
           action: 'move',
-          ids: part.map((a) => a.id),
           value: to,
           revisions: Object.fromEntries(part.map((a) => [a.id, a.revision])),
         })
@@ -540,7 +709,7 @@ function useWorkspace(user: User) {
       reversible('已移到「' + folderLabel(tree.folders, to) + '」', restore)
     } catch (e) {
       if (!done) throw e
-      setIDs(rows.slice(done).map((a) => a.id))
+      retainUnfinished(rows, done)
       reversible(
         '已完成 ' + done + ' 项，剩余 ' + (rows.length - done) + ' 项未移动。' + (e as Error).message,
         restore,
@@ -549,7 +718,7 @@ function useWorkspace(user: User) {
       refresh()
     }
   }
-  function mark(rows: Asset[], value: string) {
+  function mark(rows: Picked[], value: string) {
     if (value === 'blocked') ask({ type: 'block', items: rows })
     else if (rows.some((x) => x.status === 'blocked')) ask({ type: 'unblock', items: rows, value })
     else run(batch(rows, 'status', value))
@@ -588,17 +757,35 @@ function useWorkspace(user: User) {
     setSession(null)
     accountChanged()
   }
-  function reveal(item: Asset, time: number | null = null) {
-    returnFocus.current = document.activeElement as HTMLElement | null
+  function reveal(item: Asset, time: number | null = null, paused = false) {
+    scrub.end()
+    if (!session.ready) {
+      if (!session.online) notify('网络已断开，连接后可重新打开')
+      return
+    }
+    origin(item.id)
     if (container.current) previewScroll.current = container.current.scrollTop
     if (!ids.includes(item.id)) setIDs([item.id])
     if (!items.some((a) => a.id === item.id)) {
       locate(item)
       scrollAnchor(item.id)
     }
-    seek(time)
+    seek(time, paused)
     view(item.id)
     dismiss()
+  }
+  async function openPicked(item: Picked) {
+    if (!session.ready) {
+      if (!session.online) notify('网络已断开，连接后可重新打开')
+      return
+    }
+    const row = items.find((a) => a.id === item.id)
+    if (row) {
+      reveal(row)
+      return
+    }
+    const entry = await api<Asset>('/assets/' + item.id)
+    if (queryRef.current === query) reveal(entry)
   }
   function openInFolder(item: Asset) {
     goto({ ...clean, scope: item.folder ? 'all' : 'unfiled', folder: item.folder })
@@ -627,7 +814,8 @@ function useWorkspace(user: User) {
           )
             throw Error()
           openInFolder(item)
-          if (item.folder) refresh()
+          origin(item.id)
+          void catalog.refetch({ cancelRefetch: false })
           locate(item)
           seek(entry.time ?? null)
           view(item.id)
@@ -640,18 +828,32 @@ function useWorkspace(user: User) {
           else throw Error()
           refresh()
         }
-      } catch {
+      } catch (error) {
         if (!owner.signal.aborted && generation === pending && location.hash === hash) {
           goto(clean)
-          ask({ type: 'invalidLink' })
+          const offline = error instanceof TypeError || (error instanceof RequestError && error.code >= 500)
+          ask({ type: 'invalidLink', offline })
         }
       } finally {
-        if (generation === pending) opening.current = false
+        if (generation === pending) {
+          opening.current = false
+          resolveLink(false)
+        }
       }
     }
-    const go = () => void follow()
+    const go = () => {
+      if (!location.hash) {
+        pending++
+        opening.current = false
+        resolveLink(false)
+        view('')
+        return
+      }
+      void follow()
+    }
     go()
     window.addEventListener('hashchange', go)
+    window.addEventListener('folio:retry-link', go, { signal: owner.signal })
     return () => {
       window.removeEventListener('hashchange', go)
       owner.abort()
@@ -675,17 +877,25 @@ function useWorkspace(user: User) {
     }
   }, [])
   useEffect(() => {
-    if (ime || trash || !q.trim()) {
-      previewQuery({})
+    if (ime) return
+    if (trash || !q.trim()) {
+      if (draft.tag || draft.text) {
+        setIDs([])
+        previewQuery({})
+      }
       return
     }
+    // Blurring the suggestion popover must not schedule a second query
+    // which would clear the selection just made in the grid.
     const timer = setTimeout(() => {
+      const next = suggestion ? { tag: suggestion.id } : { text: q.trim() }
+      if (next.tag === draft.tag && next.text === draft.text) return
       savePosition()
       setIDs([])
-      previewQuery(searchOpen && suggestion ? { tag: suggestion.id } : { text: q.trim() })
+      previewQuery(next)
     }, 160)
     return () => clearTimeout(timer)
-  }, [q, ime, searchOpen, suggestion?.id, trash])
+  }, [q, ime, suggestion?.id, trash, draft.tag, draft.text])
   useEffect(() => {
     const copy = (e: Event) => ask({ type: 'copy', ...(e as CustomEvent).detail })
     window.addEventListener('folio:copy', copy)
@@ -740,8 +950,12 @@ function useWorkspace(user: User) {
         document.querySelector('[role=menu],[role=dialog]')
       )
         return
-      if ((e.target as Element).closest('button') && [' ', 'Enter'].includes(e.key)) return
+      if ((e.target as Element).closest('button,summary,a[href]') && [' ', 'Enter'].includes(e.key)) return
       if (e.key === 'Escape') {
+        if (selection.selecting) {
+          selection.cancel()
+          return
+        }
         if (popup || uploadOpen) dismiss()
         else {
           setIDs([])
@@ -804,13 +1018,13 @@ function useWorkspace(user: User) {
       }
       if (e.key === ' ' && selected.length > 1) {
         e.preventDefault()
-        reveal(selected.at(-1)!)
+        run(openPicked(selected.at(-1)!))
         return
       }
       if (selected.length === 1) {
         if (e.key === ' ' || (!mac && e.key === 'Enter')) {
           e.preventDefault()
-          reveal(selected[0])
+          run(openPicked(selected[0]))
         }
         if (e.key === 'F2' || (mac && e.key === 'Enter')) {
           e.preventDefault()
@@ -835,7 +1049,14 @@ function useWorkspace(user: User) {
     guide,
     guideLoaded,
     nav,
-    returnOffset: draft.tag || draft.text ? 0 : positions.current.get(filter) || 0,
+    session,
+    previewOrigin,
+    returning,
+    restoreFocus,
+    resume,
+    selection,
+    selectedIDs,
+    selectRange,
     filter,
     current,
     filtered,
@@ -869,6 +1090,8 @@ function useWorkspace(user: User) {
     anchor,
     scrollAnchor,
     previewTime,
+    pausedStart,
+    scrub,
     seek,
     selectAll,
     fixed,
@@ -884,7 +1107,6 @@ function useWorkspace(user: User) {
     setSettings,
     viewID,
     visibleItem,
-    returnFocus,
     previewScroll,
     view,
     left,
@@ -898,6 +1120,7 @@ function useWorkspace(user: User) {
     layout,
     drop,
     setDrop,
+    cancelMove,
     openNodes,
     expand,
     uploadOpen,
@@ -931,6 +1154,7 @@ function useWorkspace(user: User) {
     pick,
     queue,
     batch,
+    retainUnfinished,
     moveFiles,
     moveFolder,
     mark,
@@ -941,6 +1165,31 @@ function useWorkspace(user: User) {
     openInFolder,
   }
 }
+function SelectionIssues({ issues, close }: { issues: BatchIssues; close: () => void }) {
+  return (
+    <Modal title="核对本批素材" className="prompt selection-issues" close={close}>
+      <h2 aria-hidden>核对本批素材</h2>
+      <p>{issues.summary}</p>
+      <p className="muted">本批未提交。请核对变化后重新选择，已完成的批次无需重做。</p>
+      <div className="issue-list">
+        {issues.rows.map((row) => (
+          <div key={row.number} className="row">
+            <span className="muted">第 {row.number} 项</span>
+            <span className="grow ellipsis" data-full={row.name}>
+              {row.name}
+            </span>
+            <small className="red">{row.problem}</small>
+          </div>
+        ))}
+      </div>
+      <footer>
+        <button className="pill primary" onClick={close}>
+          返回核对
+        </button>
+      </footer>
+    </Modal>
+  )
+}
 function editing(t: EventTarget | null) {
   return t instanceof Element && !!t.closest('input,textarea,select,[contenteditable=true]')
 }
@@ -948,6 +1197,30 @@ export default function Workspace({ user }: { user: User }) {
   const s = useWorkspace(user)
   const { width, left, right, showLeft, showRight, prefs, compact, mobile } = s
   const haveConflicts = transfers((v) => v.showConflicts)
+  const previewWasOpen = useRef(false)
+  useLayoutEffect(() => {
+    const returning = previewWasOpen.current && !s.viewID
+    previewWasOpen.current = !!s.viewID
+    if (!returning) return
+    const canvas = s.container.current
+    const top = s.previewScroll.current
+    s.previewScroll.current = null
+    if (!s.previewOrigin) return
+    if (canvas && top !== null && canvas.scrollTop !== top) canvas.scrollTop = top
+    // A virtual slot can change identity, or be unmounted entirely.
+    // Reacquire it by ID instead of pinning the old grid DOM. When
+    // it is still visible, avoid two extra workspace renders.
+    const card = canvas?.querySelector<HTMLElement>('[data-asset="' + CSS.escape(s.previewOrigin) + '"]')
+    if (card && canvas) {
+      const r = card.getBoundingClientRect(),
+        bounds = canvas.getBoundingClientRect()
+      if (r.top < bounds.bottom && r.bottom > bounds.top && r.width && r.height) {
+        card.focus({ preventScroll: true })
+        if (document.activeElement === card) return
+      }
+    }
+    s.restoreFocus(s.previewOrigin)
+  }, [s.viewID])
   const wide = (s.rules || (s.collection && !s.filter.global)) && !compact
   const sizes = panels(width, prefs.sidebar, prefs.details, wide)
   const l = mobile || !left ? 0 : sizes.left
@@ -955,167 +1228,181 @@ export default function Workspace({ user }: { user: User }) {
   const cover = (mobile && left) || (compact && right)
   const dest = folderLabel(s.tree.folders, s.filter.folder)
   return (
-    <ctx.Provider value={s}>
-      <motion.main
-        className={'workspace ' + (s.trash ? 'in-trash' : '')}
-        style={{ '--left': l + 'px', '--right': r + 'px' } as React.CSSProperties}
-        initial={{ opacity: 0, scale: 0.994 }}
-        animate={{ opacity: 1, scale: 1 }}
-        onDragOver={(e) => {
-          if (s.external(e.dataTransfer)) e.preventDefault()
-        }}
-        onDrop={(e) => e.preventDefault()}
-      >
-        <Hints />
-        {(s.guide.page > 0 || s.guideLoaded) && (
-          <Suspense fallback={null}>
-            <Explore />
-          </Suspense>
-        )}
-        <div inert={!!s.viewID} className="workspace-content">
-          <Toolbar />
-          <section className="workspace-body">
-            {cover && (
-              <div
-                className="panel-mask"
-                onClick={() => {
-                  if (mobile) showLeft(false)
-                  if (compact) showRight(false)
+    <MediaContext.Provider value={s.session.media}>
+      <ctx.Provider value={s}>
+        <motion.main
+          className={'workspace ' + (s.trash ? 'in-trash' : '')}
+          style={{ '--left': l + 'px', '--right': r + 'px' } as React.CSSProperties}
+          initial={{ opacity: 0, scale: 0.994 }}
+          animate={{ opacity: 1, scale: 1 }}
+          onDragOver={(e) => {
+            if (s.external(e.dataTransfer)) e.preventDefault()
+          }}
+          onDrop={(e) => e.preventDefault()}
+        >
+          <Hints />
+          {(s.guide.page > 0 || s.guideLoaded) && (
+            <Suspense fallback={null}>
+              <Explore />
+            </Suspense>
+          )}
+          <div inert={!!s.viewID} className="workspace-content">
+            <Toolbar />
+            <section className="workspace-body">
+              {cover && (
+                <div
+                  className="panel-mask"
+                  onClick={() => {
+                    if (mobile) showLeft(false)
+                    if (compact) showRight(false)
+                  }}
+                />
+              )}
+              {left && <Sidebar />}
+              <section
+                className="browser"
+                onDragOver={(e) => {
+                  if (!s.trash && s.external(e.dataTransfer)) {
+                    e.preventDefault()
+                    e.dataTransfer.dropEffect = 'copy'
+                    s.setDrop('grid')
+                  }
                 }}
-              />
-            )}
-            {left && <Sidebar />}
-            <section
-              className="browser"
-              onDragOver={(e) => {
-                if (!s.trash && s.external(e.dataTransfer)) {
+                onDragLeave={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) s.setDrop(null)
+                }}
+                onDrop={(e) => {
                   e.preventDefault()
-                  e.dataTransfer.dropEffect = 'copy'
-                  s.setDrop('grid')
-                }
-              }}
-              onDragLeave={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node)) s.setDrop(null)
-              }}
-              onDrop={(e) => {
-                e.preventDefault()
-                if (!s.trash && s.external(e.dataTransfer)) run(s.release(e.dataTransfer, s.filter.folder))
-              }}
-            >
-              {s.trash ? (
-                <Trash />
-              ) : (
-                <>
-                  <Gallery />
-                  <SelectionBar />
-                </>
-              )}
-              {s.drop === 'grid' && (
-                <div className="drop-grid">
-                  <div className="glass pill">
-                    <UploadCloud size={28} />
-                    松开以上传到「{dest}」
+                  if (!s.trash && s.external(e.dataTransfer)) run(s.release(e.dataTransfer, s.filter.folder))
+                }}
+              >
+                {s.trash ? (
+                  <Trash />
+                ) : (
+                  <>
+                    <Gallery />
+                    <SelectionBar />
+                  </>
+                )}
+                {s.drop === 'grid' && (
+                  <div className="drop-grid">
+                    <div className="glass pill">
+                      <UploadCloud size={28} />
+                      松开以上传到「{dest}」
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </section>
+              <Inspector />
             </section>
-            <Inspector />
-          </section>
-        </div>
-        <input
-          type="file"
-          ref={s.picker}
-          multiple
-          hidden
-          onChange={(e) => {
-            if (e.target.files?.length) s.queue(Array.from(e.target.files), s.pendingTarget.current)
-            e.target.value = ''
-          }}
-        />
-        <input
-          type="file"
-          ref={s.directory}
-          multiple
-          hidden
-          {...{ webkitdirectory: '' }}
-          onChange={(e) => {
-            if (e.target.files?.length) s.queue(Array.from(e.target.files), s.pendingTarget.current)
-            e.target.value = ''
-          }}
-        />
-        {s.dialog?.type === 'invalidLink' ? (
-          <Modal
-            title="链接失效"
-            className="prompt"
-            close={() => {
-              s.ask(null)
-              s.folderGo('')
+          </div>
+          <input
+            type="file"
+            ref={s.picker}
+            multiple
+            hidden
+            onChange={(e) => {
+              if (e.target.files?.length) s.queue(Array.from(e.target.files), s.pendingTarget.current)
+              e.target.value = ''
             }}
-          >
-            <h2>该链接不可用</h2>
-            <p>目标已移除、时间无效或你没有访问权限。</p>
-            <button
-              className="pill primary"
-              onClick={() => {
+          />
+          <input
+            type="file"
+            ref={s.directory}
+            multiple
+            hidden
+            {...{ webkitdirectory: '' }}
+            onChange={(e) => {
+              if (e.target.files?.length) s.queue(Array.from(e.target.files), s.pendingTarget.current)
+              e.target.value = ''
+            }}
+          />
+          {s.dialog?.type === 'invalidLink' ? (
+            <Modal
+              title={s.dialog.offline ? '链接暂时无法打开' : '链接失效'}
+              className="prompt"
+              close={() => {
                 s.ask(null)
                 s.folderGo('')
               }}
             >
-              返回素材库
-            </button>
-          </Modal>
-        ) : s.dialog?.type === 'copy' ? (
-          <Modal title="手动复制" className="prompt" close={() => s.ask(null)}>
-            <h2>手动复制{s.dialog.what}</h2>
-            <textarea
-              className="field"
-              readOnly
-              autoFocus
-              onFocus={(e) => e.target.select()}
-              value={s.dialog.text}
+              {s.dialog.offline ? (
+                <>
+                  <h2>暂时无法打开链接</h2>
+                  <p>请检查网络连接后重试。</p>
+                  <button
+                    className="pill"
+                    onClick={() => {
+                      s.ask(null)
+                      window.dispatchEvent(new Event('folio:retry-link'))
+                    }}
+                  >
+                    重新打开
+                  </button>
+                </>
+              ) : (
+                <>
+                  <h2>该链接不可用</h2>
+                  <p>目标已移除、时间无效或你没有访问权限。</p>
+                </>
+              )}
+              <button
+                className="pill primary"
+                onClick={() => {
+                  s.ask(null)
+                  s.folderGo('')
+                }}
+              >
+                返回素材库
+              </button>
+            </Modal>
+          ) : s.dialog?.type === 'copy' ? (
+            <Modal title="手动复制" className="prompt" close={() => s.ask(null)}>
+              <h2>手动复制{s.dialog.what}</h2>
+              <textarea
+                className="field"
+                readOnly
+                autoFocus
+                data-initial-focus
+                onFocus={(e) => e.target.select()}
+                value={s.dialog.text}
+              />
+              <button className="pill" onClick={() => s.ask(null)}>
+                完成
+              </button>
+            </Modal>
+          ) : s.dialog?.type === 'collection' ? (
+            <CollectionForm collection={s.dialog.collection} team={s.dialog.team} items={s.dialog.items} />
+          ) : s.dialog?.type === 'deleteCollection' ? (
+            <DeleteCollection collection={s.dialog.collection} />
+          ) : s.dialog?.type === 'addCollection' ? (
+            <AddCollection items={s.dialog.items} />
+          ) : s.dialog?.type === 'renameBatch' ? (
+            <RenameBatch items={s.dialog.items} />
+          ) : s.dialog?.type === 'download' ? (
+            <DownloadPanel target={s.dialog.target} />
+          ) : s.dialog?.type === 'logout' ? (
+            <Prompt
+              title="退出登录？"
+              detail="上传尚未完成。重新登录后，需重选同一文件才能续传。"
+              action="退出登录"
+              close={() => s.ask(null)}
+              submit={() => run(s.logout(true))}
             />
-            <button className="pill" onClick={() => s.ask(null)}>
-              完成
-            </button>
-          </Modal>
-        ) : s.dialog?.type === 'collection' ? (
-          <CollectionForm collection={s.dialog.collection} team={s.dialog.team} items={s.dialog.items} />
-        ) : s.dialog?.type === 'deleteCollection' ? (
-          <DeleteCollection collection={s.dialog.collection} />
-        ) : s.dialog?.type === 'addCollection' ? (
-          <AddCollection items={s.dialog.items} />
-        ) : s.dialog?.type === 'renameBatch' ? (
-          <RenameBatch items={s.dialog.items} />
-        ) : s.dialog?.type === 'download' ? (
-          <DownloadPanel target={s.dialog.target} />
-        ) : s.dialog?.type === 'logout' ? (
-          <Prompt
-            title="退出登录？"
-            detail="上传尚未完成。重新登录后，需重选同一文件才能续传。"
-            action="退出登录"
-            close={() => s.ask(null)}
-            submit={() => run(s.logout(true))}
-          />
-        ) : (
-          <LibraryDialogs />
-        )}
-        {s.reviewing && <UploadReview key={s.reviewing} batch={s.reviewing} />}
-        {!s.reviewing && haveConflicts && <Conflicts folders={s.tree.folders} />}
-        <Suspense fallback={null}>
-          {s.settings && <Settings />}
-          <AnimatePresence
-            onExitComplete={() => {
-              if (s.returnFocus.current?.isConnected) s.returnFocus.current.focus({ preventScroll: true })
-              if (s.previewScroll.current !== null && s.container.current)
-                s.container.current.scrollTop = s.previewScroll.current
-              s.previewScroll.current = null
-              s.returnFocus.current = null
-            }}
-          >
-            {s.viewID && <Viewer />}
-          </AnimatePresence>
-        </Suspense>
-      </motion.main>
-    </ctx.Provider>
+          ) : (
+            <LibraryDialogs />
+          )}
+          {s.selection.issues && (
+            <SelectionIssues issues={s.selection.issues} close={s.selection.dismissIssues} />
+          )}
+          {s.reviewing && <UploadReview key={s.reviewing} batch={s.reviewing} />}
+          {!s.reviewing && haveConflicts && <Conflicts folders={s.tree.folders} />}
+          <Suspense fallback={null}>
+            {s.settings && <Settings />}
+            <AnimatePresence>{s.viewID && <Viewer />}</AnimatePresence>
+          </Suspense>
+        </motion.main>
+      </ctx.Provider>
+    </MediaContext.Provider>
   )
 }
