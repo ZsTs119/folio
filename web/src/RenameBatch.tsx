@@ -1,3 +1,4 @@
+import { tr, quantity } from './i18n/locale'
 import { useState } from 'react'
 import { submitRows } from './selection'
 import { type Picked, RequestError, currentSession, refresh, notify } from './model'
@@ -34,7 +35,7 @@ export function RenameBatch({ items }: { items: Picked[] }) {
       // range selection with Ctrl-clicks or adds another marquee.
       for (let offset = 0; offset < items.length; offset += 300) {
         const part = items.slice(offset, offset + 300)
-        if (epoch !== currentSession()) throw new DOMException('请求已取消', 'AbortError')
+        if (epoch !== currentSession()) throw new DOMException(tr('请求已取消'), 'AbortError')
         const response = await submitRows<{
           names: Record<string, string>
           originals: Record<string, string>
@@ -64,7 +65,7 @@ export function RenameBatch({ items }: { items: Picked[] }) {
         report('')
         setPage(0)
       } else {
-        notify('已重命名 ' + done + ' 项')
+        notify(tr('已重命名') + ' ' + quantity(done, '项'))
         s.setIDs([])
         s.ask(null)
       }
@@ -77,7 +78,7 @@ export function RenameBatch({ items }: { items: Picked[] }) {
         number(first)
       }
       preview({})
-      report((done ? '已完成 ' + done + ' 项。' : '') + (e as Error).message)
+      report((done ? tr('已完成') + ' ' + done + ' ' + tr('项。') : '') + (e as Error).message)
     } finally {
       if (apply && epoch === currentSession()) refresh()
       working(false)
@@ -85,10 +86,10 @@ export function RenameBatch({ items }: { items: Picked[] }) {
   }
   return (
     <Prompt
-      title={'批量重命名 · ' + items.length + ' 项'}
-      detail="保留原扩展名和来源文件名。重名会顺延编号。"
+      title={tr('批量重命名 ·') + ' ' + quantity(items.length, '项')}
+      detail={tr('保留原扩展名和来源文件名。重名会顺延编号。')}
       close={() => s.ask(null)}
-      action={busy ? '处理中…' : apply ? '确认重命名' : recheck ? '按最新信息预览' : '预览名称'}
+      action={busy ? tr('处理中…') : apply ? tr('确认重命名') : recheck ? tr('按最新信息预览') : tr('预览名称')}
       submit={submit}
     >
       <input
@@ -96,7 +97,7 @@ export function RenameBatch({ items }: { items: Picked[] }) {
         data-initial-focus
         required
         className="field"
-        placeholder="内容描述"
+        placeholder={tr('内容描述')}
         disabled={busy}
         value={text}
         onChange={(e) => {
@@ -105,7 +106,7 @@ export function RenameBatch({ items }: { items: Picked[] }) {
         }}
       />
       <label className="row">
-        起始序号
+        {tr('起始序号')}
         <input
           type="number"
           className="field grow"
@@ -122,9 +123,9 @@ export function RenameBatch({ items }: { items: Picked[] }) {
       {apply && (
         <>
           {pageCount > 1 && (
-            <nav className="row batch-pages" aria-label="预览名称分页">
+            <nav className="row batch-pages" aria-label={tr('预览名称分页')}>
               <button type="button" className="blue" disabled={!page} onClick={() => setPage(page - 1)}>
-                上一页
+                {tr('上一页')}
               </button>
               <small className="muted">
                 {page + 1} / {pageCount}
@@ -135,7 +136,7 @@ export function RenameBatch({ items }: { items: Picked[] }) {
                 disabled={page + 1 >= pageCount}
                 onClick={() => setPage(page + 1)}
               >
-                下一页
+                {tr('下一页')}
               </button>
             </nav>
           )}

@@ -1,3 +1,4 @@
+import { tr, quantity } from './i18n/locale'
 import {
   createContext,
   lazy,
@@ -301,7 +302,7 @@ function useWorkspace(user: User) {
       (filter.folder && !tree.folders.some((f) => f.id === filter.folder)) ||
       (filter.collection && !collection)
     ) {
-      notify('位置已失效，已返回全部素材')
+      notify(tr('位置已失效，已返回全部素材'))
       goto({ ...clean, sort: filter.sort })
     }
   }, [catalog.data, catalog.isFetching])
@@ -345,7 +346,7 @@ function useWorkspace(user: User) {
     }
     client.removeQueries({ predicate: (q) => q.queryKey[3] === 'assets' && !q.getObserversCount() })
     void catalog.refetch()
-    notify('当前内容已不可访问，请重新选择')
+    notify(tr('当前内容已不可访问，请重新选择'))
   }
   function changed(delta: Delta) {
     const removed = new Set(delta.removed)
@@ -373,7 +374,7 @@ function useWorkspace(user: User) {
     if (delta.catalog || mediaReady) void catalog.refetch({ cancelRefetch: false })
     if (dialog?.type === 'metadata' && removed.has(dialog.file.id)) {
       ask(null)
-      notify('该素材已不在当前范围，编辑已关闭')
+      notify(tr('该素材已不在当前范围，编辑已关闭'))
     }
     if (linked) {
       const update = changed.find((a) => a.id === linked.id)
@@ -384,7 +385,7 @@ function useWorkspace(user: User) {
       locate(undefined)
       if (location.hash) history.replaceState(null, '', location.pathname)
     }
-    if (removed.size && ids.some((i) => removed.has(i))) notify('部分素材已离开当前范围，已从选择中移除')
+    if (removed.size && ids.some((i) => removed.has(i))) notify(tr('部分素材已离开当前范围，已从选择中移除'))
     selection.sync(delta)
     if (linked && removed.has(linked.id)) locate(undefined)
   }
@@ -472,9 +473,9 @@ function useWorkspace(user: User) {
   }, [linked, items])
   const folder = fpath.at(-1)
   const title = trash
-    ? '回收站'
+    ? tr('回收站')
     : filtered
-      ? '搜索结果'
+      ? tr('搜索结果')
       : collection?.name || folder?.name || scopes[filter.scope]
   const world = params({ ...current, global: true })
   const globalCount = useQuery({
@@ -491,7 +492,7 @@ function useWorkspace(user: User) {
   function toggleTag(id: string) {
     const adding = !filter.tags.includes(id)
     if (adding && filter.tags.length >= 48) {
-      notify('最多同时筛选 48 个标签')
+      notify(tr('最多同时筛选 48 个标签'))
       return
     }
     if (adding) rememberTags([id])
@@ -635,7 +636,7 @@ function useWorkspace(user: User) {
     try {
       const epoch = currentSession()
       for (const part of batches(rows)) {
-        if (epoch !== currentSession()) throw new DOMException('请求已取消', 'AbortError')
+        if (epoch !== currentSession()) throw new DOMException(tr('请求已取消'), 'AbortError')
         await submitRows('/batch', part, {
           action,
           value,
@@ -652,11 +653,11 @@ function useWorkspace(user: User) {
       if (completed) {
         retainUnfinished(rows, completed)
         throw Error(
-          '已完成 ' +
+          tr('已完成') + ' ' +
             completed +
-            ' 项，剩余 ' +
+            ' ' + tr('项，剩余') + ' ' +
             (rows.length - completed) +
-            ' 项已选中。' +
+            ' ' + tr('项已选中。') +
             (e as Error).message,
         )
       }
@@ -669,7 +670,7 @@ function useWorkspace(user: User) {
     }
   }
   async function moveFiles(rows: Picked[], to: string) {
-    if (!rows.some((a) => a.folder !== to)) throw Error('已在此位置')
+    if (!rows.some((a) => a.folder !== to)) throw Error(tr('已在此位置'))
     const moves: { id: string; name: string }[] = []
     async function restore() {
       const conflicts: string[] = []
@@ -680,14 +681,14 @@ function useWorkspace(user: User) {
           { moves: moves.slice(i, i + 300) },
         )
         restored += res.restored
-        conflicts.push(...res.skipped.map((v) => moves.find((m) => m.id === v.id)?.name + '：' + v.reason))
+        conflicts.push(...res.skipped.map((v) => moves.find((m) => m.id === v.id)?.name + ' · ' + tr(v.reason)))
       }
       notify(
-        '已撤销 ' +
+        tr('已撤销') + ' ' +
           restored +
-          ' 项' +
+          ' ' + tr('项') +
           (conflicts.length
-            ? '，跳过 ' + conflicts.length + ' 项 · ' + conflicts.slice(0, 3).join('、')
+            ? tr('，跳过') + ' ' + conflicts.length + ' ' + tr('项 ·') + ' ' + conflicts.slice(0, 3).join('、')
             : ''),
       )
     }
@@ -695,7 +696,7 @@ function useWorkspace(user: User) {
     try {
       const epoch = currentSession()
       for (const part of batches(rows)) {
-        if (epoch !== currentSession()) throw new DOMException('请求已取消', 'AbortError')
+        if (epoch !== currentSession()) throw new DOMException(tr('请求已取消'), 'AbortError')
         const res = await submitRows<{ moves: typeof moves }>('/batch', part, {
           action: 'move',
           value: to,
@@ -706,12 +707,12 @@ function useWorkspace(user: User) {
       }
       setIDs([])
       setDrop(null)
-      reversible('已移到「' + folderLabel(tree.folders, to) + '」', restore)
+      reversible(tr('已移到「') + folderLabel(tree.folders, to) + tr('」'), restore)
     } catch (e) {
       if (!done) throw e
       retainUnfinished(rows, done)
       reversible(
-        '已完成 ' + done + ' 项，剩余 ' + (rows.length - done) + ' 项未移动。' + (e as Error).message,
+        tr('已完成') + ' ' + done + ' ' + tr('项，剩余') + ' ' + (rows.length - done) + ' ' + tr('项未移动。') + (e as Error).message,
         restore,
       )
     } finally {
@@ -734,7 +735,7 @@ function useWorkspace(user: User) {
     }
   }
   async function moveFolder(folder: Folder, to: string) {
-    if (folder.parent === to) throw Error('已在此位置')
+    if (folder.parent === to) throw Error(tr('已在此位置'))
     const path = '/folders/' + folder.id
     const { revision } = await api<{ revision: number }>(path, 'PATCH', {
       parent: to,
@@ -742,9 +743,9 @@ function useWorkspace(user: User) {
     })
     refresh()
     if (to) expand(to, true)
-    reversible('已移动文件夹', async () => {
+    reversible(tr('已移动文件夹'), async () => {
       await api(path, 'PATCH', { parent: folder.parent, revision })
-      notify('已恢复原位置')
+      notify(tr('已恢复原位置'))
     })
   }
   async function logout(confirmed = false) {
@@ -760,7 +761,7 @@ function useWorkspace(user: User) {
   function reveal(item: Asset, time: number | null = null, paused = false) {
     scrub.end()
     if (!session.ready) {
-      if (!session.online) notify('网络已断开，连接后可重新打开')
+      if (!session.online) notify(tr('网络已断开，连接后可重新打开'))
       return
     }
     origin(item.id)
@@ -776,7 +777,7 @@ function useWorkspace(user: User) {
   }
   async function openPicked(item: Picked) {
     if (!session.ready) {
-      if (!session.online) notify('网络已断开，连接后可重新打开')
+      if (!session.online) notify(tr('网络已断开，连接后可重新打开'))
       return
     }
     const row = items.find((a) => a.id === item.id)
@@ -1167,14 +1168,14 @@ function useWorkspace(user: User) {
 }
 function SelectionIssues({ issues, close }: { issues: BatchIssues; close: () => void }) {
   return (
-    <Modal title="核对本批素材" className="prompt selection-issues" close={close}>
-      <h2 aria-hidden>核对本批素材</h2>
+    <Modal title={tr('核对本批素材')} className="prompt selection-issues" close={close}>
+      <h2 aria-hidden>{tr('核对本批素材')}</h2>
       <p>{issues.summary}</p>
-      <p className="muted">本批未提交。请核对变化后重新选择，已完成的批次无需重做。</p>
+      <p className="muted">{tr('本批未提交。请核对变化后重新选择，已完成的批次无需重做。')}</p>
       <div className="issue-list">
         {issues.rows.map((row) => (
           <div key={row.number} className="row">
-            <span className="muted">第 {row.number} 项</span>
+            <span className="muted">{tr('第')} {quantity(row.number, '项')}</span>
             <span className="grow ellipsis" data-full={row.name}>
               {row.name}
             </span>
@@ -1184,7 +1185,7 @@ function SelectionIssues({ issues, close }: { issues: BatchIssues; close: () => 
       </div>
       <footer>
         <button className="pill primary" onClick={close}>
-          返回核对
+          {tr('返回核对')}
         </button>
       </footer>
     </Modal>
@@ -1288,7 +1289,7 @@ export default function Workspace({ user }: { user: User }) {
                   <div className="drop-grid">
                     <div className="glass pill">
                       <UploadCloud size={28} />
-                      松开以上传到「{dest}」
+                      {tr('松开以上传到「')}{dest}{tr('」')}
                     </div>
                   </div>
                 )}
@@ -1319,7 +1320,7 @@ export default function Workspace({ user }: { user: User }) {
           />
           {s.dialog?.type === 'invalidLink' ? (
             <Modal
-              title={s.dialog.offline ? '链接暂时无法打开' : '链接失效'}
+              title={s.dialog.offline ? tr('链接暂时无法打开') : tr('链接失效')}
               className="prompt"
               close={() => {
                 s.ask(null)
@@ -1328,8 +1329,8 @@ export default function Workspace({ user }: { user: User }) {
             >
               {s.dialog.offline ? (
                 <>
-                  <h2>暂时无法打开链接</h2>
-                  <p>请检查网络连接后重试。</p>
+                  <h2>{tr('暂时无法打开链接')}</h2>
+                  <p>{tr('请检查网络连接后重试。')}</p>
                   <button
                     className="pill"
                     onClick={() => {
@@ -1337,13 +1338,13 @@ export default function Workspace({ user }: { user: User }) {
                       window.dispatchEvent(new Event('folio:retry-link'))
                     }}
                   >
-                    重新打开
+                    {tr('重新打开')}
                   </button>
                 </>
               ) : (
                 <>
-                  <h2>该链接不可用</h2>
-                  <p>目标已移除、时间无效或你没有访问权限。</p>
+                  <h2>{tr('该链接不可用')}</h2>
+                  <p>{tr('目标已移除、时间无效或你没有访问权限。')}</p>
                 </>
               )}
               <button
@@ -1353,12 +1354,12 @@ export default function Workspace({ user }: { user: User }) {
                   s.folderGo('')
                 }}
               >
-                返回素材库
+                {tr('返回素材库')}
               </button>
             </Modal>
           ) : s.dialog?.type === 'copy' ? (
-            <Modal title="手动复制" className="prompt" close={() => s.ask(null)}>
-              <h2>手动复制{s.dialog.what}</h2>
+            <Modal title={tr('手动复制')} className="prompt" close={() => s.ask(null)}>
+              <h2>{tr('手动复制')}{s.dialog.what}</h2>
               <textarea
                 className="field"
                 readOnly
@@ -1368,7 +1369,7 @@ export default function Workspace({ user }: { user: User }) {
                 value={s.dialog.text}
               />
               <button className="pill" onClick={() => s.ask(null)}>
-                完成
+                {tr('完成')}
               </button>
             </Modal>
           ) : s.dialog?.type === 'collection' ? (
@@ -1383,9 +1384,9 @@ export default function Workspace({ user }: { user: User }) {
             <DownloadPanel target={s.dialog.target} />
           ) : s.dialog?.type === 'logout' ? (
             <Prompt
-              title="退出登录？"
-              detail="上传尚未完成。重新登录后，需重选同一文件才能续传。"
-              action="退出登录"
+              title={tr('退出登录？')}
+              detail={tr('上传尚未完成。重新登录后，需重选同一文件才能续传。')}
+              action={tr('退出登录')}
               close={() => s.ask(null)}
               submit={() => run(s.logout(true))}
             />

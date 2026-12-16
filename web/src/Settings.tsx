@@ -1,3 +1,4 @@
+import { tr, language, activityDetail } from './i18n/locale'
 import { Choice, Segment } from './Choices'
 import { LoginWall, useWallpaper } from './LoginWall'
 import { landscape, sceneKeys, scenes, wallpaperScene, type WallpaperMode } from './wallpaper'
@@ -38,11 +39,11 @@ import { Avatar, Dropdown, Icon, Modal, Prompt } from './ui'
 import { forget, rememberUser } from './Login'
 import './settings.css'
 const entries = {
-  profile: '个人资料',
-  look: '外观',
-  security: '账号安全',
-  members: '成员管理',
-  activity: '操作记录',
+  get profile() { return tr('个人资料') },
+  get look() { return tr('外观') },
+  get security() { return tr('账号安全') },
+  get members() { return tr('成员管理') },
+  get activity() { return tr('操作记录') },
 }
 type Tab = keyof typeof entries
 export default function Settings() {
@@ -60,28 +61,28 @@ export default function Settings() {
     </button>
   )
   return (
-    <Modal title="设置" close={close} className="settings">
+    <Modal title={tr('设置')} close={close} className="settings">
       <aside>
-        <Icon title="关闭设置" onClick={close}>
+        <Icon title={tr('关闭设置')} onClick={close}>
           <X size={21} />
         </Icon>
-        <nav aria-label="设置分类">
+        <nav aria-label={tr('设置分类')}>
           <button className="account-button" onClick={() => set('profile')}>
             <Avatar person={s.user} size={59} />
             <span>
               <b className="ellipsis" data-full={s.user.name}>
                 {s.user.name}
               </b>
-              <small>{s.admin ? '管理员' : '成员'}</small>
+              <small>{s.admin ? tr('管理员') : tr('成员')}</small>
             </span>
           </button>
-          <small>个人</small>
+          <small>{tr('个人')}</small>
           {link('profile', <User />)}
           {link('look', <Brush />)}
           {link('security', <Shield />)}
           {s.admin && (
             <>
-              <small>团队</small>
+              <small>{tr('团队')}</small>
               {link('members', <Users />)}
               {link('activity', <Clock3 />)}
             </>
@@ -118,34 +119,37 @@ function Profile() {
   const [edit, show] = useState(false)
   return (
     <div className="profile-form">
-      <button onClick={() => show(true)} className="portrait-button" data-tip="编辑头像">
+      <button onClick={() => show(true)} className="portrait-button" data-tip={tr('编辑头像')}>
         <Avatar person={u} size={118} />
-        <span>编辑头像</span>
+        <span>{tr('编辑头像')}</span>
       </button>
+      <a className="blue" href={u.source || 'https://github.com/ZsTs119/patchx-note-matter'} target="_blank" rel="noreferrer">
+        Folio · {tr('源代码')} · AGPLv3
+      </a>
       {edit && <EditAvatar close={() => show(false)} />}
       <label className="setting">
-        <span>姓名</span>
+        <span>{tr('姓名')}</span>
         <input className="field" value={name} maxLength={40} onChange={(e) => set(e.target.value)} />
       </label>
       <div className="setting">
-        <span>账号</span>
+        <span>{tr('账号')}</span>
         <span className="selectable">{u.account}</span>
       </div>
       <div className="setting">
-        <span>角色</span>
-        <span>{u.role === 'admin' ? '管理员' : '成员'}</span>
+        <span>{tr('角色')}</span>
+        <span>{u.role === 'admin' ? tr('管理员') : tr('成员')}</span>
       </div>
       <footer className="row">
         <button className="pill" onClick={() => run(logout())}>
-          退出登录
+          {tr('退出登录')}
         </button>
         <span className="grow" />
         <button
           className="pill primary"
           disabled={!name.trim() || name === u.name}
-          onClick={() => run(updateUser({ name: name.trim() }).then(() => notify('已保存')))}
+          onClick={() => run(updateUser({ name: name.trim() }).then(() => notify(tr('已保存'))))}
         >
-          保存
+          {tr('保存')}
         </button>
       </footer>
     </div>
@@ -186,7 +190,7 @@ function EditAvatar({ close }: { close: () => void }) {
           480,
         )
         const file = await new Promise<Blob>((res, rej) =>
-          c.toBlob((b) => (b ? res(b) : rej(new Error('图片无法处理'))), 'image/jpeg', 0.92),
+          c.toBlob((b) => (b ? res(b) : rej(new Error(tr('图片无法处理')))), 'image/jpeg', 0.92),
         )
         await api('/me/avatar', 'POST', file)
         await updateUser()
@@ -197,8 +201,8 @@ function EditAvatar({ close }: { close: () => void }) {
     }
   }
   return (
-    <Modal title="编辑头像" close={close} className="edit-avatar">
-      <h2>编辑头像</h2>
+    <Modal title={tr('编辑头像')} close={close} className="edit-avatar">
+      <h2>{tr('编辑头像')}</h2>
       {photo ? (
         <div className="crop">
           <img alt="" src={photo} style={{ scale: zoom }} />
@@ -210,7 +214,7 @@ function EditAvatar({ close }: { close: () => void }) {
       {photo && (
         <input
           type="range"
-          aria-label="裁剪尺寸"
+          aria-label={tr('裁剪尺寸')}
           min="1"
           max="3"
           step=".01"
@@ -219,7 +223,7 @@ function EditAvatar({ close }: { close: () => void }) {
         />
       )}
       <div className="row">
-        {['海蓝', '雾蓝', '松绿', '琥珀', '暮紫', '石墨'].map((c, n) => (
+        {[tr('海蓝'), tr('雾蓝'), tr('松绿'), tr('琥珀'), tr('暮紫'), tr('石墨')].map((c, n) => (
           <button
             key={c}
             data-tip={c}
@@ -237,7 +241,7 @@ function EditAvatar({ close }: { close: () => void }) {
         ))}
       </div>
       <label className="pill">
-        上传照片…
+        {tr('上传照片…')}
         <input
           type="file"
           hidden
@@ -246,7 +250,7 @@ function EditAvatar({ close }: { close: () => void }) {
             const f = e.target.files?.[0]
             if (f) {
               if (f.size > 12 << 20) {
-                notify('头像图片不能超过 12 MiB')
+                notify(tr('头像图片不能超过 12 MiB'))
                 return
               }
               set(URL.createObjectURL(f))
@@ -257,10 +261,10 @@ function EditAvatar({ close }: { close: () => void }) {
       </label>
       <footer className="dialog-actions">
         <button className="pill" onClick={close}>
-          取消
+          {tr('取消')}
         </button>
         <button className="pill primary" disabled={busy} onClick={() => run(apply())}>
-          完成
+          {tr('完成')}
         </button>
       </footer>
     </Modal>
@@ -277,13 +281,13 @@ function WallpaperPreview({
 }) {
   const [selected, select] = useState(() => wallpaperScene(choice, new Date()))
   return (
-    <Modal title="登录壁纸预览" close={close} className="wall-preview">
+    <Modal title={tr('登录壁纸预览')} close={close} className="wall-preview">
       <div className="lock">
-        <Icon title="关闭壁纸预览" onClick={close} className="wall-close">
+        <Icon title={tr('关闭壁纸预览')} onClick={close} className="wall-close">
           <X size={20} />
         </Icon>
         <LoginWall choice={selected} mode={mode} />
-        <Segment<Scene> label="预览时段" options={scenes} value={selected} set={select} />
+        <Segment<Scene> label={tr('预览时段')} options={scenes} value={selected} set={select} />
       </div>
     </Modal>
   )
@@ -307,14 +311,20 @@ function Appearance() {
   const reduced = mode === 'reduced'
   const note = reduced
     ? p.reduce
-      ? '已开启减少动态效果，当前显示静态壁纸。'
-      : '系统已开启减少动态效果，当前显示静态壁纸。'
+      ? tr('已开启减少动态效果，当前显示静态壁纸。')
+      : tr('系统已开启减少动态效果，当前显示静态壁纸。')
     : mode === 'save'
-      ? '当前网络下默认暂停，可在登录页手动播放。'
+      ? tr('当前网络下默认暂停，可在登录页手动播放。')
       : ''
   return (
     <div className="look">
-      <h3>工作区主题</h3>
+      <div className="setting">
+        <h3 className="grow">{tr('语言')}</h3>
+        <Choice label={tr('语言')} value={p.locale ?? 'zh-CN'}
+          options={{ auto: tr('跟随系统'), en: 'English', 'zh-CN': '简体中文' }}
+          set={(locale) => run(prefs({ locale: locale as Prefs['locale'] }))} />
+      </div>
+      <h3>{tr('工作区主题')}</h3>
       <div className="theme-grid">
         {(['light', 'dark', 'auto'] as const).map((v, i) => (
           <button
@@ -331,25 +341,25 @@ function Appearance() {
                 ))}
               </div>
             </span>
-            {['浅色', '深色', '跟随系统'][i]}
+            {[tr('浅色'), tr('深色'), tr('跟随系统')][i]}
           </button>
         ))}
       </div>
       <div className="setting">
-        <h3 className="grow">登录壁纸</h3>
+        <h3 className="grow">{tr('登录壁纸')}</h3>
         <button
           type="button"
           className="wall-zoom blue"
-          aria-label="预览登录壁纸"
-          data-tip="预览登录壁纸"
+          aria-label={tr('预览登录壁纸')}
+          data-tip={tr('预览登录壁纸')}
           onClick={() => showPreview(true)}
         >
           <Maximize2 size={15} />
-          <span>预览</span>
+          <span>{tr('预览')}</span>
         </button>
         <Choice
-          label="登录壁纸"
-          options={{ auto: '跟随时间', ...scenes }}
+          label={tr('登录壁纸')}
+          options={{ auto: tr('跟随时间'), ...scenes }}
           value={p.wallpaper || 'auto'}
           set={(v) => run(prefs({ wallpaper: v as Scene | 'auto' }))}
         />
@@ -370,7 +380,7 @@ function Appearance() {
       {preview && <WallpaperPreview choice={choice} mode={mode} close={() => showPreview(false)} />}
       <label className="setting live-wall-setting">
         <span>
-          <span>动态壁纸</span>
+          <span>{tr('动态壁纸')}</span>
           {note && (
             <small id="wall-note" className="muted">
               {note}
@@ -380,7 +390,7 @@ function Appearance() {
         <input
           type="checkbox"
           role="switch"
-          aria-label="动态壁纸"
+          aria-label={tr('动态壁纸')}
           aria-describedby={note ? 'wall-note' : undefined}
           checked={live && !reduced}
           disabled={busy || reduced}
@@ -388,7 +398,7 @@ function Appearance() {
         />
       </label>
       <label className="setting">
-        <h3>减少动态效果</h3>
+        <h3>{tr('减少动态效果')}</h3>
         <input
           type="checkbox"
           role="switch"
@@ -398,7 +408,7 @@ function Appearance() {
         />
       </label>
       <label className="setting">
-        <h3>显示使用提示</h3>
+        <h3>{tr('显示使用提示')}</h3>
         <input
           type="checkbox"
           role="switch"
@@ -419,7 +429,7 @@ function Security() {
   const [err, set] = useState('')
   async function password() {
     if (next !== repeat) {
-      set('两次输入的新密码不同')
+      set(tr('两次输入的新密码不同'))
       return
     }
     try {
@@ -428,7 +438,7 @@ function Security() {
       oldValue('')
       value('')
       confirm('')
-      notify('已更新密码，其他会话已退出')
+      notify(tr('已更新密码，其他会话已退出'))
     } catch (e) {
       set((e as Error).message)
     }
@@ -436,36 +446,36 @@ function Security() {
   return (
     <div className="security">
       <div className="setting">
-        <span>密码</span>
+        <span>{tr('密码')}</span>
         <button className="pill" onClick={() => toggle(true)}>
-          修改密码…
+          {tr('修改密码…')}
         </button>
       </div>
       <div className="setting">
-        <span>其他设备</span>
-        <button className="pill" onClick={() => run(post('/me/revoke').then(() => notify('已退出其他设备')))}>
-          退出其他会话
+        <span>{tr('其他设备')}</span>
+        <button className="pill" onClick={() => run(post('/me/revoke').then(() => notify(tr('已退出其他设备'))))}>
+          {tr('退出其他会话')}
         </button>
       </div>
       <div className="setting">
-        <span>本机账号记录</span>
+        <span>{tr('本机账号记录')}</span>
         <button
           className="pill"
           onClick={() => {
             forget(user.id)
-            notify('本机已不再记住此账号')
+            notify(tr('本机已不再记住此账号'))
           }}
         >
-          移除记录
+          {tr('移除记录')}
         </button>
       </div>
       {open && (
-        <Prompt title="修改密码" action="保存" close={() => toggle(false)} submit={password}>
+        <Prompt title={tr('修改密码')} action={tr('保存')} close={() => toggle(false)} submit={password}>
           <input
             className="field"
             type="password"
             autoComplete="current-password"
-            placeholder="当前密码"
+            placeholder={tr('当前密码')}
             required
             value={old}
             onChange={(e) => oldValue(e.target.value)}
@@ -474,7 +484,7 @@ function Security() {
             className="field"
             type="password"
             autoComplete="new-password"
-            placeholder="新密码，至少 10 个字符"
+            placeholder={tr('新密码，至少 10 个字符')}
             required
             value={next}
             onChange={(e) => value(e.target.value)}
@@ -483,7 +493,7 @@ function Security() {
             className="field"
             type="password"
             autoComplete="new-password"
-            placeholder="确认新密码"
+            placeholder={tr('确认新密码')}
             required
             value={repeat}
             onChange={(e) => confirm(e.target.value)}
@@ -506,32 +516,32 @@ function Members() {
     <>
       <button className="pill add-user" onClick={() => change({ mode: 'add' })}>
         <Plus size={18} />
-        添加成员
+        {tr('添加成员')}
       </button>
       <label className="field settings-search">
         <Search size={18} />
         <input
           value={q}
           onChange={(e) => set(e.target.value)}
-          aria-label="搜索姓名或账号"
-          placeholder="搜索姓名或账号"
+          aria-label={tr('搜索姓名或账号')}
+          placeholder={tr('搜索姓名或账号')}
         />
       </label>
       <div className="settings-table">
         <div className="member-row muted settings-columns">
-          <span>成员</span>
-          <span>账号</span>
-          <span>角色</span>
-          <span>状态</span>
+          <span>{tr('成员')}</span>
+          <span>{tr('账号')}</span>
+          <span>{tr('角色')}</span>
+          <span>{tr('状态')}</span>
         </div>
         {data.isError && (
           <button className="pill" onClick={() => data.refetch()}>
-            载入失败，重试
+            {tr('载入失败，重试')}
           </button>
         )}
         {visible?.length === 0 && (
           <p role="status" className="list-empty muted">
-            没有找到匹配的成员
+            {tr('没有找到匹配的成员')}
           </p>
         )}
         {visible?.map((v) => (
@@ -545,28 +555,28 @@ function Members() {
             <span className="ellipsis selectable member-account" data-full={v.account}>
               {v.account}
             </span>
-            <span className="member-role">{v.role === 'admin' ? '管理员' : '成员'}</span>
+            <span className="member-role">{v.role === 'admin' ? tr('管理员') : tr('成员')}</span>
             <span className="member-status">
               <i className={'led ' + (v.disabled ? 'off' : '')} />
-              {v.disabled ? '已禁用' : '正常'}
+              {v.disabled ? tr('已禁用') : tr('正常')}
             </span>
             {s.user.id !== v.id && (
               <Dropdown
-                label={'管理 ' + v.name}
+                label={tr('管理') + ' ' + v.name}
                 trigger={<MoreHorizontal size={20} />}
                 options={[
                   {
-                    text: '修改资料与角色…',
+                    text: tr('修改资料与角色…'),
                     icon: <Pencil size={17} />,
                     do: () => change({ mode: 'edit', member: v }),
                   },
                   {
-                    text: '重置密码…',
+                    text: tr('重置密码…'),
                     icon: <KeyRound size={17} />,
                     do: () => change({ mode: 'reset', member: v }),
                   },
                   {
-                    text: v.disabled ? '启用账号' : '禁用账号',
+                    text: v.disabled ? tr('启用账号') : tr('禁用账号'),
                     red: !v.disabled,
                     line: true,
                     do: () => change({ mode: 'toggle', member: v }),
@@ -614,13 +624,13 @@ function EditUser({
       notify(
         toggle
           ? m?.disabled
-            ? '账号已启用'
-            : '账号已禁用'
+            ? tr('账号已启用')
+            : tr('账号已禁用')
           : mode === 'add'
-            ? '已添加成员'
+            ? tr('已添加成员')
             : mode === 'reset'
-              ? '密码已重置'
-              : '成员资料已更新',
+              ? tr('密码已重置')
+              : tr('成员资料已更新'),
       )
     } catch (e) {
       error((e as Error).message)
@@ -635,22 +645,22 @@ function EditUser({
       title={
         toggle
           ? m?.disabled
-            ? '启用账号'
-            : '禁用账号'
+            ? tr('启用账号')
+            : tr('禁用账号')
           : mode === 'add'
-            ? '添加成员'
+            ? tr('添加成员')
             : mode === 'edit'
-              ? '编辑成员'
-              : '重置密码'
+              ? tr('编辑成员')
+              : tr('重置密码')
       }
       danger={toggle && !m?.disabled}
       detail={
         toggle
           ? m?.disabled
-            ? '重新启用 ' + m.name + ' 的账号。'
-            : '「' + m?.name + '」将退出所有设备，已上传的素材会保留。'
+            ? tr('重新启用') + ' ' + m.name + tr('的账号。')
+            : tr('「') + m?.name + tr('」将退出所有设备，已上传的素材会保留。')
           : mode !== 'edit'
-            ? '成员登录时需修改初始密码。'
+            ? tr('成员登录时需修改初始密码。')
             : undefined
       }
     >
@@ -659,7 +669,7 @@ function EditUser({
           className="field"
           autoComplete="off"
           required
-          placeholder="账号"
+          placeholder={tr('账号')}
           value={account}
           onChange={(e) => set(e.target.value)}
         />
@@ -669,13 +679,13 @@ function EditUser({
           <input
             className="field"
             required
-            placeholder="姓名"
+            placeholder={tr('姓名')}
             value={name}
             onChange={(e) => label(e.target.value)}
           />
           <Choice
-            label="成员角色"
-            options={{ member: '普通成员', admin: '管理员' }}
+            label={tr('成员角色')}
+            options={{ member: tr('普通成员'), admin: tr('管理员') }}
             value={role}
             set={(v) => pick(v as Member['role'])}
           />
@@ -687,7 +697,7 @@ function EditUser({
           required
           type="password"
           autoComplete="new-password"
-          placeholder="初始密码，至少 10 个字符"
+          placeholder={tr('初始密码，至少 10 个字符')}
           minLength={10}
           value={password}
           onChange={(e) => write(e.target.value)}
@@ -698,29 +708,29 @@ function EditUser({
   )
 }
 const actions: Record<string, string> = {
-  upload: '上传',
-  download: '请求下载',
-  move: '移动',
-  rename: '重命名',
-  status: '修改状态',
-  restore: '恢复',
-  trash: '移入回收站',
-  purge: '彻底删除',
-  expire: '到期清理',
-  tag: '标签',
-  createFolder: '新建文件夹',
-  note: '修改素材说明',
-  tags: '批量标签',
-  rules: '上传规则',
-  group: '标签分组',
-  folderInfo: '文件夹信息',
-  preview: '预览重试',
-  collection: '团队选集',
-  createUser: '添加成员',
-  editUser: '修改账号',
-  disableUser: '禁用账号',
-  enableUser: '启用账号',
-  resetPassword: '重置密码',
+  get upload() { return tr('上传') },
+  get download() { return tr('请求下载') },
+  get move() { return tr('移动') },
+  get rename() { return tr('重命名') },
+  get status() { return tr('修改状态') },
+  get restore() { return tr('恢复') },
+  get trash() { return tr('移入回收站') },
+  get purge() { return tr('彻底删除') },
+  get expire() { return tr('到期清理') },
+  get tag() { return tr('标签') },
+  get createFolder() { return tr('新建文件夹') },
+  get note() { return tr('修改素材说明') },
+  get tags() { return tr('批量标签') },
+  get rules() { return tr('上传规则') },
+  get group() { return tr('标签分组') },
+  get folderInfo() { return tr('文件夹信息') },
+  get preview() { return tr('预览重试') },
+  get collection() { return tr('团队选集') },
+  get createUser() { return tr('添加成员') },
+  get editUser() { return tr('修改账号') },
+  get disableUser() { return tr('禁用账号') },
+  get enableUser() { return tr('启用账号') },
+  get resetPassword() { return tr('重置密码') },
 }
 type EventRow = { id: number; owner: string; action: string; name: string; detail: string; created: string }
 function History() {
@@ -747,32 +757,32 @@ function History() {
       <div className="history-filters row" onChange={() => page(0)}>
         <label className="field">
           <Search size={16} />
-          <input placeholder="搜索文件名" value={q} onChange={(e) => set(e.target.value)} />
+          <input placeholder={tr('搜索文件名')} value={q} onChange={(e) => set(e.target.value)} />
         </label>
         <Choice
-          label="按成员筛选"
-          options={{ '': '全部成员', ...Object.fromEntries(tree.people.map((p) => [p.id, p.name])) }}
+          label={tr('按成员筛选')}
+          options={{ '': tr('全部成员'), ...Object.fromEntries(tree.people.map((p) => [p.id, p.name])) }}
           value={who}
           set={person}
           people={tree.people}
         />
-        <Choice label="按操作筛选" options={{ '': '全部操作', ...actions }} value={action} set={pick} />
+        <Choice label={tr('按操作筛选')} options={{ '': tr('全部操作'), ...actions }} value={action} set={pick} />
         <Choice
-          label="按时间筛选"
-          options={{ '0': '全部时间', '1': '今天', '7': '近 7 天', '30': '近 30 天' }}
+          label={tr('按时间筛选')}
+          options={{ '0': tr('全部时间'), '1': tr('今天'), '7': tr('近 7 天'), '30': tr('近 30 天') }}
           value={days}
           set={interval}
         />
       </div>
       <div className="settings-table">
         <div className="activity-row muted settings-columns">
-          <span>时间</span>
-          <span>成员</span>
-          <span>操作</span>
-          <span>素材</span>
+          <span>{tr('时间')}</span>
+          <span>{tr('成员')}</span>
+          <span>{tr('操作')}</span>
+          <span>{tr('素材')}</span>
         </div>
-        {isError && <p>无法载入记录</p>}
-        {data?.length === 0 && <p className="muted">没有匹配的记录</p>}
+        {isError && <p>{tr('无法载入记录')}</p>}
+        {data?.length === 0 && <p className="muted">{tr('没有匹配的记录')}</p>}
         {data?.slice(0, 100).map((v) => {
           const p = tree.people.find((i) => i.id === v.owner)
           const on = selected === v.id
@@ -784,7 +794,7 @@ function History() {
                 onClick={() => expand(on ? 0 : v.id)}
               >
                 <time className="muted">
-                  {new Date(v.created).toLocaleString('zh-CN', {
+                  {new Date(v.created).toLocaleString(language(), {
                     hour: '2-digit',
                     minute: '2-digit',
                     month: '2-digit',
@@ -806,13 +816,13 @@ function History() {
               </button>
               {on && (
                 <p className="action-detail">
-                  {new Date(v.created).toLocaleString('zh-CN')}　{v.name}　
+                  {new Date(v.created).toLocaleString(language())}　{v.name}　
                   {v.action === 'status'
                     ? v.detail
                         .split(' → ')
                         .map((x) => statuses[x as Status])
                         .join(' → ')
-                    : v.detail}
+                    : activityDetail(v.action, v.detail)}
                 </p>
               )}
             </div>
@@ -822,10 +832,10 @@ function History() {
       {(offset > 0 || Number(data?.length) > 100) && (
         <footer className="dialog-actions">
           <button disabled={!offset} onClick={() => page(offset - 100)}>
-            上一页
+            {tr('上一页')}
           </button>
           <button disabled={Number(data?.length) < 101} onClick={() => page(offset + 100)}>
-            下一页
+            {tr('下一页')}
           </button>
         </footer>
       )}

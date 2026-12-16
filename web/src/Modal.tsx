@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import {
   useLayoutEffect,
   useRef,
@@ -103,8 +104,8 @@ export function Modal({
           previous,
           account && scope.querySelector<HTMLElement>('.profile .menu-trigger'),
           (account || previous?.closest('.sidebar')) &&
-            scope.querySelector<HTMLElement>('.toolbar button[aria-label="侧边栏"]'),
-          upload && scope.querySelector<HTMLElement>('.toolbar button[aria-label="上传"]'),
+            scope.querySelector<HTMLElement>('.toolbar button[aria-label="' + tr('侧边栏') + '"]'),
+          upload && scope.querySelector<HTMLElement>('.toolbar button[aria-label="' + tr('上传') + '"]'),
           scope.querySelector<HTMLElement>('.viewer, .canvas .file[aria-pressed=true]'),
           scope.querySelector<HTMLElement>(next ? 'button:enabled' : '.toolbar button:enabled'),
         ]

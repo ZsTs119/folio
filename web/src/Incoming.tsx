@@ -1,3 +1,4 @@
+import { tr, quantity } from './i18n/locale'
 import { useLayoutEffect, useRef } from 'react'
 import { ArrowUp, RefreshCw, CloudOff, LoaderCircle } from 'lucide-react'
 import { useLib } from './Workspace'
@@ -102,7 +103,7 @@ export function Incoming({ boxing }: { boxing: boolean }) {
   if (offline)
     return (
       <UpdateButton
-        text="网络已断开，重新连接"
+        text={tr('网络已断开，重新连接')}
         offline
         busy={false}
         up={false}
@@ -113,7 +114,7 @@ export function Incoming({ boxing }: { boxing: boolean }) {
     if (!s.assets.error) return null
     return (
       <UpdateButton
-        text="暂时无法更新，重试"
+        text={tr('暂时无法更新，重试')}
         up={false}
         busy={false}
         offline={false}
@@ -122,12 +123,12 @@ export function Incoming({ boxing }: { boxing: boolean }) {
     )
   }
   const text = accepting
-    ? '正在更新…'
+    ? tr('正在更新…')
     : retry
-      ? '更新失败，重试'
+      ? tr('更新失败，重试')
       : data.missed
-        ? '素材已更新'
-        : '有 ' + data.incoming + ' 份新素材'
+        ? tr('素材已更新')
+        : quantity(data.incoming, '份新素材')
   const up = !retry && !data.missed && (s.filter.sort === 'new' || (!s.filter.sort && !s.collection))
   return <UpdateButton text={text} up={up} busy={accepting} offline={false} action={() => run(accept())} />
 }

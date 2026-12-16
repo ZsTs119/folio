@@ -193,10 +193,10 @@ main.lock {
   place-items: center;
   border-radius: 100px;
 }
+.lock-disc > .login-mark,
 .lock-disc > svg {
   width: 62%;
   height: 62%;
-  rotate: 20deg;
   filter: drop-shadow(0 1px 3px #102c3e44);
 }
 .identity .lock-disc {

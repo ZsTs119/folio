@@ -1,3 +1,4 @@
+import { tr } from '../i18n/locale'
 import { useRef, useState, useEffect, type TouchEvent } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react'
@@ -60,7 +61,7 @@ export default function Explore() {
           ref={panel}
           data-static={reduce ? 'true' : 'false'}
           className="explore-window"
-          aria-label="探索 Folio"
+          aria-label={tr('探索 Folio')}
           tabIndex={-1}
           onOpenAutoFocus={(e) => {
             e.preventDefault()
@@ -132,11 +133,11 @@ export default function Explore() {
           onTouchEnd={end}
           onTouchCancel={() => (gesture.current = null)}
         >
-          <Dialog.Title className="sr">探索 Folio</Dialog.Title>
+          <Dialog.Title className="sr">{tr('探索 Folio')}</Dialog.Title>
           <Dialog.Description className="sr">
-            第 {step} 页，共 6 页。左右键翻页，Esc 关闭。可试用演示控件，不影响素材库。
+            {tr('第')} {step} {tr('页，共 6 页。左右键翻页，Esc 关闭。可试用演示控件，不影响素材库。')}
           </Dialog.Description>
-          <Icon className="explore-close" title="关闭探索" onClick={() => close()}>
+          <Icon className="explore-close" title={tr('关闭探索')} onClick={() => close()}>
             <X size={24} />
           </Icon>
           <div className="explore-pages">
@@ -150,14 +151,14 @@ export default function Explore() {
               className="explore-previous"
               onClick={() => (step === 1 ? close() : go(step - 1))}
             >
-              {step === 1 ? '稍后了解' : '上一步'}
+              {step === 1 ? tr('稍后了解') : tr('上一步')}
             </button>
-            <nav aria-label="介绍页码">
-              {topics.map((t, i) => (
+            <nav aria-label={tr('介绍页码')}>
+              {topics.map(tr).map((t, i) => (
                 <button
                   type="button"
                   key={t}
-                  aria-label={'第 ' + (i + 1) + ' 页，' + t}
+                  aria-label={tr('第') + ' ' + (i + 1) + ' ' + tr('页，') + t}
                   aria-current={step === i + 1 ? 'step' : undefined}
                   onClick={() => go(i + 1)}
                 >
@@ -166,7 +167,7 @@ export default function Explore() {
               ))}
             </nav>
             <button type="button" className="pill primary explore-next" onClick={next}>
-              {step === 1 ? '看看新功能' : step === pages.length ? '开始使用 Folio' : '继续'}
+              {step === 1 ? tr('看看新功能') : step === pages.length ? tr('开始使用 Folio') : tr('继续')}
             </button>
           </footer>
         </Dialog.Content>
@@ -176,7 +177,7 @@ export default function Explore() {
 }
 
 function Scene({ step, reduce, forward }: { step: number; reduce: boolean; forward: boolean }) {
-  const [title, ...lines] = pages[step - 1]
+  const [title, ...lines] = pages[step - 1].map(tr)
   const present = useIsPresent()
   return (
     <motion.section
@@ -216,7 +217,7 @@ function Stage({ step, reduce }: { step: number; reduce: boolean }) {
       {(!reduce || manual) && (
         <Icon
           className={'explore-replay' + (manual || paused ? ' active' : '')}
-          title={restart ? '重新演示' : paused ? '继续演示' : '暂停演示'}
+          title={restart ? tr('重新演示') : paused ? tr('继续演示') : tr('暂停演示')}
           onClick={() => {
             if (restart) {
               hold(false)

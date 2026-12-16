@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { useContext, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { Volume2, VolumeX, Pause, Play, RotateCcw, RotateCw, Music2, LoaderCircle } from 'lucide-react'
 import { Icon } from './ui'
@@ -69,7 +70,7 @@ export default function Media({
       const duration = element.duration
       if (!Number.isFinite(duration) || duration <= 0) {
         waitForSeek(false)
-        notify('无法定位到该时间，已从开头打开')
+        notify(tr('无法定位到该时间，已从开头打开'))
         return
       }
       try {
@@ -81,7 +82,7 @@ export default function Media({
         positioned()
       } catch {
         waitForSeek(false)
-        notify('无法定位到该时间，已从开头打开')
+        notify(tr('无法定位到该时间，已从开头打开'))
       }
     }
     if (start !== null) {
@@ -156,7 +157,7 @@ export default function Media({
   }
   const slide = (
     <input
-      aria-label="进度"
+      aria-label={tr('进度')}
       type="range"
       max={length || 1}
       step=".01"
@@ -179,9 +180,9 @@ export default function Media({
   if (failed)
     return (
       <div className="center-state" role="status">
-        <strong>未能载入预览</strong>
+        <strong>{tr('未能载入预览')}</strong>
         <button className="pill" onClick={restart}>
-          重新载入
+          {tr('重新载入')}
         </button>
       </div>
     )
@@ -189,10 +190,10 @@ export default function Media({
     <div className={video ? 'movie' : 'sound'}>
       {slow ? (
         <div className="media-wait surface" role="status">
-          <button onClick={restart}>预览仍在载入，重试</button>
+          <button onClick={restart}>{tr('预览仍在载入，重试')}</button>
         </div>
       ) : (
-        opening && <LoaderCircle className="media-loading spinner" aria-label="正在定位播放时间" />
+        opening && <LoaderCircle className="media-loading spinner" aria-label={tr('正在定位播放时间')} />
       )}
       {video ? (
         <video
@@ -214,7 +215,7 @@ export default function Media({
           <small>
             {a.details.codec?.toUpperCase()}{' '}
             {a.details.rate && ' · ' + Number(a.details.rate) / 1000 + ' kHz'}{' '}
-            {a.details.channels === 2 ? ' · 立体声' : ''}
+            {a.details.channels === 2 ? (' ' + tr('· 立体声')) : ''}
           </small>
           <div className="waveform">
             {a.variants.includes('peaks') && !waveError ? <div ref={wave} /> : slide}
@@ -228,11 +229,11 @@ export default function Media({
       )}
       <div className="preview-controls surface">
         {!video && (
-          <Icon title="后退 10 秒" onClick={() => jump(-10)}>
+          <Icon title={tr('后退 10 秒')} onClick={() => jump(-10)}>
             <RotateCcw />
           </Icon>
         )}
-        <Icon title={playing ? '暂停' : '播放'} onClick={play}>
+        <Icon title={playing ? tr('暂停') : tr('播放')} onClick={play}>
           {playing ? <Pause fill="white" /> : <Play fill="white" />}
         </Icon>
         {video ? (
@@ -242,13 +243,13 @@ export default function Media({
             <span>{clock(length)}</span>
           </>
         ) : (
-          <Icon title="前进 10 秒" onClick={() => jump(10)}>
+          <Icon title={tr('前进 10 秒')} onClick={() => jump(10)}>
             <RotateCw />
           </Icon>
         )}
         <i />
         <Icon
-          title={muted ? '取消静音' : '静音'}
+          title={muted ? tr('取消静音') : tr('静音')}
           onClick={() => {
             if (target.current) target.current.muted = !muted
             mute(!muted)
@@ -257,8 +258,8 @@ export default function Media({
           {muted ? <VolumeX /> : <Volume2 />}
         </Icon>
         <button
-          data-tip="播放速度"
-          aria-label={`播放速度 ${speed} 倍`}
+          data-tip={tr('播放速度')}
+          aria-label={`${tr('播放速度')} ${speed}${tr('倍')}`}
           onClick={() => {
             const v = speed >= 2 ? 0.5 : speed + 0.25
             if (target.current) target.current.playbackRate = v

@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { create } from 'zustand'
 import {
   fileDigest,
@@ -185,13 +186,13 @@ function put(link: string, blob: Blob, direct: boolean, signal: AbortSignal, pro
       if (req.status >= 200 && req.status < 300) resolve()
       else {
         if (!direct && req.status === 401) window.dispatchEvent(new CustomEvent('folio:expired'))
-        reject(new RequestError('分片上传失败', req.status))
+        reject(new RequestError(tr('分片上传失败'), req.status, 'part_failed'))
       }
     }
-    req.onerror = req.ontimeout = req.onabort = () => reject(new RequestError('上传中断', 0))
+    req.onerror = req.ontimeout = req.onabort = () => reject(new RequestError(tr('上传中断'), 0))
     req.onloadend = () => signal.removeEventListener('abort', stop)
     if (signal.aborted) {
-      reject(Error('已暂停'))
+      reject(Error(tr('已暂停')))
       return
     }
     signal.addEventListener('abort', stop, { once: true })
@@ -238,7 +239,7 @@ function finishTask(t: Task, result: Session, transport?: Transport) {
 
 async function transmit(t: Task, signal: AbortSignal) {
   const file = t.file
-  if (!file) throw Error('请重新选择原文件')
+  if (!file) throw Error(tr('请重新选择原文件'))
   update(t, { phase: 'checking', percent: 0, message: '', transport: undefined })
   const hash = t.hash || (await fileDigest(file, signal, (percent) => update(t, { percent })))
   signal.throwIfAborted()
@@ -293,12 +294,12 @@ async function transmit(t: Task, signal: AbortSignal) {
         const { url } = await api<{ url: string }>(base + '/sign/' + n, 'POST', undefined, signal)
         const destination = new URL(url)
         if (destination.protocol !== 'https:' || !destination.hostname.endsWith('.volces.com')) {
-          throw Error('直传暂不可用')
+          throw Error(tr('直传暂不可用'))
         }
         await put(url, blob, true, signal, progress)
         directCount++
       } catch (e) {
-        if (e instanceof RequestError && [401, 403, 404].includes(e.code) && e.message !== '分片上传失败')
+        if (e instanceof RequestError && [401, 403, 404].includes(e.code) && e.reason !== 'part_failed')
           throw e
         signal.throwIfAborted()
         direct = false
@@ -366,7 +367,7 @@ async function pump() {
           update(t, {
             phase: 'failed',
             revise: e instanceof RequestError && [400, 403, 404, 409].includes(e.code),
-            message: e instanceof Error ? e.message : '上传失败',
+            message: e instanceof Error ? e.message : tr('上传失败'),
           })
       } finally {
         current = null

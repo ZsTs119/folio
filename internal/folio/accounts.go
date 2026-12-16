@@ -43,7 +43,7 @@ func Bootstrap(ctx context.Context, db *pgxpool.Pool, account, name, pass string
 		return e
 	}
 	return txDo(ctx, db, func(tx pgx.Tx) error {
-		res, e := tx.Exec(ctx, "insert into folio_users(id,name,account,password_hash,role) select $1,$2,$3,$4,'admin' where not exists(select 1 from folio_users)", randomID(), name, account, h)
+		res, e := tx.Exec(ctx, "insert into folio_users(id,name,account,password_hash,role,preferences) select $1,$2,$3,$4,'admin',jsonb_build_object('locale','auto') where not exists(select 1 from folio_users)", randomID(), name, account, h)
 		if e == nil && res.RowsAffected() == 0 {
 			return bad("已初始化，不能覆盖已有账号")
 		}
@@ -130,7 +130,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request, _ user) error {
 	return s.me(w, r, u)
 }
 func (s *Server) me(w http.ResponseWriter, r *http.Request, u user) error {
-	return ok(w, M{"id": u.ID, "account": u.Account, "name": u.Name, "role": u.Role, "color": u.Color, "avatar": u.Avatar, "mustChange": u.MustChange, "preferences": json.RawMessage(u.Preferences), "maxBytes": s.C.MaxBytes})
+	return ok(w, M{"source": s.C.SourceURL, "id": u.ID, "account": u.Account, "name": u.Name, "role": u.Role, "color": u.Color, "avatar": u.Avatar, "mustChange": u.MustChange, "preferences": json.RawMessage(u.Preferences), "maxBytes": s.C.MaxBytes})
 }
 func (s *Server) logout(w http.ResponseWriter, r *http.Request, _ user) error {
 	if e := s.Q.RemoveSession(r.Context(), sessionKey(r)); e != nil {
@@ -160,7 +160,7 @@ func (s *Server) password(w http.ResponseWriter, r *http.Request, u user) error 
 	ctx := r.Context()
 	a, e := s.Q.AccountByName(ctx, u.Account)
 	if e != nil || len(in.Current) > 72 || bcrypt.CompareHashAndPassword([]byte(a.PasswordHash), []byte(in.Current)) != nil {
-		return bad("当前密码不正确")
+		return invalidCurrentPassword
 	}
 	h, e := passHash(in.Password)
 	if e != nil {
@@ -209,6 +209,10 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request, u user) error {
 	}
 	for key, v := range in.Preferences {
 		switch key {
+		case "locale":
+			if v != "auto" && v != "en" && v != "zh-CN" {
+				return bad("无效的偏好设置")
+			}
 		case "theme":
 			if v != "auto" && v != "light" && v != "dark" {
 				return bad("无效的外观")
@@ -356,7 +360,7 @@ func (s *Server) memberSave(w http.ResponseWriter, r *http.Request, u user) erro
 		}
 		if id == "" {
 			id = randomID()
-			if _, err := tx.Exec(ctx, "insert into folio_users(id,account,name,role,password_hash,color) values($1,$2,$3,$4,$5,$6)", id, in.Account, in.Name, in.Role, h, int(id[0])%6); err != nil {
+			if _, err := tx.Exec(ctx, "insert into folio_users(id,account,name,role,password_hash,color,preferences) values($1,$2,$3,$4,$5,$6,jsonb_build_object('locale','auto'))", id, in.Account, in.Name, in.Role, h, int(id[0])%6); err != nil {
 				return err
 			}
 			return audit(ctx, tx, u.ID, "createUser", id, in.Name, "")

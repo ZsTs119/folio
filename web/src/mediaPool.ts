@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { response, type Entry } from './model'
 
 export type Rendition = 'thumb' | 'medium' | 'preview'
@@ -54,7 +55,7 @@ async function loadImage(source: Source, signal: AbortSignal) {
     // Some decoders do not settle decode() after removing src. End our
     // own wait on abort so the URL is released even if no frame arrives.
     await new Promise<void>((resolve, reject) => {
-      const cancel = () => reject(new DOMException('请求已取消', 'AbortError'))
+      const cancel = () => reject(new DOMException(tr('请求已取消'), 'AbortError'))
       signal.addEventListener('abort', cancel, { once: true })
       void image
         .decode()
@@ -63,7 +64,7 @@ async function loadImage(source: Source, signal: AbortSignal) {
     })
     signal.throwIfAborted()
     const pixels = image.naturalWidth * image.naturalHeight
-    if (!pixels) throw new Error('无法显示这张图片')
+    if (!pixels) throw new Error(tr('无法显示这张图片'))
     return { href, bytes: blob.size, pixels, dispose }
   } catch (error) {
     dispose()
@@ -210,7 +211,7 @@ export class MediaPool {
     } else {
       this.freeSlot(unit)
       unit.controller.abort()
-      unit.reject(new DOMException('请求已取消', 'AbortError'))
+      unit.reject(new DOMException(tr('请求已取消'), 'AbortError'))
       this.stats.cancelled++
     }
   }

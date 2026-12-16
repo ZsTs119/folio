@@ -1,3 +1,4 @@
+import { tr } from '../i18n/locale'
 export const edition = '1.1'
 export const topics = ['欢迎', '整理', '搜索', '选集', '分享', '交付'] as const
 export const pages = [
@@ -29,13 +30,13 @@ export const pages = [
   ],
 ] as const
 export const hints = {
-  folder: '点「含子文件夹」，一次浏览所有下级素材。',
-  search: '输入标签名称，按回车添加。可以连续添加多个标签。',
-  scrub: '在缩略图上左右移动鼠标，就能快速扫片。',
-  multi: '把选中的素材加入选集，方便和同事一起挑选。',
-  time: '复制当前时间链接，让同事直接看到这一秒。',
-  upload: '原件已校验入库，预览由后台单独生成。',
-} as const
+  get folder() { return tr('点「含子文件夹」，一次浏览所有下级素材。') },
+  get search() { return tr('输入标签名称，按回车添加。可以连续添加多个标签。') },
+  get scrub() { return tr('在缩略图上左右移动鼠标，就能快速扫片。') },
+  get multi() { return tr('把选中的素材加入选集，方便和同事一起挑选。') },
+  get time() { return tr('复制当前时间链接，让同事直接看到这一秒。') },
+  get upload() { return tr('原件已校验入库，预览由后台单独生成。') },
+}
 export type Hint = keyof typeof hints
 export type ExploreProgress = { page: number; completed: boolean; tips: Hint[] }
 export type ExploreEvent =
@@ -59,10 +60,10 @@ export function demoName(name: string, index: number) {
 }
 // The keyboard, pointer and reduced-motion variants start with the same frame.
 export function searchFrame(time: number) {
-  if (time < 1300) return { tags: [] as string[], typed: '实拍'.slice(0, Math.floor(time / 450)) }
+  if (time < 1300) return { tags: [] as string[], typed: tr('实拍').slice(0, Math.floor(time / (tr('实拍').length > 2 ? 105 : 450))) }
   if (time < 3700)
-    return { tags: ['实拍'], typed: '海边'.slice(0, Math.max(0, Math.floor((time - 1400) / 580))) }
-  return { tags: ['实拍', '海边'], typed: '' }
+    return { tags: [tr('实拍')], typed: tr('海边').slice(0, Math.max(0, Math.floor((time - 1400) / (tr('海边').length > 2 ? 310 : 580)))) }
+  return { tags: [tr('实拍'), tr('海边')], typed: '' }
 }
 export function shareFrame(time: number) {
   const video = time >= 4400
@@ -81,18 +82,20 @@ const examples = [
 const common = ['实拍', '海边', '横版', '空镜']
 export function exampleResult(tags: string[], literal: string) {
   const text = literal.trim().toLowerCase()
-  const id = examples.findIndex(
+  const localized = examples.map(row => ({name: tr(row.name), tags: row.tags.map(tr)}))
+  const shared = common.map(tr)
+  const id = localized.findIndex(
     (row) =>
-      tags.every((tag) => common.includes(tag) || row.tags.includes(tag)) &&
-      [row.name, ...common, ...row.tags].some((value) => value.toLowerCase().includes(text)),
+      tags.every((tag) => shared.includes(tag) || row.tags.includes(tag)) &&
+      [row.name, ...shared, ...row.tags].some((value) => value.toLowerCase().includes(text)),
   )
-  return id < 0 ? null : { id, name: examples[id].name }
+  return id < 0 ? null : { id, name: localized[id].name }
 }
 export const demoTags = ['海边', '实拍', '横版', '空镜', '日落', '灯塔', '海浪']
 export function tagMatches(query: string, tags: string[]) {
   const v = query.trim()
   return v
-    ? demoTags.filter((t) => t.includes(v) && !tags.includes(t)).sort((a, b) => +(b === v) - +(a === v))
+    ? demoTags.map(tr).filter((t) => t.toLowerCase().includes(v.toLowerCase()) && !tags.includes(t)).sort((a, b) => +(b === v) - +(a === v))
     : []
 }
 export function interactiveTime(value: number, duration = 6) {

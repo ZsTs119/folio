@@ -1,3 +1,4 @@
+import { tr, language, type LanguagePreference, systemMessage, legacyReason } from './i18n/locale'
 import { QueryClient } from '@tanstack/react-query'
 import { create } from 'zustand'
 
@@ -5,6 +6,7 @@ export const API = '/folio/api/v1'
 export type Theme = 'auto' | 'dark' | 'light'
 export type Scene = 'morning' | 'day' | 'evening' | 'night'
 export interface Prefs {
+  locale?: LanguagePreference
   theme?: Theme
   wallpaper?: Scene | 'auto'
   liveWallpaper?: boolean
@@ -19,7 +21,7 @@ export type Member = Person & {
   disabled: boolean
   mustChange: boolean
 }
-export type User = Member & { preferences: Prefs; maxBytes: number }
+export type User = Member & { preferences: Prefs; maxBytes: number; source?: string }
 export type Folder = {
   id: string
   name: string
@@ -74,21 +76,21 @@ export type Catalog = {
 }
 export type Kind = 'video' | 'audio' | 'image' | 'text' | 'pdf' | 'zip' | 'other' | 'office'
 export const kinds: Record<Kind, string> = {
-  image: '图片',
-  video: '视频',
-  audio: '音频',
+  get image() { return tr('图片') },
+  get video() { return tr('视频') },
+  get audio() { return tr('音频') },
   pdf: 'PDF',
-  text: '文本',
-  zip: '压缩包',
-  office: 'Office 文档',
-  other: '其他',
+  get text() { return tr('文本') },
+  get zip() { return tr('压缩包') },
+  get office() { return tr('Office 文档') },
+  get other() { return tr('其他') },
 }
 export const statuses = {
-  none: '未标记',
-  candidate: '候选',
-  approved: '已采用',
-  retired: '已弃用',
-  blocked: '禁止使用',
+  get none() { return tr('未标记') },
+  get candidate() { return tr('候选') },
+  get approved() { return tr('已采用') },
+  get retired() { return tr('已弃用') },
+  get blocked() { return tr('禁止使用') },
 }
 export type Status = keyof typeof statuses
 export interface Asset {
@@ -181,11 +183,11 @@ export const clean: Filter = {
   sort: '',
 }
 export const scopes = {
-  all: '全部素材',
-  favorites: '收藏',
-  recent: '最近添加',
-  unfiled: '待整理',
-  trash: '回收站',
+  get all() { return tr('全部素材') },
+  get favorites() { return tr('收藏') },
+  get recent() { return tr('最近添加') },
+  get unfiled() { return tr('待整理') },
+  get trash() { return tr('回收站') },
 }
 export function activeFilters(v: Filter) {
   return !!(v.q || v.type || v.tags.length || v.owner || v.status || v.after || v.before)
@@ -208,7 +210,7 @@ export function params(v: Filter) {
   return q.toString()
 }
 export const ext = (name: string) =>
-  name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toUpperCase() : '文件'
+  name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toUpperCase() : tr('文件')
 export const url = (id: string, variant: string) => API + '/assets/' + id + '/view/' + variant
 export function human(n: number) {
   if (!n) return '0 B'
@@ -222,7 +224,7 @@ export function clock(sec: number) {
     .join(':')
 }
 export function day(s: string) {
-  return new Date(s).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })
+  return new Date(s).toLocaleDateString(language(), { year: 'numeric', month: 'long', day: 'numeric' })
 }
 export function dayInput(d: Date) {
   return [
@@ -245,7 +247,7 @@ export function folderLabel(folders: Folder[], id: string) {
   return (
     locationPath(folders, id)
       .map((x) => x.name)
-      .join(' › ') || '待整理'
+      .join(' › ') || tr('待整理')
   )
 }
 export function initials(name: string) {
@@ -326,6 +328,7 @@ export class RequestError extends Error {
   constructor(
     message: string,
     public code: number,
+    public reason = '',
   ) {
     super(message)
   }
@@ -359,20 +362,23 @@ export async function response(
   try {
     res = await fetch(API + path, { method, body, headers, signal: pending, credentials: 'same-origin' })
   } catch (error) {
-    if (pending.aborted || generation !== currentSession()) throw new DOMException('请求已取消', 'AbortError')
+    if (pending.aborted || generation !== currentSession()) throw new DOMException(tr('请求已取消'), 'AbortError')
     // Keep the error type used by retry / receipt lookup while translating
     // browser-specific network messages for the active dialog.
-    if (error instanceof TypeError) throw new TypeError('网络连接失败，请检查网络后重试')
+    if (error instanceof TypeError) throw new TypeError(tr('网络连接失败，请检查网络后重试'))
     throw error
   }
   if (generation !== currentSession() || signal?.aborted) {
     void res.body?.cancel().catch(() => {})
-    throw new DOMException('请求已取消', 'AbortError')
+    throw new DOMException(tr('请求已取消'), 'AbortError')
   }
   if (res.status === 401 && !['/login', '/me'].includes(path))
     window.dispatchEvent(new CustomEvent('folio:expired'))
-  if (!res.ok)
-    throw new RequestError((await res.json().catch(() => ({}))).error || '网络连接失败，请重试', res.status)
+  if (!res.ok) {
+    const body = await res.json().catch(() => null)
+    const message = typeof body?.error === 'string' ? body.error : tr('网络连接失败，请重试')
+    throw new RequestError(systemMessage(message), res.status, body?.code || legacyReason(message))
+  }
   return res
 }
 export async function api<T = Record<string, never>>(
@@ -384,7 +390,7 @@ export async function api<T = Record<string, never>>(
 ): Promise<T> {
   const epoch = currentSession()
   const body = await (await response(path, method, data, signal, scope)).json()
-  if (epoch !== currentSession() || signal?.aborted) throw new DOMException('请求已取消', 'AbortError')
+  if (epoch !== currentSession() || signal?.aborted) throw new DOMException(tr('请求已取消'), 'AbortError')
   return body
 }
 export function post<T = Record<string, never>>(path: string, data?: unknown) {
@@ -426,7 +432,7 @@ export function saveURL(href: string, name?: string) {
 }
 type Message = { text: string; action?: () => void; label?: string; key: number }
 export const useNotice = create<{ notice: Message | null }>(() => ({ notice: null }))
-export function notify(msg: unknown, action?: () => void, label = '撤销') {
+export function notify(msg: unknown, action?: () => void, label = tr('撤销')) {
   const key = performance.now()
   useNotice.setState({
     notice: { key, text: msg instanceof Error ? msg.message : String(msg), action, label },
@@ -481,10 +487,10 @@ export async function receiveFile(
   const res = await response(link.slice(API.length))
   if (!res.headers.get('content-type')?.includes(zip ? 'application/zip' : 'application/octet-stream')) {
     await res.body?.cancel().catch(() => {})
-    throw Error('下载响应无效，请重试')
+    throw Error(tr('下载响应无效，请重试'))
   }
   if (stream) {
-    if (!res.body) throw Error('文件流中断，请重试')
+    if (!res.body) throw Error(tr('文件流中断，请重试'))
     const sink = await stream.createWritable().catch(async (e) => {
       await res.body?.cancel().catch(() => {})
       throw e
@@ -507,7 +513,7 @@ export async function receiveFile(
           },
           flush() {
             if (zip ? total < bytes + 22 || !completeZip(tail) : total !== bytes)
-              throw Error('下载未完成，请重试')
+              throw Error(tr('下载未完成，请重试'))
           },
         }),
       )
@@ -520,7 +526,7 @@ export async function receiveFile(
       ? file.size < bytes + 22 || !completeZip(new Uint8Array(await file.slice(-22).arrayBuffer()))
       : file.size !== bytes
   )
-    throw Error('下载未完成，请重试')
+    throw Error(tr('下载未完成，请重试'))
   signal.throwIfAborted()
   const local = URL.createObjectURL(file)
   try {
@@ -562,7 +568,7 @@ export type DownloadTarget = {
 }
 export async function download(files: Picked[], admin: boolean) {
   if (files.length > 25000) {
-    notify('一次最多下载 25,000 项，请缩小选择范围')
+    notify(tr('一次最多下载 25,000 项，请缩小选择范围'))
     return
   }
   if (
@@ -580,7 +586,7 @@ export async function download(files: Picked[], admin: boolean) {
       await original(files[0], dest)
     } catch (e) {
       if (session === currentSession() && (e as Error).name !== 'AbortError')
-        notify(e, () => run(download(files, admin)), '重试')
+        notify(e, () => run(download(files, admin)), tr('重试'))
     }
     return
   }

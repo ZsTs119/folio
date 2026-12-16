@@ -170,6 +170,11 @@ func TestLibraryIntegration(t *testing.T) {
 	a.req("GET", "/assets", nil, 401)
 	a.login("admin", initial)
 	a.req("GET", "/catalog", nil, 403)
+	wrong := a.req("POST", "/me/password", M{"current": randomID(), "password": secret}, 400)
+	var problemBody M
+	if json.Unmarshal(wrong, &problemBody) != nil || problemBody["code"] != "invalid_current_password" || problemBody["error"] != "当前密码不正确" {
+		t.Fatal("wrong password contract")
+	}
 	a.post("/me/password", M{"current": initial, "password": secret})
 	member := a.post("/members", M{"account": "member", "role": "member", "name": "周远", "password": initial})["id"].(string)
 	u.login("member", initial)
@@ -181,12 +186,16 @@ func TestLibraryIntegration(t *testing.T) {
 	for _, v := range []any{"yes", nil, 1} {
 		u.req("PATCH", "/me", M{"preferences": M{"liveWallpaper": v}}, 400)
 	}
+	u.obj("PATCH", "/me", M{"preferences": M{"locale": "en"}})
+	for _, v := range []any{"fr", nil, 1, true, []string{"en"}} {
+		u.req("PATCH", "/me", M{"preferences": M{"locale": v}}, 400)
+	}
 	u.obj("PATCH", "/me", M{"preferences": M{"wallpaper": "night"}})
 	prefs := u.obj("GET", "/me", nil)["preferences"].(M)
-	if prefs["liveWallpaper"] != false || prefs["wallpaper"] != "night" || prefs["theme"] != "dark" || prefs["reduce"] != true {
+	if prefs["locale"] != "en" || prefs["liveWallpaper"] != false || prefs["wallpaper"] != "night" || prefs["theme"] != "dark" || prefs["reduce"] != true {
 		t.Fatal("wallpaper settings were not merged independently")
 	}
-	if a.obj("GET", "/me", nil)["preferences"].(M)["liveWallpaper"] != nil {
+	if a.obj("GET", "/me", nil)["preferences"].(M)["locale"] != "auto" || a.obj("GET", "/me", nil)["preferences"].(M)["liveWallpaper"] != nil {
 		t.Fatal("wallpaper preference leaked between members")
 	}
 	u.req("PATCH", "/me", M{"preferences": M{"theme": "unknown"}}, 400)

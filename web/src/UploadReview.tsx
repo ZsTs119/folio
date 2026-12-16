@@ -1,3 +1,4 @@
+import { tr, systemMessage, language, quantity, useLanguage } from './i18n/locale'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, ChevronRight, File, Folder, LoaderCircle, Plus, X } from 'lucide-react'
 import { clock, folderLabel, locationPath, notify, run, save, type Tag } from './model'
@@ -22,6 +23,7 @@ import { submitFiles } from './transfer'
 import { releaseMedia } from './scrub'
 
 const LocalPreview = memo(function LocalPreview({ file, name }: { file?: File; name: string }) {
+  useLanguage()
   const player = useRef<HTMLVideoElement>(null)
   const [link, set] = useState('')
   useLayoutEffect(() => {
@@ -119,6 +121,7 @@ const DraftTile = memo(function DraftTile({
   id: string
   observe?: ReturnType<typeof previewWindow>
 }) {
+  useLanguage()
   const button = useRef<HTMLButtonElement>(null)
   const [visible, show] = useState(false)
   useLayoutEffect(() => observe?.(button.current!, show), [observe])
@@ -133,7 +136,7 @@ const DraftTile = memo(function DraftTile({
     >
       {(!observe || visible) && <LocalPreview file={file} name={name} />}
       {selected && <DraftCheck />}
-      {incomplete && <b>待补充</b>}
+      {incomplete && <b>{tr('待补充')}</b>}
     </button>
   )
 })
@@ -202,7 +205,7 @@ export function UploadReview({ batch }: { batch: string }) {
             receive({ signature, map: new Map(out.map((v, i) => [requests[i].itemKey, v])) })
         })
         .catch((e) => {
-          if (!controller.signal.aborted) report(e.message || '预检失败')
+          if (!controller.signal.aborted) report(e.message || tr('预检失败'))
         })
     }, 180)
     return () => {
@@ -212,7 +215,7 @@ export function UploadReview({ batch }: { batch: string }) {
   }, [signature, tick])
   const close = () => {
     drafts.setState({ active: '' })
-    if (rows.length) notify('已保留草稿，可从上传任务继续整理')
+    if (rows.length) notify(tr('已保留草稿，可从上传任务继续整理'))
   }
   useEffect(() => {
     if (!rows.length) drafts.setState({ active: '' })
@@ -231,10 +234,10 @@ export function UploadReview({ batch }: { batch: string }) {
   })
   function missing(d: Draft) {
     if (d.error) return d.error
-    if (!d.file) return '请重选本地文件'
-    if (!d.input.digest) return state.paused ? '已暂停校验' : '正在计算摘要'
-    if (!current) return error || '预检中'
-    return lookup(d)?.missing.join('、') || ''
+    if (!d.file) return tr('请重选本地文件')
+    if (!d.input.digest) return state.paused ? tr('已暂停校验') : tr('正在计算摘要')
+    if (!current) return error || tr('预检中')
+    return lookup(d)?.missing.map(systemMessage).join(language() === 'en' ? ', ' : '、') || ''
   }
   const incomplete = rows.filter((d) => missing(d))
   const common = <T,>(get: (d: Draft) => T, fallback: T) =>
@@ -299,7 +302,7 @@ export function UploadReview({ batch }: { batch: string }) {
     select([])
     if (ready.length === rows.length) drafts.setState({ active: '' })
     else {
-      message('已提交 ' + ready.length + ' 项，其余项目保留在本批次。')
+      message(tr('已提交') + ' ' + ready.length + ' ' + tr('项，其余项目保留在本批次。'))
       focus(incomplete[0])
     }
     working(false)
@@ -316,14 +319,14 @@ export function UploadReview({ batch }: { batch: string }) {
   const name = (d: Draft) => lookup(d)?.next || d.input.name
   const key = v.itemKey
   return (
-    <Modal title="整理上传" close={close} className="review">
+    <Modal title={tr('整理上传')} close={close} className="review">
       <header className="row">
-        <h1>整理上传</h1>
+        <h1>{tr('整理上传')}</h1>
         <span className="muted grow">
-          {rows.length} {kind}
-          {chosen.length && chosen.length !== rows.length ? ' · 已选 ' + chosen.length + ' 项' : ''}
+          {quantity(rows.length, kind)}
+          {chosen.length && chosen.length !== rows.length ? ' ' + tr('· 已选') + ' ' + quantity(chosen.length, '项') : ''}
         </span>
-        <Icon title="稍后整理" onClick={close}>
+        <Icon title={tr('稍后整理')} onClick={close}>
           <X size={24} />
         </Icon>
       </header>
@@ -333,9 +336,9 @@ export function UploadReview({ batch }: { batch: string }) {
             <Folder size={23} />
             <span className="ellipsis">
               {location === 'mixed'
-                ? '多个位置'
+                ? tr('多个位置')
                 : !location && !v.pending
-                  ? '选择上传位置'
+                  ? tr('选择上传位置')
                   : folderLabel(s.tree.folders, location)}
             </span>
             <ChevronRight size={17} />
@@ -345,16 +348,16 @@ export function UploadReview({ batch }: { batch: string }) {
               className="blue"
               onClick={() => apply((d) => ({ ...d, input: { ...d.input, pending: true } }))}
             >
-              放入待整理
+              {tr('放入待整理')}
             </button>
           )}
         </div>
         {plan?.hint && <p className="muted hint">{plan.hint}</p>}
         {!!plan?.rules?.groups?.length && (
           <p className="muted hint">
-            必选标签维度　
+            {tr('必选标签维度')}　
             {plan.rules.groups
-              .map((id) => s.tree.groups.find((g) => g.id === id)?.name || '已变更')
+              .map((id) => s.tree.groups.find((g) => g.id === id)?.name || tr('已变更'))
               .join('、')}
           </p>
         )}
@@ -371,9 +374,9 @@ export function UploadReview({ batch }: { batch: string }) {
               }}
             />
             <button className="pill" disabled={state.checking} onClick={() => uploader.current?.click()}>
-              重选本地文件
+              {tr('重选本地文件')}
             </button>
-            <span className="muted">将按名称、大小和摘要匹配</span>
+            <span className="muted">{tr('将按名称、大小和摘要匹配')}</span>
           </div>
         )}
         <div
@@ -482,10 +485,10 @@ export function UploadReview({ batch }: { batch: string }) {
                 <small className={missing(item) ? 'red' : 'muted'}>
                   {missing(item) ||
                     (lookup(item)?.conflict === 'same'
-                      ? '重复待确认'
+                      ? tr('重复待确认')
                       : lookup(item)?.conflict
-                        ? '将自动编号'
-                        : '符合要求')}
+                        ? tr('将自动编号')
+                        : tr('符合要求'))}
                 </small>
               </button>
             ))}
@@ -493,15 +496,15 @@ export function UploadReview({ batch }: { batch: string }) {
         )}
         <section className="review-fields">
           <label>
-            <span>内容描述</span>
+            <span>{tr('内容描述')}</span>
             <input
               className="field"
               autoFocus
               data-initial-focus
               placeholder={
                 group.some((d) => d.input.title !== title)
-                  ? '多种描述，输入可统一修改'
-                  : '描述画面内容，或沿用已有合规名'
+                  ? tr('多种描述，输入可统一修改')
+                  : tr('描述画面内容，或沿用已有合规名')
               }
               value={title}
               maxLength={120}
@@ -510,10 +513,10 @@ export function UploadReview({ batch }: { batch: string }) {
           </label>
           {showSource ? (
             <label>
-              <span>来源</span>
+              <span>{tr('来源')}</span>
               <input
                 className="field"
-                placeholder="确认素材来源"
+                placeholder={tr('确认素材来源')}
                 value={source}
                 maxLength={100}
                 onChange={(e) =>
@@ -526,11 +529,11 @@ export function UploadReview({ batch }: { batch: string }) {
               className="source-link muted"
               onClick={() => apply((d) => ({ ...d, sourceEdited: true, input: { ...d.input, source } }))}
             >
-              来源　{source}
+              {tr('来源')}　{source}
             </button>
           )}
           <div>
-            <span>已选标签</span>
+            <span>{tr('已选标签')}</span>
             <div className="tag-line">
               {shared.map((t) => (
                 <button
@@ -542,7 +545,7 @@ export function UploadReview({ batch }: { batch: string }) {
                   <X size={15} />
                 </button>
               ))}
-              <Icon title="选择上传标签" onClick={() => showTags(true)}>
+              <Icon title={tr('选择上传标签')} onClick={() => showTags(true)}>
                 <Plus size={18} />
               </Icon>
             </div>
@@ -552,12 +555,12 @@ export function UploadReview({ batch }: { batch: string }) {
               className="red"
               onClick={() => apply((d) => ({ ...d, added: d.added.filter((id) => !invalid.includes(id)) }))}
             >
-              移除 {invalid.length} 个已失效标签并重新预检
+              {tr('移除')} {invalid.length} {tr('个已失效标签并重新预检')}
             </button>
           )}
           {!!suggestions.length && (
             <div>
-              <span>推荐标签</span>
+              <span>{tr('推荐标签')}</span>
               <div className="tag-line">
                 {suggestions.map((t) => (
                   <button className="pill" key={t.id} onClick={() => chooseTag(t)}>
@@ -571,11 +574,11 @@ export function UploadReview({ batch }: { batch: string }) {
         </section>
         <section className="review-names">
           <div className="row">
-            <span className="grow">文件命名{isMixed ? ' · 多种方式' : ''}</span>
+            <span className="grow">{tr('文件命名')}{isMixed ? (' ' + tr('· 多种方式')) : ''}</span>
             <Segment
-              label="文件命名"
+              label={tr('文件命名')}
               value={original ? 'original' : 'auto'}
-              options={{ auto: '自动命名', original: '保留原名' }}
+              options={{ auto: tr('自动命名'), original: tr('保留原名') }}
               set={(naming) => apply((d) => ({ ...d, input: { ...d.input, naming } }))}
             />
           </div>
@@ -590,13 +593,13 @@ export function UploadReview({ batch }: { batch: string }) {
           </div>
           {plan?.conflict === 'same' && (
             <p className="muted">
-              内容重复，默认跳过 · {plan.path} / {plan.existingName}
+              {tr('内容重复，默认跳过 ·')} {plan.path} / {plan.existingName}
             </p>
           )}
-          {plan?.conflict === 'name' && <p className="muted">同名文件将自动编号，保留两份</p>}
+          {plan?.conflict === 'name' && <p className="muted">{tr('同名文件将自动编号，保留两份')}</p>}
         </section>
         {group.length > 1 && new Set(group.map((d) => JSON.stringify(lookup(d)?.input?.tags))).size > 1 && (
-          <p className="muted">当前仅展示共同标签。不同项目的单独标签将保留，可逐项核对。</p>
+          <p className="muted">{tr('当前仅展示共同标签。不同项目的单独标签将保留，可逐项核对。')}</p>
         )}
         {info && <p className="muted">{info}</p>}
         {(state.problem || error) && (
@@ -608,7 +611,7 @@ export function UploadReview({ batch }: { batch: string }) {
                 void checkFiles()
               }}
             >
-              重试
+              {tr('重试')}
             </button>
           </p>
         )}
@@ -623,40 +626,40 @@ export function UploadReview({ batch }: { batch: string }) {
             } else focus(rows[0])
           }}
         >
-          {perItem || chosen.length ? '整批编辑' : '逐项编辑'}
+          {perItem || chosen.length ? tr('整批编辑') : tr('逐项编辑')}
         </button>
         {state.checking ? (
           <button className="muted" onClick={pauseChecking}>
             <LoaderCircle className="spinner" size={15} />
-            暂停校验
+            {tr('暂停校验')}
           </button>
         ) : state.paused ? (
           <button className="blue" onClick={() => void checkFiles()}>
-            继续校验
+            {tr('继续校验')}
           </button>
         ) : null}
         {incomplete.length > 0 && (
           <button className="red ellipsis" onClick={() => focus(incomplete[0])}>
-            {incomplete.length} 项 · {missing(incomplete.includes(d) ? d : incomplete[0])}
+            {incomplete.length} {tr('项 ·')} {missing(incomplete.includes(d) ? d : incomplete[0])}
           </button>
         )}
         <span className="grow" />
         <button className="pill" onClick={() => discard(true)}>
-          取消
+          {tr('取消')}
         </button>
         <button className="pill primary" disabled={!ready.length || busy} onClick={submit}>
-          上传 {ready.length} 项
+          {tr('上传')} {quantity(ready.length, '项')}
         </button>
       </footer>
       {places && (
-        <Modal title="选择上传位置" className="directory-modal" close={() => locate(false)}>
+        <Modal title={tr('选择上传位置')} className="directory-modal" close={() => locate(false)}>
           <Directory
-            title="选择上传位置"
+            title={tr('选择上传位置')}
             value={v.folder}
             set={(folder) => {
               apply((d) => ({ ...d, mode: undefined, input: { ...d.input, folder, pending: !folder } }))
               locate(false)
-              message('已重算目标规则，保留人工填写的内容。请核对来源和标签。')
+              message(tr('已重算目标规则，保留人工填写的内容。请核对来源和标签。'))
             }}
             back={() => locate(false)}
           />
@@ -665,10 +668,10 @@ export function UploadReview({ batch }: { batch: string }) {
       {tags && <TagPicker chosen={shared.map((t) => t.id)} change={setTags} close={() => showTags(false)} />}
       {confirm && (
         <Prompt
-          title="放弃未提交的整理？"
-          detail={'此批还有 ' + rows.length + ' 项。关闭整理窗口可保留草稿。'}
+          title={tr('放弃未提交的整理？')}
+          detail={tr('此批还有') + ' ' + rows.length + ' ' + tr('项。关闭整理窗口可保留草稿。')}
           danger
-          action="放弃整理"
+          action={tr('放弃整理')}
           close={() => discard(false)}
           submit={() => run(cancel())}
         />

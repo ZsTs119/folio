@@ -1,3 +1,4 @@
+import { tr, quantity, useLanguage } from './i18n/locale'
 import { memo, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import * as Context from '@radix-ui/react-context-menu'
@@ -75,6 +76,7 @@ const Tile = memo(function Tile({
   height: number
   priority: Priority
 }) {
+  useLanguage()
   const s = useLib()
   const layer = useRef<HTMLSpanElement>(null)
   const [shown, display] = useState<Presented>()
@@ -116,7 +118,7 @@ const Tile = memo(function Tile({
       {a.status === 'blocked' && (
         <span className="blocked">
           <Ban size={13} />
-          禁止使用
+          {tr('禁止使用')}
         </span>
       )}
     </div>
@@ -159,6 +161,7 @@ function VideoTiming({
   )
 }
 const Row = memo(function Row({ asset: a, priority }: { asset: Asset; priority: Priority }) {
+  useLanguage()
   const s = useLib()
   const author = s.tree.people.find((x) => x.id === a.owner)
   return (
@@ -187,11 +190,11 @@ function GalleryState({ cols }: { cols: number }) {
     return (
       <div className="center-state" role="status">
         <CloudOff size={46} />
-        <strong>网络已断开</strong>
-        <span>连接恢复后会自动更新当前位置</span>
+        <strong>{tr('网络已断开')}</strong>
+        <span>{tr('连接恢复后会自动更新当前位置')}</span>
         <button className="pill" onClick={s.session.reconnect}>
           <RefreshCw size={16} />
-          重新连接
+          {tr('重新连接')}
         </button>
       </div>
     )
@@ -206,9 +209,9 @@ function GalleryState({ cols }: { cols: number }) {
   if (assets.error instanceof RequestError && [403, 404].includes(assets.error.code))
     return (
       <div className="center-state">
-        <strong>无法访问此位置</strong>
+        <strong>{tr('无法访问此位置')}</strong>
         <button className="blue" onClick={() => s.folderGo('')}>
-          返回素材库
+          {tr('返回素材库')}
         </button>
       </div>
     )
@@ -216,8 +219,8 @@ function GalleryState({ cols }: { cols: number }) {
     return (
       <div className="center-state">
         <CloudOff size={50} />
-        <strong>未能载入素材</strong>
-        <span>请检查网络连接后重试</span>
+        <strong>{tr('未能载入素材')}</strong>
+        <span>{tr('请检查网络连接后重试')}</span>
         <button
           className="pill"
           onClick={() => {
@@ -226,7 +229,7 @@ function GalleryState({ cols }: { cols: number }) {
           }}
         >
           <RefreshCw size={16} />
-          重新载入
+          {tr('重新载入')}
         </button>
       </div>
     )
@@ -236,38 +239,38 @@ function GalleryState({ cols }: { cols: number }) {
         <Search size={47} />
         <strong>
           {s.local && !s.filter.global
-            ? (s.collection ? '当前选集' : s.folder ? '当前文件夹' : '当前位置') + '没有匹配项'
-            : '没有匹配的素材'}
+            ? (s.collection ? tr('当前选集') : s.folder ? tr('当前文件夹') : tr('当前位置')) + tr('没有匹配项')
+            : tr('没有匹配的素材')}
         </strong>
         {s.local && !s.filter.global && s.globalCount.data?.total ? (
           <button className="blue" onClick={() => s.changeScope(true)}>
-            在全部素材中查看 {s.globalCount.data.total} 项 <ChevronRight size={18} />
+            {tr('在全部素材中查看')} {quantity(s.globalCount.data.total, '项')} <ChevronRight size={18} />
           </button>
         ) : (
           <button className="pill" onClick={s.clearSearch}>
-            清除筛选条件
+            {tr('清除筛选条件')}
           </button>
         )}
         {s.local && !s.filter.global && s.globalCount.isError && (
-          <button onClick={() => s.globalCount.refetch()}>重新查询全库数量</button>
+          <button onClick={() => s.globalCount.refetch()}>{tr('重新查询全库数量')}</button>
         )}
       </div>
     )
   if (s.collection)
     return (
       <div className="center-state">
-        <strong>选集里还没有素材</strong>
+        <strong>{tr('选集里还没有素材')}</strong>
         <button className="blue" onClick={() => s.folderGo('')}>
-          浏览全部素材
+          {tr('浏览全部素材')}
         </button>
       </div>
     )
   if (s.folder && s.filter.deep && s.folder.children)
     return (
       <div className="center-state">
-        <strong>此目录树还没有素材</strong>
+        <strong>{tr('此目录树还没有素材')}</strong>
         <button className="blue" onClick={() => s.goto({ ...s.filter, deep: false })}>
-          查看 {s.folder.children} 个子文件夹
+          {tr('查看')} {quantity(s.folder.children, '个子文件夹')}
         </button>
       </div>
     )
@@ -275,9 +278,9 @@ function GalleryState({ cols }: { cols: number }) {
     return (
       <div className="center-state">
         <Heart size={48} />
-        <strong>还没有收藏</strong>
+        <strong>{tr('还没有收藏')}</strong>
         <button className="pill" onClick={() => s.folderGo('')}>
-          浏览全部素材
+          {tr('浏览全部素材')}
         </button>
       </div>
     )
@@ -285,11 +288,11 @@ function GalleryState({ cols }: { cols: number }) {
     <div className="center-state">
       <Folder size={56} />
       <strong>
-        {s.filter.scope === 'recent' ? '最近 30 天没有新素材' : s.folder ? '文件夹是空的' : '还没有素材'}
+        {s.filter.scope === 'recent' ? tr('最近 30 天没有新素材') : s.folder ? tr('文件夹是空的') : tr('还没有素材')}
       </strong>
-      <span>将文件或文件夹拖到这里</span>
+      <span>{tr('将文件或文件夹拖到这里')}</span>
       <button className="pill" onClick={() => s.pick(false)}>
-        选择文件
+        {tr('选择文件')}
       </button>
     </div>
   )
@@ -310,7 +313,7 @@ function PassingTile({ file }: { file: Asset }) {
         {file.status === 'blocked' && (
           <span className="blocked">
             <Ban size={13} />
-            禁止使用
+            {tr('禁止使用')}
           </span>
         )}
       </div>
@@ -670,7 +673,7 @@ export function Gallery() {
                     onClick={() => assets.retryPage(retry)}
                   >
                     <RefreshCw size={15} aria-hidden />
-                    重新载入此页
+                    {tr('重新载入此页')}
                   </button>
                 )}
               </WindowRows>
@@ -688,21 +691,21 @@ export function Gallery() {
                 onSelect={() => s.ask({ type: 'create', parent: s.filter.folder })}
               >
                 <FolderPlus size={18} />
-                新建文件夹
+                {tr('新建文件夹')}
               </Context.Item>
               <Context.Item className="choice" onSelect={() => s.pick(false)}>
                 <CloudUpload size={18} />
-                上传文件…
+                {tr('上传文件…')}
               </Context.Item>
               <Context.Item className="choice" onSelect={() => s.pick(true)}>
                 <FolderOpen size={18} />
-                上传文件夹…
+                {tr('上传文件夹…')}
               </Context.Item>
               <Context.Item className="choice" onSelect={() => s.layout({ list: !prefs.list })}>
-                {prefs.list ? '网格显示' : '列表显示'}
+                {prefs.list ? tr('网格显示') : tr('列表显示')}
               </Context.Item>
               <Context.Item className="choice" onSelect={() => s.panel('filter')}>
-                筛选…
+                {tr('筛选…')}
               </Context.Item>
             </Context.Content>
           )}
@@ -722,8 +725,8 @@ function FileMenu({ file: a }: { file: Asset }) {
       {one && (
         <Context.Item className="choice" onSelect={() => s.reveal(a)}>
           <Eye size={18} />
-          <span className="ellipsis">快速查看</span>
-          <kbd>空格</kbd>
+          <span className="ellipsis">{tr('快速查看')}</span>
+          <kbd>{tr('空格')}</kbd>
         </Context.Item>
       )}
       <Context.Item
@@ -732,24 +735,24 @@ function FileMenu({ file: a }: { file: Asset }) {
         onSelect={() => run(download(rows, s.admin))}
       >
         <Download size={18} />
-        {one ? '下载原件' : '批量下载'}
+        {one ? tr('下载原件') : tr('批量下载')}
       </Context.Item>
       <CollectionMenu rows={rows} file={a} />
       <div className="rule" />
       <Context.Item className="choice" onSelect={() => run(s.batch(rows, 'favorite', '', !starred))}>
         <Heart size={18} />
-        {starred ? '取消收藏' : '收藏'}
+        {starred ? tr('取消收藏') : tr('添加到收藏')}
       </Context.Item>
       {s.width < 600 ? (
         <Context.Item className="choice" onSelect={() => s.ask({ type: 'changeTags', items: rows })}>
           <Tag size={17} />
-          <span className="ellipsis">标签…</span>
+          <span className="ellipsis">{tr('标签…')}</span>
         </Context.Item>
       ) : (
         <Context.Sub>
           <Context.SubTrigger className="choice">
             <Tag size={17} />
-            <span className="ellipsis">标签</span>
+            <span className="ellipsis">{tr('标签')}</span>
             <ChevronRight size={16} />
           </Context.SubTrigger>
           <Context.Portal>
@@ -770,7 +773,7 @@ function FileMenu({ file: a }: { file: Asset }) {
               <div className="rule" />
               <Context.Item className="choice" onSelect={() => s.ask({ type: 'newTag', items: rows })}>
                 <Plus size={16} />
-                新建标签…
+                {tr('新建标签…')}
               </Context.Item>
             </Context.SubContent>
           </Context.Portal>
@@ -779,24 +782,24 @@ function FileMenu({ file: a }: { file: Asset }) {
       {one && (
         <Context.Item className="choice" onSelect={() => s.ask({ type: 'rename', items: rows })}>
           <Pencil size={17} />
-          重命名
+          {tr('重命名')}
         </Context.Item>
       )}
       {!one && (
         <Context.Item className="choice" onSelect={() => s.ask({ type: 'renameBatch', items: rows })}>
           <Pencil size={17} />
-          批量重命名
+          {tr('批量重命名')}
         </Context.Item>
       )}
       <Context.Item className="choice" onSelect={() => s.ask({ type: 'move', items: rows })}>
         <Folder size={17} />
-        移动到…
+        {tr('移动到…')}
       </Context.Item>
       <div className="rule" />
       {one && (
         <Context.Item className="choice" onSelect={() => s.openInFolder(a)}>
           <FolderOpen size={17} />
-          在文件夹中显示
+          {tr('在文件夹中显示')}
         </Context.Item>
       )}
       {one &&
@@ -804,19 +807,19 @@ function FileMenu({ file: a }: { file: Asset }) {
         a.variants.includes('thumb') &&
         locationPath(s.tree.folders, a.folder).map((f) => (
           <Context.Item key={f.id} className="choice" onSelect={() => run(saveFolder(f, { cover: a.id }))}>
-            <span className="ellipsis" data-full={'用作「' + f.name + '」封面'}>
-              用作「{f.name}」封面
+            <span className="ellipsis" data-full={tr('用作「') + f.name + tr('」封面')}>
+              {tr('用作「')}{f.name}{tr('」封面')}
             </span>
           </Context.Item>
         ))}
       <Context.Item className="choice" onSelect={() => s.showRight(true)}>
         <Info size={17} />
-        详细信息
+        {tr('详细信息')}
       </Context.Item>
       {s.admin && (
         <Context.Item className="choice red" onSelect={() => s.ask({ type: 'delete', items: rows })}>
           <Trash2 size={17} />
-          移到回收站
+          {tr('移到回收站')}
         </Context.Item>
       )}
     </Context.Content>
@@ -832,12 +835,12 @@ export function SelectionBar() {
   const fav = s.selection.summary.favorite
   const more = s.total > s.items.length
   const shortPath = s.fpath.length > (s.mobile ? (more ? 1 : 2) : s.compact ? 4 : 6)
-  const loadLabel = '已载入 ' + s.items.length + ' 项 / 全部结果 ' + s.total + ' 项'
+  const loadLabel = tr('已载入') + ' ' + s.items.length + ' ' + tr('项 / 全部结果') + ' ' + quantity(s.total, '项')
   return (
     <div className="bottom-bar">
       {s.selection.selecting && (
         <button className="selecting pill surface" onClick={s.selection.cancel}>
-          正在选择，取消
+          {tr('正在选择，取消')}
         </button>
       )}
       <AnimatePresence mode="wait">
@@ -851,13 +854,13 @@ export function SelectionBar() {
           >
             <div className="selection-status">
               <span>
-                已选 {rows.length} 项{s.fixed && <small className="muted fixed-label">已固定范围</small>}
+                {tr('已选')} {quantity(rows.length, '项')}{s.fixed && <small className="muted fixed-label">{tr('已固定范围')}</small>}
               </span>
               {more && (
                 <button className="blue" aria-label={loadLabel} onClick={() => run(s.selectAll())}>
-                  <span>已载入 {s.items.length} 项</span>
+                  <span>{tr('已载入')} {quantity(s.items.length, '项')}</span>
                   <span aria-hidden>/</span>
-                  <span>全部结果 {s.total} 项</span>
+                  <span>{tr('全部结果')} {quantity(s.total, '项')}</span>
                 </button>
               )}
             </div>
@@ -865,36 +868,36 @@ export function SelectionBar() {
               <i />
               <button data-explore-tip="multi" onClick={() => s.ask({ type: 'addCollection', items: rows })}>
                 <Layers size={19} />
-                加入选集
+                {tr('加入选集')}
               </button>
               <button onClick={() => s.ask({ type: 'changeTags', items: rows })}>
                 <Tag size={20} />
-                标签
+                {tr('标签')}
               </button>
               <button onClick={() => s.ask({ type: 'move', items: rows })}>
                 <Folder size={20} />
-                移动
+                {tr('移动')}
               </button>
               <i />
               <button onClick={() => s.ask({ type: 'renameBatch', items: rows })}>
                 <Pencil size={18} />
-                重命名
+                {tr('重命名')}
               </button>
               <button disabled={!count} onClick={() => run(download(rows, s.admin))}>
                 <Download size={20} />
-                下载 {count} 项
+                {tr('下载')} {quantity(count, '项')}
               </button>
             </div>
             <div className="selection-tools">
               <Dropdown
-                label="更多操作"
+                label={tr('更多操作')}
                 trigger={<MoreHorizontal size={19} />}
                 options={[
-                  { text: fav ? '取消收藏' : '收藏', do: () => run(s.batch(rows, 'favorite', '', !fav)) },
+                  { text: fav ? tr('取消收藏') : tr('添加到收藏'), do: () => run(s.batch(rows, 'favorite', '', !fav)) },
                   ...(s.collection?.edit && !s.filter.global
                     ? [
                         {
-                          text: '移出选集',
+                          text: tr('移出选集'),
                           do: () =>
                             run(
                               changeItems(s.collection!, 'remove', rows, '', s.retainUnfinished).then(() =>
@@ -904,15 +907,15 @@ export function SelectionBar() {
                         },
                       ]
                     : []),
-                  { text: '全选所有结果', do: () => run(s.selectAll()) },
+                  { text: tr('全选所有结果'), do: () => run(s.selectAll()) },
                 ]}
               />
               {s.admin && (
-                <Icon title="移到回收站" onClick={() => s.ask({ type: 'delete', items: rows })}>
+                <Icon title={tr('移到回收站')} onClick={() => s.ask({ type: 'delete', items: rows })}>
                   <Trash2 size={20} />
                 </Icon>
               )}
-              <Icon title="取消选择" onClick={() => s.setIDs([])}>
+              <Icon title={tr('取消选择')} onClick={() => s.setIDs([])}>
                 <X size={19} />
               </Icon>
             </div>
@@ -931,8 +934,8 @@ export function SelectionBar() {
                     s.items.length + ' / ' + s.total
                   ) : s.mobile && !s.prefs.list && s.width < 425 ? (
                     <>
-                      <span>已载入 {s.items.length} 项</span>
-                      <span>全部结果 {s.total} 项</span>
+                      <span>{tr('已载入')} {quantity(s.items.length, '项')}</span>
+                      <span>{tr('全部结果')} {quantity(s.total, '项')}</span>
                     </>
                   ) : (
                     loadLabel
@@ -941,7 +944,7 @@ export function SelectionBar() {
               )}
               {shortPath && (
                 <Dropdown
-                  label="查看文件夹路径"
+                  label={tr('查看文件夹路径')}
                   align="start"
                   trigger={<MoreHorizontal size={18} />}
                   options={s.fpath.map((f) => ({
@@ -967,8 +970,8 @@ export function SelectionBar() {
               <>
                 <Image size={19} />
                 <input
-                  data-tip="缩略图大小"
-                  aria-label="缩略图大小"
+                  data-tip={tr('缩略图大小')}
+                  aria-label={tr('缩略图大小')}
                   type="range"
                   min="116"
                   max="340"
@@ -1012,7 +1015,7 @@ function Restrictions({ rows }: { rows: Picked[] }) {
     <section className="banned">
       <h3 className="row">
         <Ban size={18} className="red" />
-        {rows.length} 项禁止使用
+        {rows.length} {tr('项禁止使用')}
       </h3>
       {chunk.map((b, i) => (
         <button key={b.id} className="row" onClick={() => s.setIDs([b.id])}>
@@ -1021,16 +1024,16 @@ function Restrictions({ rows }: { rows: Picked[] }) {
           </span>
           <div className="grow">
             <div className="ellipsis" data-full={b.name || captions?.[b.id]}>
-              {b.name || captions?.[b.id] || '受限素材 ' + (current * 20 + i + 1)}
+              {b.name || captions?.[b.id] || tr('受限素材') + ' ' + (current * 20 + i + 1)}
             </div>
             <small className="muted">{b.reason}</small>
           </div>
         </button>
       ))}
       {rows.length > 20 && (
-        <nav className="row batch-pages" aria-label="受限素材分页">
+        <nav className="row batch-pages" aria-label={tr('受限素材分页')}>
           <button className="blue" disabled={!current} onClick={() => change(current - 1)}>
-            上一页
+            {tr('上一页')}
           </button>
           <small className="muted">
             {current + 1} / {Math.ceil(rows.length / 20)}
@@ -1040,7 +1043,7 @@ function Restrictions({ rows }: { rows: Picked[] }) {
             disabled={(current + 1) * 20 >= rows.length}
             onClick={() => change(current + 1)}
           >
-            下一页
+            {tr('下一页')}
           </button>
         </nav>
       )}
@@ -1064,10 +1067,10 @@ export function Inspector() {
   const pickStatus = first && (
     <div className="status-block">
       <div className="row">
-        <span className="muted grow">使用状态</span>
+        <span className="muted grow">{tr('使用状态')}</span>
         {canStatus ? (
           <Dropdown
-            label="设置状态"
+            label={tr('设置状态')}
             options={values.map((st) => ({
               text: statuses[st],
               icon: <StatusGlyph status={st} />,
@@ -1078,7 +1081,7 @@ export function Inspector() {
             trigger={
               <span className="token">
                 <StatusGlyph status={first.status} />
-                {status ? statuses[status] : '多种状态'}
+                {status ? statuses[status] : tr('多种状态')}
                 <ChevronDown size={15} />
               </span>
             }
@@ -1086,18 +1089,18 @@ export function Inspector() {
         ) : (
           <span className="token">
             <StatusGlyph status={first.status} />
-            {one ? statuses[first.status] : '不可更改'}
+            {one ? statuses[first.status] : tr('不可更改')}
           </span>
         )}
       </div>
-      {one && first.reason && <p className="muted reason">原因　{first.reason}</p>}
+      {one && first.reason && <p className="muted reason">{tr('原因')}　{first.reason}</p>}
     </div>
   )
   const tagArea = first && (
     <div className="tag-area">
       <header className="row">
-        <h3 className="grow">{one ? '标签' : '共同标签'}</h3>
-        <Icon title="编辑标签" onClick={() => s.ask({ type: 'changeTags', items: s.selected })}>
+        <h3 className="grow">{one ? tr('标签') : tr('共同标签')}</h3>
+        <Icon title={tr('编辑标签')} onClick={() => s.ask({ type: 'changeTags', items: s.selected })}>
           <Plus size={18} />
         </Icon>
       </header>
@@ -1125,19 +1128,19 @@ export function Inspector() {
             <Folder size={60} strokeWidth={1.1} />
             <h2>{s.title}</h2>
             {s.folder && <p className="muted">{folderLabel(s.tree.folders, s.folder.id)}</p>}
-            <span className="muted">{s.total} 项</span>
+            <span className="muted">{quantity(s.total, '项')}</span>
             {s.folder && (
               <button className="pill" onClick={() => s.ask({ type: 'create', parent: s.folder?.id })}>
                 <FolderPlus size={17} />
-                新建子文件夹
+                {tr('新建子文件夹')}
               </button>
             )}
           </LocationInfo>
         ) : one && !a ? (
-          <LocationInfo busy>正在读取素材…</LocationInfo>
+          <LocationInfo busy>{tr('正在读取素材…')}</LocationInfo>
         ) : one && a ? (
           <ItemInfo key={a.id}>
-            <button className="inspector-img" aria-label={'快速查看 ' + a.name} onClick={() => s.reveal(a)}>
+            <button className="inspector-img" aria-label={tr('快速查看') + ' ' + a.name} onClick={() => s.reveal(a)}>
               <FileThumb file={a} medium />
               {['video', 'audio'].includes(a.kind) && (
                 <span className="play">
@@ -1151,11 +1154,11 @@ export function Inspector() {
               {folderLabel(s.tree.folders, a.folder)}
             </button>
             <dl>
-              <dt>格式</dt>
+              <dt>{tr('格式')}</dt>
               <dd>{ext(a.name)}</dd>
               {!!a.width && (
                 <>
-                  <dt>尺寸</dt>
+                  <dt>{tr('尺寸')}</dt>
                   <dd>
                     {a.width} × {a.height}
                   </dd>
@@ -1163,15 +1166,15 @@ export function Inspector() {
               )}
               {!!a.duration && (
                 <>
-                  <dt>时长</dt>
+                  <dt>{tr('时长')}</dt>
                   <dd>{clock(a.duration / 1000)}</dd>
                 </>
               )}
-              <dt>大小</dt>
+              <dt>{tr('大小')}</dt>
               <dd>{human(size)}</dd>
-              <dt>上传人</dt>
+              <dt>{tr('上传人')}</dt>
               <dd>{account?.name}</dd>
-              <dt>上传日期</dt>
+              <dt>{tr('上传日期')}</dt>
               <dd>{day(a.created)}</dd>
             </dl>
             {pickStatus}
@@ -1184,13 +1187,13 @@ export function Inspector() {
                   disabled={!s.admin && !!banned.length}
                   onClick={() => run(download(s.selected, s.admin))}
                 >
-                  下载
+                  {tr('下载')}
                 </button>
                 <button
                   className="pill"
                   onClick={() => run(s.batch(s.selected, 'favorite', '', !a.favorite))}
                 >
-                  {a.favorite ? '取消收藏' : '收藏'}
+                  {a.favorite ? tr('取消收藏') : tr('添加到收藏')}
                 </button>
               </div>
             )}
@@ -1208,7 +1211,7 @@ export function Inspector() {
                 ))}
             </div>
             <div className="multi-summary">
-              <h1>已选 {s.selected.length} 项</h1>
+              <h1>{tr('已选')} {quantity(s.selected.length, '项')}</h1>
               <p className="muted">
                 {Array.from(byKind.entries())
                   .map(([k, n]) => kinds[k] + ' ' + n)

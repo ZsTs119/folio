@@ -1,3 +1,4 @@
+import { tr, language, useLanguage } from './i18n/locale'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Pause, Play, RotateCw } from 'lucide-react'
 import { preference, recall, wall, type Scene, type User } from './model'
@@ -162,19 +163,17 @@ export const LoginWall = memo(function LoginWall({
   mode: WallpaperMode
   leaving?: boolean
 }) {
+  useLanguage()
   const [now, tick] = useState(() => new Date())
   const [intent, change] = useState<Intent>('auto')
   const [failed, setFailed] = useState('')
   const slot = wallpaperScene(choice, now)
   const time = now.toTimeString().slice(0, 5)
-  const date =
-    now.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric' }) +
-    ' ' +
-    now.toLocaleDateString('zh-CN', { weekday: 'long' })
+  const date = now.toLocaleDateString(language(), { weekday: 'long', month: 'long', day: 'numeric' })
   const { movie } = landscape(slot, mode)
   const retry = failed === movie
   const play = !retry && (intent === 'play' || (intent === 'auto' && mode !== 'save'))
-  const label = play ? '暂停动态壁纸' : retry ? '重试播放壁纸' : '播放动态壁纸'
+  const label = play ? tr('暂停动态壁纸') : retry ? tr('重试播放壁纸') : tr('播放动态壁纸')
   useEffect(() => {
     let timer: number
     function update() {

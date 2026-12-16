@@ -23,17 +23,18 @@ import (
 )
 
 type Config struct {
-	Listen   string
-	Web      string
-	Origins  []string
-	Work     string
-	Schema   string
-	MaxBytes int64
-	Secure   bool
-	Postgres struct {
-		Host, Username, Password, Database string
-		Port                               int
-		SSL                                string
+	SourceURL string
+	Listen    string
+	Web       string
+	Origins   []string
+	Work      string
+	Schema    string
+	MaxBytes  int64
+	Secure    bool
+	Postgres  struct {
+		Host, Username, Password, PasswordFile, Database string
+		Port                                             int
+		SSL                                              string
 	}
 	TOS struct {
 		Endpoint, Region, Bucket, ID, Secret, Prefix string
@@ -46,6 +47,7 @@ func Load(file string) (Config, error) {
 	c.MaxBytes = 10 << 30
 	c.Listen = "127.0.0.1:18674"
 	c.Secure = true
+	c.SourceURL = "https://github.com/ZsTs119/patchx-note-matter"
 	f, e := os.Open(file)
 	if e != nil {
 		return c, e
@@ -59,13 +61,38 @@ func Load(file string) (Config, error) {
 	if !validSchema(c.Schema) || c.Work == "" || c.Web == "" || c.Postgres.Database == "" || c.Postgres.Host == "" || c.Postgres.Username == "" || c.Postgres.Port < 1 || c.MaxBytes <= 0 || c.MaxBytes > 100<<30 || len(c.Origins) == 0 {
 		return c, errors.New("invalid Folio scope")
 	}
+	if raw := os.Getenv("FOLIO_SOURCE_URL"); raw != "" {
+		c.SourceURL = raw
+	}
+	if src, err := url.Parse(c.SourceURL); err != nil || src.Scheme != "https" || src.Hostname() == "" || src.User != nil || src.RawQuery != "" {
+		return c, errors.New("expected HTTPS source location")
+	}
+	// Only the dedicated Compose profile can expose a container listener.
+	container := c.Schema == "folio_selfhost"
+	if container {
+		if origin := os.Getenv("FOLIO_ORIGIN"); origin != "" {
+			c.Origins = []string{origin}
+			c.Secure = strings.HasPrefix(origin, "https://")
+		}
+		if c.Postgres.PasswordFile == "" || c.Postgres.Password != "" || c.TOS.Bucket != "" {
+			return c, errors.New("invalid self-host storage")
+		}
+		password, err := os.ReadFile(c.Postgres.PasswordFile)
+		if err != nil || strings.TrimSpace(string(password)) == "" {
+			return c, errors.New("missing database credential")
+		}
+		c.Postgres.Password = strings.TrimSpace(string(password))
+	} else if c.Postgres.PasswordFile != "" {
+		return c, errors.New("unsupported password file")
+	}
 	for _, v := range c.Origins {
 		u, err := url.Parse(v)
-		if err != nil || u.Host == "" || u.Path != "" || u.User != nil || (u.Scheme != "https" && (c.Secure || (u.Hostname() != "localhost" && u.Hostname() != "127.0.0.1"))) {
+		if err != nil || u.Hostname() == "" || u.Path != "" || u.User != nil || u.RawQuery != "" || u.ForceQuery || strings.ContainsAny(v, "#*") ||
+			(u.Scheme != "https" && (u.Scheme != "http" || c.Secure || (u.Hostname() != "localhost" && u.Hostname() != "127.0.0.1"))) || (container && (u.Scheme == "https") != c.Secure) {
 			return c, errors.New("invalid service origin")
 		}
 	}
-	if h, _, e := net.SplitHostPort(c.Listen); e != nil || (h != "127.0.0.1" && h != "::1") {
+	if h, _, e := net.SplitHostPort(c.Listen); e != nil || (h != "127.0.0.1" && h != "::1" && !(container && h == "0.0.0.0")) {
 		return c, errors.New("bind Folio only on loopback")
 	}
 	c.Work, _ = filepath.Abs(c.Work)
@@ -87,7 +114,7 @@ func Load(file string) (Config, error) {
 }
 func validSchema(s string) bool {
 	switch s {
-	case "folio_dev", "folio_ci", "folio_test", "folio_prod":
+	case "folio_selfhost", "folio_dev", "folio_ci", "folio_test", "folio_prod":
 		return true
 	}
 	return false

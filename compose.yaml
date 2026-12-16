@@ -1,0 +1,63 @@
+x-app: &app
+  image: ${COMPOSE_PROJECT_NAME:-folio}-app:local
+  pull_policy: never
+  user: "10001:10001"
+  environment:
+    FOLIO_ORIGIN: ${FOLIO_ORIGIN:-}
+    FOLIO_SOURCE_URL: ${FOLIO_SOURCE_URL:-}
+    GOMAXPROCS: "1"
+  volumes:
+    - ${FOLIO_STORAGE:-library}:/var/lib/folio
+    - db-auth:/run/folio-db:ro
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  db:
+    image: postgres:17-alpine
+    entrypoint: ["/bin/sh", "/opt/db-start.sh"]
+    environment:
+      POSTGRES_DB: folio
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - db-auth:/run/folio-db
+      - ./docker/db-start.sh:/opt/db-start.sh:ro
+      - ./docker/01-folio.sql:/docker-entrypoint-initdb.d/01-folio.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U folio_app -d folio"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    restart: unless-stopped
+  migrate:
+    <<: *app
+    build: .
+    command: ["migrate", "-config", "/opt/folio/folio.yaml"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:${FOLIO_PORT:-18674}:18674"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:18674/folio/api/v1/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    restart: unless-stopped
+  worker:
+    <<: *app
+    command: ["worker", "-config", "/opt/folio/folio.yaml"]
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  db-auth:
+  library:

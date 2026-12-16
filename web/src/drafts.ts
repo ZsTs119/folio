@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { create } from 'zustand'
 import { api, currentSession, notify, recall, save, human } from './model'
 import type { Rules } from './Rules'
@@ -85,7 +86,7 @@ function store(rows: Draft[]) {
   const uid = state().owner
   if (!uid) return
   change({ rows })
-  if (!save(key(uid), rows, serializeDrafts)) change({ problem: '本机存储空间不足，离开页面前请完成上传。' })
+  if (!save(key(uid), rows, serializeDrafts)) change({ problem: tr('本机存储空间不足，离开页面前请完成上传。') })
 }
 export function openDrafts(uid: string) {
   if (uid === state().owner) return
@@ -165,12 +166,12 @@ export async function fileDigest(file: File, signal: AbortSignal, progress?: (n:
   return hash.digest('hex')
 }
 export function addFiles(files: File[], folder: string, max: number, pending = false) {
-  if (!files.length) return notify('没有可上传的文件')
+  if (!files.length) return notify(tr('没有可上传的文件'))
   const batchKey = newKey()
   const rows = files.map((file, i): Draft => {
     const path = (file as File & { folioPath?: string }).folioPath || file.webkitRelativePath || ''
     const relative = path.split('/').slice(0, -1).join('/')
-    const error = !file.size ? '空文件不能上传' : file.size > max ? '文件超过 ' + human(max) : undefined
+    const error = !file.size ? tr('空文件不能上传') : file.size > max ? tr('文件超过') + ' ' + human(max) : undefined
     return {
       input: {
         batchKey,
@@ -268,7 +269,7 @@ export async function checkFiles() {
       }
     }
   } catch {
-    if (!ctrl.signal.aborted) change({ problem: '读取文件失败，请重新选择或重试。', paused: true })
+    if (!ctrl.signal.aborted) change({ problem: tr('读取文件失败，请重新选择或重试。'), paused: true })
   } finally {
     if (controller === ctrl) change({ checking: false })
   }
@@ -308,9 +309,9 @@ export async function reattach(batchKey: string, files: File[]) {
       }))
       matched++
     }
-    notify('已匹配 ' + matched + ' 项' + (matched < files.length ? '，其余文件不匹配' : ''))
+    notify(tr('已匹配') + ' ' + matched + ' ' + tr('项') + (matched < files.length ? tr('，其余文件不匹配') : ''))
   } catch {
-    if (!ctrl.signal.aborted) notify('文件无法读取，请重新选择')
+    if (!ctrl.signal.aborted) notify(tr('文件无法读取，请重新选择'))
   } finally {
     if (controller === ctrl) change({ checking: false })
   }
@@ -331,7 +332,7 @@ export function appliedTags(d: Draft, rules: Rules, tags: Tag[], directory: stri
       (t) =>
         t.name !== '原片' &&
         (name.includes(t.name.toLocaleLowerCase()) ||
-          t.name === d.orientation ||
+          (!!d.orientation && (t.name === d.orientation || t.name.toLowerCase() === (d.orientation === '横版' ? 'landscape' : 'portrait'))) ||
           t.name.toUpperCase() === format ||
           (dimensions.includes(t.name) && !rules.suggest.includes(t.id))),
     )

@@ -1,5 +1,5 @@
 DO $$ BEGIN
- IF current_schema() NOT IN ('folio_test','folio_dev','folio_prod','folio_ci') OR current_schema() IS NULL THEN RAISE EXCEPTION 'Missing Folio schema'; END IF;
+ IF current_schema() NOT IN ('folio_test','folio_dev','folio_prod','folio_ci','folio_selfhost') OR current_schema() IS NULL THEN RAISE EXCEPTION 'Missing Folio schema'; END IF;
 END $$;
 
 ALTER TABLE folio_folders

@@ -1,3 +1,4 @@
+import { tr, quantity } from './i18n/locale'
 import { useState } from 'react'
 import * as Context from '@radix-ui/react-context-menu'
 import {
@@ -26,7 +27,7 @@ function matchTags(tags: Tag[], query: string) {
 function EmptyTags({ query }: { query: string }) {
   return (
     <p role="status" className="list-empty muted">
-      {query.trim() ? '没有找到匹配的标签' : '暂无标签'}
+      {query.trim() ? tr('没有找到匹配的标签') : tr('暂无标签')}
     </p>
   )
 }
@@ -60,17 +61,17 @@ export function TagSidebar() {
           <Context.Content className="menu surface" collisionPadding={8}>
             <Context.Item className="choice" onSelect={() => s.pinTag(t.id)}>
               <Star size={16} />
-              {s.stars.includes(t.id) ? '移出常用' : '添加到常用'}
+              {s.stars.includes(t.id) ? tr('移出常用') : tr('添加到常用')}
             </Context.Item>
             {s.admin && (
               <>
                 <Context.Item className="choice" onSelect={() => s.ask({ type: 'editTag', tag: t })}>
                   <Pencil size={16} />
-                  编辑标签
+                  {tr('编辑标签')}
                 </Context.Item>
                 <Context.Item className="choice red" onSelect={() => s.ask({ type: 'removeTag', tag: t })}>
                   <Trash2 size={16} />
-                  删除标签
+                  {tr('删除标签')}
                 </Context.Item>
               </>
             )}
@@ -81,9 +82,9 @@ export function TagSidebar() {
   }
   const findTags = (ids: string[]) => ids.flatMap((id) => s.tree.tags.filter((t) => t.id === id))
   const groups = [
-    { id: 'pinned', name: '常用', tags: findTags(s.stars) },
-    { id: 'recent', name: '最近使用', tags: findTags(s.recentTags) },
-    ...[...s.tree.groups, { id: '', name: '未分组' }].map((g) => ({
+    { id: 'pinned', name: tr('常用'), tags: findTags(s.stars) },
+    { id: 'recent', name: tr('最近使用'), tags: findTags(s.recentTags) },
+    ...[...s.tree.groups, { id: '', name: tr('未分组') }].map((g) => ({
       id: g.id,
       name: g.name,
       tags: s.tree.tags.filter((t) => t.group === g.id),
@@ -93,19 +94,19 @@ export function TagSidebar() {
     <div className="tag-section">
       <div className="nav-heading">
         <button className="grow" aria-expanded={!closed.includes('all')} onClick={() => toggle('all')}>
-          标签{closed.includes('all') && <ChevronRight size={16} />}
+          {tr('标签')}{closed.includes('all') && <ChevronRight size={16} />}
         </button>
         {s.admin && !!s.tree.tags.length && (
-          <Icon title="批量维护标签" onClick={() => s.ask({ type: 'groupTags' })}>
+          <Icon title={tr('批量维护标签')} onClick={() => s.ask({ type: 'groupTags' })}>
             <Pencil size={15} />
           </Icon>
         )}
         {s.admin && (
-          <Icon title="新建标签分组" onClick={() => s.ask({ type: 'group' })}>
+          <Icon title={tr('新建标签分组')} onClick={() => s.ask({ type: 'group' })}>
             <FolderPlus size={17} />
           </Icon>
         )}
-        <Icon title="新建标签" onClick={() => s.ask({ type: 'newTag' })}>
+        <Icon title={tr('新建标签')} onClick={() => s.ask({ type: 'newTag' })}>
           <Plus size={18} />
         </Icon>
       </div>
@@ -113,7 +114,7 @@ export function TagSidebar() {
         <>
           <label className="inner-search">
             <Search size={17} />
-            <input placeholder="查找标签" value={q} onChange={(e) => find(e.target.value)} />
+            <input placeholder={tr('查找标签')} value={q} onChange={(e) => find(e.target.value)} />
           </label>
           {q.trim() ? (
             matches.length ? (
@@ -138,7 +139,7 @@ export function TagSidebar() {
                     </button>
                     {real && s.admin && (
                       <Icon
-                        title={'编辑分组 ' + g.name}
+                        title={tr('编辑分组') + ' ' + g.name}
                         onClick={() => s.ask({ type: 'group', group: real })}
                       >
                         <Pencil size={14} />
@@ -166,7 +167,7 @@ export function GroupTags({ close }: { close: () => void }) {
   async function submit() {
     if (busy) return
     if (!selected.length) {
-      report('请先选择标签')
+      report(tr('请先选择标签'))
       return
     }
     working(true)
@@ -177,7 +178,7 @@ export function GroupTags({ close }: { close: () => void }) {
         revisions: Object.fromEntries(selected.map((t) => [t.id, t.revision])),
       })
       refresh()
-      notify('已移动 ' + selected.length + ' 个标签')
+      notify(tr('已移动') + ' ' + selected.length + ' ' + tr('个标签'))
       close()
     } catch (e) {
       report((e as Error).message)
@@ -187,24 +188,24 @@ export function GroupTags({ close }: { close: () => void }) {
   }
   return (
     <Prompt
-      title="批量维护标签"
+      title={tr('批量维护标签')}
       scrollBody
-      detail="按勾选顺序移到目标分组末尾。保留素材标签关联。"
+      detail={tr('按勾选顺序移到目标分组末尾。保留素材标签关联。')}
       close={close}
       submit={submit}
-      action={'移动 ' + selected.length + ' 个标签'}
+      action={tr('移动') + ' ' + selected.length + ' ' + tr('个标签')}
     >
       <Choice
-        label="目标分组"
+        label={tr('目标分组')}
         value={group}
         set={to}
-        options={{ '': '未分组', ...Object.fromEntries(s.tree.groups.map((g) => [g.id, g.name])) }}
+        options={{ '': tr('未分组'), ...Object.fromEntries(s.tree.groups.map((g) => [g.id, g.name])) }}
       />
       <label className="inner-search">
         <Search size={16} />
         <input
-          placeholder="查找标签"
-          aria-label="查找标签"
+          placeholder={tr('查找标签')}
+          aria-label={tr('查找标签')}
           value={q}
           onChange={(e) => find(e.target.value)}
           onKeyDown={(e) => {
@@ -254,12 +255,12 @@ export function GroupDialog({ group: g }: { group?: Group }) {
   }
   return (
     <Prompt
-      title={deleting ? '删除这个分组？' : g ? '编辑标签分组' : '新建标签分组'}
-      detail={deleting ? '保留组内标签，移到未分组。' : undefined}
+      title={deleting ? tr('删除这个分组？') : g ? tr('编辑标签分组') : tr('新建标签分组')}
+      detail={deleting ? tr('保留组内标签，移到未分组。') : undefined}
       close={close}
       submit={() => run(submit())}
       danger={deleting}
-      action={deleting ? '删除' : '保存'}
+      action={deleting ? tr('删除') : tr('保存')}
     >
       {!deleting && (
         <>
@@ -270,11 +271,11 @@ export function GroupDialog({ group: g }: { group?: Group }) {
             data-initial-focus
             maxLength={32}
             value={name}
-            placeholder="分组名称"
+            placeholder={tr('分组名称')}
             onChange={(e) => write(e.target.value)}
           />
           <label className="row">
-            排序
+            {tr('排序')}
             <input
               type="number"
               className="field grow"
@@ -284,7 +285,7 @@ export function GroupDialog({ group: g }: { group?: Group }) {
           </label>
           {g && (
             <button className="red" type="button" onClick={() => remove(true)}>
-              删除分组
+              {tr('删除分组')}
             </button>
           )}
         </>
@@ -321,7 +322,7 @@ export function TagPicker({
       change?.([...new Set([...chosen.filter((k) => !remove.includes(k)), ...add])])
       s.rememberTags(add)
       close()
-      if (items) notify('已更新 ' + items.length + ' 项的标签')
+      if (items) notify(tr('已更新') + ' ' + items.length + ' ' + tr('项的标签'))
     } catch (e) {
       report((e as Error).message)
     } finally {
@@ -329,10 +330,10 @@ export function TagPicker({
     }
   }
   return (
-    <Modal title="选择标签" className="tag-picker prompt" close={close}>
+    <Modal title={tr('选择标签')} className="tag-picker prompt" close={close}>
       <header className="row">
-        <h2 className="grow">{items ? '编辑标签 · ' + items.length + ' 项' : '选择标签'}</h2>
-        <Icon title="关闭" onClick={close}>
+        <h2 className="grow">{items ? tr('编辑标签 ·') + ' ' + quantity(items.length, '项') : tr('选择标签')}</h2>
+        <Icon title={tr('关闭')} onClick={close}>
           <X size={19} />
         </Icon>
       </header>
@@ -341,8 +342,8 @@ export function TagPicker({
         <input
           autoFocus
           data-initial-focus
-          placeholder="查找标签"
-          aria-label="查找标签"
+          placeholder={tr('查找标签')}
+          aria-label={tr('查找标签')}
           value={q}
           onChange={(e) => find(e.target.value)}
         />
@@ -356,7 +357,7 @@ export function TagPicker({
         }
       >
         {!matching.length && <EmptyTags query={q} />}
-        {[...s.tree.groups, { name: '未分组', id: '' }].map((group) => {
+        {[...s.tree.groups, { name: tr('未分组'), id: '' }].map((group) => {
           const tags = matching.filter((t) => t.group === group.id)
           return tags.length ? (
             <section key={group.id}>
@@ -391,15 +392,15 @@ export function TagPicker({
         {items && (
           <button className="blue" onClick={() => s.ask({ type: 'newTag', items })}>
             <Plus size={16} />
-            新建标签
+            {tr('新建标签')}
           </button>
         )}
         <span className="grow" />
         <button className="pill" onClick={close}>
-          取消
+          {tr('取消')}
         </button>
         <button className="pill primary" disabled={busy} onClick={() => run(submit())}>
-          完成
+          {tr('完成')}
         </button>
       </footer>
     </Modal>
@@ -422,7 +423,7 @@ export function TagTokens({
         const t = s.tree.tags.find((v) => v.id === id)
         return (
           <button type="button" key={id} className="token" onClick={() => set(value.filter((k) => k !== id))}>
-            {t ? <TagName tag={t} /> : '标签已失效'}
+            {t ? <TagName tag={t} /> : tr('标签已失效')}
             <X size={13} />
           </button>
         )

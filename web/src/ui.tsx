@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import {
   useId,
   useRef,
@@ -67,7 +68,7 @@ export function Prompt({
   children,
   close,
   submit,
-  action = '确认',
+  action = tr('确认'),
   danger = false,
   scrollBody = false,
 }: {
@@ -98,7 +99,7 @@ export function Prompt({
         {scrollBody ? <div className="picker-fields">{body}</div> : body}
         <footer>
           <button type="button" className="pill" onClick={close}>
-            取消
+            {tr('取消')}
           </button>
           <button className={'pill primary ' + (danger ? 'warn' : '')}>{action}</button>
         </footer>
@@ -228,7 +229,7 @@ export function Toast() {
               {notice.label}
             </button>
           )}
-          <Icon title="关闭" onClick={() => useNotice.setState({ notice: null })}>
+          <Icon title={tr('关闭')} onClick={() => useNotice.setState({ notice: null })}>
             <X size={15} />
           </Icon>
         </motion.div>

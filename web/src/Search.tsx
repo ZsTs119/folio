@@ -1,3 +1,4 @@
+import { tr, quantity } from './i18n/locale'
 import { useRef } from 'react'
 import { ArrowDown, ArrowUp, CornerDownLeft, Search, X } from 'lucide-react'
 import { useLib } from './Workspace'
@@ -24,10 +25,10 @@ export function SearchBox() {
     input.current?.focus({ preventScroll: true })
   }
   const extra = f.tags.slice(inline).map((id) => ({
-    text: '移除 ' + (s.tree.tags.find((t) => t.id === id)?.name || '标签'),
+    text: tr('移除') + ' ' + (s.tree.tags.find((t) => t.id === id)?.name || tr('标签')),
     do: () => removeTerm(id),
   }))
-  if (foldText) extra.push({ text: '移除文字 ' + f.q, do: () => removeTerm() })
+  if (foldText) extra.push({ text: tr('移除文字') + ' ' + f.q, do: () => removeTerm() })
   function commit(tag?: string) {
     if (tag) {
       s.toggleTag(tag)
@@ -45,7 +46,7 @@ export function SearchBox() {
         const t = s.tree.tags.find((a) => a.id === id)
         return (
           t && (
-            <button key={id} aria-label={'移除 ' + t.name} className="token" onClick={() => removeTerm(id)}>
+            <button key={id} aria-label={tr('移除') + ' ' + t.name} className="token" onClick={() => removeTerm(id)}>
               <TagName tag={t} />
               <X size={14} />
             </button>
@@ -54,13 +55,13 @@ export function SearchBox() {
       })}
       {extra.length > 0 && (
         <Dropdown
-          label={compact || foldText ? '搜索条件' : '更多搜索标签'}
+          label={compact || foldText ? tr('搜索条件') : tr('更多搜索标签')}
           trigger={compact ? <span className="term-count">{extra.length}</span> : '+' + extra.length}
-          options={compact ? [...extra, { text: '清除搜索', line: true, do: clear }] : extra}
+          options={compact ? [...extra, { text: tr('清除搜索'), line: true, do: clear }] : extra}
         />
       )}
       {!!f.q && !s.trash && !foldText && (
-        <button className="token text-search" aria-label={'移除文字 ' + f.q} onClick={() => removeTerm()}>
+        <button className="token text-search" aria-label={tr('移除文字') + ' ' + f.q} onClick={() => removeTerm()}>
           <span className="ellipsis">{f.q}</span>
           <X size={13} />
         </button>
@@ -68,7 +69,7 @@ export function SearchBox() {
       <input
         id="find"
         ref={input}
-        aria-label="搜索素材"
+        aria-label={tr('搜索素材')}
         role="combobox"
         autoComplete="off"
         aria-expanded={open}
@@ -77,16 +78,16 @@ export function SearchBox() {
         aria-activedescendant={open && suggestion ? 'match-' + suggestion.id : undefined}
         placeholder={
           s.trash
-            ? '搜索回收站'
+            ? tr('搜索回收站')
             : compact
               ? extra.length && s.width < 360 && !s.searchOpen
-                ? '搜索 · ' + extra.length
-                : '搜索'
+                ? tr('搜索 ·') + ' ' + extra.length
+                : tr('搜索')
               : f.tags.length || f.q
                 ? ''
                 : s.collection && !f.global
-                  ? '搜索选集'
-                  : '搜索素材'
+                  ? tr('搜索选集')
+                  : tr('搜索素材')
         }
         value={q}
         onFocus={() => {
@@ -134,20 +135,20 @@ export function SearchBox() {
         }}
       />
       {(q || s.filtered) && !(compact && extra.length) && (
-        <Icon title="清除搜索" onClick={clear}>
+        <Icon title={tr('清除搜索')} onClick={clear}>
           <X size={16} />
         </Icon>
       )}
       {compact && (
         <button
           className="close-search"
-          aria-label="收起搜索栏"
+          aria-label={tr('收起搜索栏')}
           onClick={(e) => {
             s.searching(false)
             e.currentTarget.blur()
           }}
         >
-          收起
+          {tr('收起')}
         </button>
       )}
       {open && <Suggestions commit={commit} />}
@@ -159,7 +160,7 @@ function Suggestions({ commit }: { commit: (tag?: string) => void }) {
   const { q, suggestion } = s
   return (
     <div className="menu surface search-suggest" onMouseDown={(e) => e.preventDefault()}>
-      {!!s.matches.length && <small className="muted">标签</small>}
+      {!!s.matches.length && <small className="muted">{tr('标签')}</small>}
       <div id="suggestions" role="listbox" className="match-scroll">
         {s.matches.map((t) => (
           <button
@@ -183,7 +184,7 @@ function Suggestions({ commit }: { commit: (tag?: string) => void }) {
       </div>
       <button className="choice text-option" tabIndex={-1} onClick={() => commit()}>
         <Search size={19} />
-        <span className="ellipsis">按文字搜索“{q}”</span>
+        <span className="ellipsis">{tr('按文字搜索“')}{q}”</span>
         <kbd>{suggestion ? '⇧ + ' : ''}↵</kbd>
       </button>
       <footer className="muted">
@@ -191,8 +192,8 @@ function Suggestions({ commit }: { commit: (tag?: string) => void }) {
           <ArrowUp size={13} />
           <ArrowDown size={13} />
         </kbd>
-        选择 <kbd>↵</kbd>
-        {suggestion ? '添加标签' : '搜索'} <kbd>Esc</kbd>收起
+        {tr('选择')} <kbd>↵</kbd>
+        {suggestion ? tr('添加标签') : tr('搜索')} <kbd>Esc</kbd>{tr('收起')}
       </footer>
     </div>
   )
@@ -202,16 +203,16 @@ export function ScopeSwitch() {
   const s = useLib()
   return (
     <Segment
-      label="搜索范围"
+      label={tr('搜索范围')}
       options={{
         local: s.collection
-          ? '当前选集'
+          ? tr('当前选集')
           : s.folder
-            ? '当前文件夹'
-            : s.title === '搜索结果'
-              ? '当前位置'
+            ? tr('当前文件夹')
+            : s.filtered
+              ? tr('当前位置')
               : s.title,
-        global: '全部素材',
+        global: tr('全部素材'),
       }}
       value={s.filter.global ? 'global' : 'local'}
       set={(v) => s.changeScope(v === 'global')}
@@ -232,8 +233,8 @@ function Results() {
     <div className="results-bar row">
       {!s.filtered && s.folder && (
         <Segment
-          label="目录视图"
-          options={{ layer: '本层', tree: '含子文件夹' }}
+          label={tr('目录视图')}
+          options={{ layer: tr('本层'), tree: tr('含子文件夹') }}
           value={f.deep ? 'tree' : 'layer'}
           set={(v) => s.goto({ ...f, deep: v === 'tree' })}
         />
@@ -241,8 +242,8 @@ function Results() {
       {s.filtered && s.local && <ScopeSwitch />}
       {f.tags.length > 1 && (
         <Choice
-          label="标签匹配"
-          options={{ all: '全部满足', any: '满足任意' }}
+          label={tr('标签匹配')}
+          options={{ all: tr('全部满足'), any: tr('满足任意') }}
           value={f.any ? 'any' : 'all'}
           set={(v) => s.goto({ ...f, any: v === 'any' })}
         />
@@ -250,11 +251,11 @@ function Results() {
       <span className="grow" />
       {s.filtered ? (
         <button className="blue" onClick={s.clearSearch}>
-          清除筛选
+          {tr('清除筛选')}
         </button>
       ) : s.folder && !f.deep ? (
         <span className="muted">
-          {s.children.length} 个文件夹{s.total ? ' · ' + s.total + ' 份素材' : ''}
+          {quantity(s.children.length, '个文件夹')}{s.total ? ' · ' + quantity(s.total, '份素材') : ''}
         </span>
       ) : null}
     </div>

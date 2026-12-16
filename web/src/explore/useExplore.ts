@@ -1,3 +1,4 @@
+import { tr } from '../i18n/locale'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, client, notify, RequestError, type User } from '../model'
 import {
@@ -45,7 +46,7 @@ export function useExplore(user: User, ready: boolean, blocked: boolean) {
             (ev.action === 'visit' || ev.action === 'finish') &&
             !(err instanceof RequestError && err.code === 401)
           )
-            notify('引导进度暂未同步，请检查网络连接')
+            notify(tr('引导进度暂未同步，请检查网络连接'))
           return false
         })
       queue.current = op.then(() => {})
@@ -116,7 +117,7 @@ export function useExplore(user: User, ready: boolean, blocked: boolean) {
       void postEvent({ action: 'finish' })
     }
     show(0)
-    if (!completed) notify('可从账号菜单的「探索 Folio」继续查看')
+    if (!completed) notify(tr('可从账号菜单的「探索 Folio」继续查看'))
   }
   const acknowledge = useCallback(
     async (tip: Hint, used = false) => {

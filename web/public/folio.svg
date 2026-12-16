@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x2=".4" y2="1"><stop stop-color="#d4eaf1"/><stop offset=".55" stop-color="#38768d"/><stop offset="1" stop-color="#183249"/></linearGradient></defs><circle fill="url(#g)" cx="32" cy="32" r="31"/><g stroke="#fff" fill="none" stroke-linejoin="round" stroke-width="3"><rect x="21" y="18" width="20" height="28" rx="4" transform="rotate(20 21 18)"/><path d="M29 20l1-4q1-4 5-3l14 5q4 1 3 5l-7 19q-1 4-5 3l-4-2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Folio">
+<title>Folio</title>
+<style>@media (prefers-color-scheme:dark){#print{fill:#fff}}</style>
+<path fill="#00C9C5" d="M5.95 23.8 1.1 7.05Q.51 4.88 2.7 4.25L17.6 .35Q19.77-.2 20.4 1.93L21.1 4.2 12.77 3.03C10.42 2.7 8.77 4.08 8.45 6.26Z"/>
+<path id="print" fill="#003E9F" fill-rule="evenodd" d="M13.25 5.02 29.04 7.23Q31.44 7.58 31.04 10.02L27.93 29.62Q27.54 32.02 25.11 31.68L9.18 29.4Q6.81 29.06 7.19 26.67L10.39 7.1Q10.79 4.67 13.25 5.02ZM18.3 14.12a3.32 3.32 0 1 0 6.64 0a3.32 3.32 0 1 0-6.64 0ZM9.79 26.68Q9.96 25.63 10.36 25.18C14.13 20.86 20.53 19.06 27.03 20.41L25.7 28.55Q25.59 29.3 24.8 29.18L10.45 27.16Q9.75 27.06 9.79 26.68Z"/>
+</svg>

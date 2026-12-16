@@ -1,6 +1,7 @@
+import { tr } from './i18n/locale'
 import { recall, scene, wall, type Scene, type User } from './model'
 
-export const scenes: Record<Scene, string> = { morning: '清晨', day: '白天', evening: '傍晚', night: '夜晚' }
+export const scenes: Record<Scene, string> = { get morning() { return tr('清晨') }, get day() { return tr('白天') }, get evening() { return tr('傍晚') }, get night() { return tr('夜晚') } }
 export const sceneKeys = Object.keys(scenes) as Scene[]
 export type WallpaperMode = 'static' | 'reduced' | 'save' | 'lite' | 'hd'
 

@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { notify } from './model'
 export type LinkKind = 'asset' | 'folder' | 'collection'
 export function route(hash: string) {
@@ -22,11 +23,11 @@ export function internalLink(kind: LinkKind, id: string, time?: number) {
 export async function copyText(text: string, what: string) {
   try {
     await navigator.clipboard.writeText(text)
-    notify(what + '已复制')
+    notify(what + tr('已复制'))
   } catch {
     window.dispatchEvent(new CustomEvent('folio:copy', { detail: { what, text } }))
   }
 }
 export function share(kind: LinkKind, id: string, time?: number) {
-  return copyText(internalLink(kind, id, time), '站内链接')
+  return copyText(internalLink(kind, id, time), tr('站内链接'))
 }

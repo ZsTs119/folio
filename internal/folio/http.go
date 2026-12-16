@@ -54,6 +54,8 @@ type problem struct {
 func (p problem) Error() string { return p.msg }
 func bad(s string) error        { return problem{400, s} }
 
+var invalidCurrentPassword = problem{400, "当前密码不正确"}
+var changeRequired = problem{403, "请先修改初始密码"}
 var stale = problem{409, "内容已变更，请核对最新信息后重试"}
 var denied = problem{403, "当前账号没有此操作权限"}
 var expired = problem{401, "请重新登录"}
@@ -70,6 +72,35 @@ func ok(w http.ResponseWriter, x any) error {
 		x = M{"ok": true}
 	}
 	return json.NewEncoder(w).Encode(x)
+}
+
+// Keep the original message for older clients. Callers branch on reason, not display text.
+func reason(p problem) string {
+	switch p {
+	case invalidCurrentPassword:
+		return "invalid_current_password"
+	case stale:
+		return "stale"
+	case changeRequired:
+		return "password_change_required"
+	}
+	switch p.code {
+	case 400:
+		return "invalid_input"
+	case 401:
+		return "unauthenticated"
+	case 403:
+		return "forbidden"
+	case 404:
+		return "not_found"
+	case 409:
+		return "conflict"
+	case 429:
+		return "rate_limit"
+	case 503:
+		return "unavailable"
+	}
+	return "request_failed"
 }
 func reply(w http.ResponseWriter, e error) {
 	if e == nil || errors.Is(e, context.Canceled) {
@@ -95,7 +126,7 @@ func reply(w http.ResponseWriter, e error) {
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(p.code)
-	_ = json.NewEncoder(w).Encode(M{"error": p.msg})
+	_ = json.NewEncoder(w).Encode(M{"error": p.msg, "code": reason(p)})
 }
 func read(r *http.Request, dst any) error {
 	dec := json.NewDecoder(io.LimitReader(r.Body, 1<<20))
@@ -143,7 +174,7 @@ func (s *Server) route(fn endpoint, level int) http.HandlerFunc {
 			}
 			u = v
 			if u.MustChange && r.URL.Path != Base+"/me/password" && r.URL.Path != Base+"/logout" && (r.URL.Path != Base+"/me" || r.Method != "GET") {
-				reply(w, problem{403, "请先修改初始密码"})
+				reply(w, changeRequired)
 				return
 			}
 			if level >= 2 && u.Role != "admin" {

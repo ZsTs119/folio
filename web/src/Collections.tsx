@@ -1,3 +1,4 @@
+import { tr, quantity } from './i18n/locale'
 import { useState } from 'react'
 import {
   ChevronRight,
@@ -52,7 +53,7 @@ export async function changeItems(
   try {
     const epoch = currentSession()
     for (const part of batches(rows)) {
-      if (epoch !== currentSession()) throw new DOMException('请求已取消', 'AbortError')
+      if (epoch !== currentSession()) throw new DOMException(tr('请求已取消'), 'AbortError')
       const result = await submitRows<{ revision: number; count: number }>(
         '/collections/' + c.id + '/items',
         part,
@@ -68,16 +69,16 @@ export async function changeItems(
     }
     notify(
       action === 'move'
-        ? '选集顺序已更新'
+        ? tr('选集顺序已更新')
         : action === 'add'
-          ? '已加入 ' + total + ' 项' + (total < rows.length ? '，已跳过重复项' : '')
-          : '已移出 ' + total + ' 个引用，原素材保留',
+          ? tr('已加入') + ' ' + quantity(total, '项') + (total < rows.length ? tr('，已跳过重复项') : '')
+          : tr('已移出') + ' ' + total + ' ' + tr('个引用，原素材保留'),
     )
   } catch (e) {
     if (completed) {
       remaining?.(rows, completed)
       throw Error(
-        '已处理 ' + completed + ' 项，剩余 ' + (rows.length - completed) + ' 项。' + (e as Error).message,
+        tr('已处理') + ' ' + completed + ' ' + tr('项，剩余') + ' ' + (rows.length - completed) + ' ' + tr('项。') + (e as Error).message,
       )
     }
     throw e
@@ -106,16 +107,16 @@ export function CollectionNav() {
     <section className="collection-nav">
       <div className="nav-heading">
         <button className="grow" aria-expanded={open('all')} onClick={() => toggle('all')}>
-          选集{!open('all') && <ChevronRight size={15} />}
+          {tr('选集')}{!open('all') && <ChevronRight size={15} />}
         </button>
-        <Icon title="新建选集" onClick={() => s.ask({ type: 'collection' })}>
+        <Icon title={tr('新建选集')} onClick={() => s.ask({ type: 'collection' })}>
           <Plus size={18} />
         </Icon>
       </div>
       {open('all') &&
         [false, true].map((team) => {
           const list = (s.tree.collections || []).filter((c) => c.team === team)
-          const title = team ? '团队选集' : '我的选集'
+          const title = team ? tr('团队选集') : tr('我的选集')
           return (
             <section key={title}>
               <button
@@ -147,20 +148,20 @@ export function CollectionNav() {
                     <Context.Portal>
                       <Context.Content className="menu surface" collisionPadding={8}>
                         <Context.Item className="choice" onSelect={() => run(share('collection', c.id))}>
-                          复制站内链接
+                          {tr('复制站内链接')}
                         </Context.Item>
                         <Context.Item
                           className="choice"
                           onSelect={() => s.ask({ type: 'download', target: { collection: c.id } })}
                         >
-                          下载全部
+                          {tr('下载全部')}
                         </Context.Item>
                         {c.edit && (
                           <Context.Item
                             className="choice"
                             onSelect={() => s.ask({ type: 'collection', collection: c })}
                           >
-                            编辑选集
+                            {tr('编辑选集')}
                           </Context.Item>
                         )}
                         {c.manage && (
@@ -168,7 +169,7 @@ export function CollectionNav() {
                             className="choice red"
                             onSelect={() => s.ask({ type: 'deleteCollection', collection: c })}
                           >
-                            删除选集
+                            {tr('删除选集')}
                           </Context.Item>
                         )}
                       </Context.Content>
@@ -203,23 +204,23 @@ export function CollectionDetails({ collection: c }: { collection: Collection })
       <div className="row">
         <h1 className="grow">{c.name}</h1>
         {c.edit && (
-          <Icon title="编辑选集" onClick={edit}>
+          <Icon title={tr('编辑选集')} onClick={edit}>
             <Pencil size={17} />
           </Icon>
         )}
       </div>
       <p className="muted">
-        {c.team ? '团队选集' : '我的选集'}　›　{c.total} 项
+        {c.team ? tr('团队选集') : tr('我的选集')}　›　{quantity(c.total, '项')}
       </p>
       <p className="description">{c.description}</p>
       {c.team && (
         <section>
           <div className="row">
-            <h3>协作成员</h3>
+            <h3>{tr('协作成员')}</h3>
             <div
               className="member-faces grow"
               role="group"
-              aria-label={'协作成员，共 ' + people.length + ' 人'}
+              aria-label={tr('协作成员，共') + ' ' + people.length + ' ' + tr('人')}
             >
               {people.map((p) => (
                 <span key={p.id} data-tip={p.name}>
@@ -228,33 +229,33 @@ export function CollectionDetails({ collection: c }: { collection: Collection })
               ))}
             </div>
             {c.manage && (
-              <Icon title="管理协作成员" onClick={edit}>
+              <Icon title={tr('管理协作成员')} onClick={edit}>
                 <Plus size={20} />
               </Icon>
             )}
           </div>
           <div className="row">
-            <h3 className="grow">成员权限</h3>
+            <h3 className="grow">{tr('成员权限')}</h3>
             {c.manage ? (
               <Segment
-                label="成员权限"
+                label={tr('成员权限')}
                 value={c.editable ? 'edit' : 'read'}
-                options={{ read: '仅查看', edit: '共同编辑' }}
+                options={{ read: tr('仅查看'), edit: tr('共同编辑') }}
                 set={(key) => run(update(c, { editable: key === 'edit' }))}
               />
             ) : (
-              <span>{c.editable ? '共同编辑' : '仅查看'}</span>
+              <span>{c.editable ? tr('共同编辑') : tr('仅查看')}</span>
             )}
           </div>
         </section>
       )}
       <button className="pill primary" onClick={() => run(share('collection', c.id))}>
         <Link size={19} />
-        复制链接
+        {tr('复制链接')}
       </button>
       <small className="muted">
         <Lock size={15} />
-        {c.team ? '仅选集成员与管理员可访问' : '仅自己可访问'}
+        {c.team ? tr('仅选集成员与管理员可访问') : tr('仅自己可访问')}
       </small>
       <button
         className="pill"
@@ -262,17 +263,17 @@ export function CollectionDetails({ collection: c }: { collection: Collection })
         onClick={() => s.ask({ type: 'download', target: { collection: c.id } })}
       >
         <Download size={19} />
-        下载全部
+        {tr('下载全部')}
       </button>
       {c.cover && c.edit && (
         <button className="blue" onClick={() => run(update(c, { cover: '' }))}>
-          恢复自动封面
+          {tr('恢复自动封面')}
         </button>
       )}
       {c.manage && (
         <button className="muted" onClick={() => s.ask({ type: 'deleteCollection', collection: c })}>
           <Trash2 size={16} />
-          删除选集
+          {tr('删除选集')}
         </button>
       )}
     </section>
@@ -287,12 +288,12 @@ export function CollectionMenu({ rows, file }: { rows: Picked[]; file: Asset }) 
     <>
       <Context.Item className="choice" onSelect={() => s.ask({ type: 'addCollection', items: rows })}>
         <Layers size={17} />
-        加入选集
+        {tr('加入选集')}
       </Context.Item>
       {one && (
         <Context.Item className="choice" onSelect={() => run(share('asset', file.id))}>
           <Link size={17} />
-          复制站内链接
+          {tr('复制站内链接')}
         </Context.Item>
       )}
       {c?.edit && (
@@ -300,9 +301,9 @@ export function CollectionMenu({ rows, file }: { rows: Picked[]; file: Asset }) 
           {one && file.variants.includes('thumb') && file.status !== 'blocked' && (
             <Context.Item
               className="choice"
-              onSelect={() => run(update(c, { cover: file.id }).then(() => notify('选集封面已更新')))}
+              onSelect={() => run(update(c, { cover: file.id }).then(() => notify(tr('选集封面已更新'))))}
             >
-              设为选集封面
+              {tr('设为选集封面')}
             </Context.Item>
           )}
           {!s.filtered && !s.filter.sort && one && (
@@ -313,7 +314,7 @@ export function CollectionMenu({ rows, file }: { rows: Picked[]; file: Asset }) 
                 onSelect={() => run(changeItems(c, 'move', rows, s.assets.at(i - 1)!.id))}
               >
                 <ArrowUp size={17} />
-                上移
+                {tr('上移')}
               </Context.Item>
               <Context.Item
                 className="choice"
@@ -321,7 +322,7 @@ export function CollectionMenu({ rows, file }: { rows: Picked[]; file: Asset }) 
                 onSelect={() => run(changeItems(c, 'move', rows, s.assets.at(i + 2)?.id))}
               >
                 <ArrowDown size={17} />
-                下移
+                {tr('下移')}
               </Context.Item>
             </>
           )}
@@ -332,7 +333,7 @@ export function CollectionMenu({ rows, file }: { rows: Picked[]; file: Asset }) 
             }
           >
             <Minus size={17} />
-            移出选集
+            {tr('移出选集')}
           </Context.Item>
         </>
       )}
@@ -396,22 +397,22 @@ export function CollectionForm({
   }
   return (
     <Prompt
-      title={created ? '继续加入选集' : c ? '编辑选集' : '新建选集'}
+      title={created ? tr('继续加入选集') : c ? tr('编辑选集') : tr('新建选集')}
       close={close}
       submit={submit}
-      action={created ? '重试剩余项' : '保存'}
+      action={created ? tr('重试剩余项') : tr('保存')}
       scrollBody
     >
       {created && (
         <p className="muted">
-          已创建「{created.name}」，剩余 {items?.length} 项待加入。
+          {tr('已创建「')}{created.name}{tr('」，剩余')} {items?.length} {tr('项待加入。')}
         </p>
       )}
       {!c && !created && (
         <Segment
-          label="选集归属"
+          label={tr('选集归属')}
           value={team ? 'team' : 'mine'}
-          options={{ mine: '我的选集', team: '团队选集' }}
+          options={{ mine: tr('我的选集'), team: tr('团队选集') }}
           set={(k) => shareTeam(k === 'team')}
         />
       )}
@@ -420,8 +421,8 @@ export function CollectionForm({
         data-initial-focus
         disabled={!manage || !!created}
         className="field"
-        placeholder="选集名称"
-        aria-label="选集名称"
+        placeholder={tr('选集名称')}
+        aria-label={tr('选集名称')}
         required
         maxLength={80}
         value={name}
@@ -430,25 +431,25 @@ export function CollectionForm({
       <textarea
         className="field"
         rows={3}
-        placeholder="添加说明"
-        aria-label="选集说明"
+        placeholder={tr('添加说明')}
+        aria-label={tr('选集说明')}
         value={description}
         onChange={(e) => set(e.target.value)}
       />
       {team && manage && (
         <>
           <Segment
-            label="成员权限"
+            label={tr('成员权限')}
             value={editable ? 'edit' : 'read'}
-            options={{ read: '仅查看', edit: '共同编辑' }}
+            options={{ read: tr('仅查看'), edit: tr('共同编辑') }}
             set={(v) => edit(v === 'edit')}
           />
-          <section className="member-picker" aria-label="协作成员">
+          <section className="member-picker" aria-label={tr('协作成员')}>
             <label className="inner-search">
               <Search size={16} />
               <input
-                aria-label="查找协作成员"
-                placeholder="查找协作成员"
+                aria-label={tr('查找协作成员')}
+                placeholder={tr('查找协作成员')}
                 autoComplete="off"
                 value={q}
                 onKeyDown={(e) => {
@@ -456,14 +457,14 @@ export function CollectionForm({
                 }}
                 onChange={(e) => find(e.target.value)}
               />
-              {members.length > 0 && <small className="muted">已选 {members.length} 人</small>}
+              {members.length > 0 && <small className="muted">{tr('已选')} {quantity(members.length, '人')}</small>}
             </label>
             <div
               className="collaborators"
               style={{ '--people-count': Math.min(6, Math.max(2, eligible.length)) } as React.CSSProperties}
             >
               {matches.map((p) => {
-                const label = p.name + (p.disabled ? '（停用）' : '')
+                const label = p.name + (p.disabled ? tr('（停用）') : '')
                 const selected = members.includes(p.id)
                 return (
                   <button
@@ -484,7 +485,7 @@ export function CollectionForm({
               })}
               {!matches.length && (
                 <p role="status" className="list-empty muted">
-                  {eligible.length ? '没有找到匹配的成员' : '暂无其他可选成员'}
+                  {eligible.length ? tr('没有找到匹配的成员') : tr('暂无其他可选成员')}
                 </p>
               )}
             </div>
@@ -505,10 +506,10 @@ export function AddCollection({ items }: { items: Picked[] }) {
   const close = () => s.ask(null)
   const editable = (s.tree.collections || []).filter((c) => c.edit)
   return (
-    <Modal className="prompt" close={close} title="加入选集">
-      <h2>加入选集 · {items.length} 项</h2>
+    <Modal className="prompt" close={close} title={tr('加入选集')}>
+      <h2>{tr('加入选集 ·')} {quantity(items.length, '项')}</h2>
       <div className="collaborators collection-options">
-        {!editable.length && <p className="list-empty muted">暂无可加入的选集</p>}
+        {!editable.length && <p className="list-empty muted">{tr('暂无可加入的选集')}</p>}
         {editable.map((c) => (
           <button
             key={c.id}
@@ -530,18 +531,18 @@ export function AddCollection({ items }: { items: Picked[] }) {
             <span className="ellipsis" data-full={c.name}>
               {c.name}
             </span>
-            <span className="muted">{c.total} 项</span>
+            <span className="muted">{quantity(c.total, '项')}</span>
           </button>
         ))}
       </div>
       <footer className="dialog-actions">
         <button className="blue" onClick={() => s.ask({ type: 'collection', items })}>
           <Plus size={16} />
-          新建选集
+          {tr('新建选集')}
         </button>
         <span className="grow" />
         <button className="pill" onClick={close}>
-          取消
+          {tr('取消')}
         </button>
       </footer>
     </Modal>
@@ -551,9 +552,9 @@ export function DeleteCollection({ collection: c }: { collection: Collection }) 
   const s = useLib()
   return (
     <Prompt
-      title={'删除选集「' + c.name + '」？'}
-      detail="只会移除选集与其中的引用。原素材和所在文件夹均保留。"
-      action="删除选集"
+      title={tr('删除选集「') + c.name + tr('」？')}
+      detail={tr('只会移除选集与其中的引用。原素材和所在文件夹均保留。')}
+      action={tr('删除选集')}
       danger
       close={() => s.ask(null)}
       submit={() =>

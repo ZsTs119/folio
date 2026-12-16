@@ -1,3 +1,4 @@
+import { tr, quantity } from './i18n/locale'
 import { useEffect, useRef, useState } from 'react'
 import {
   Archive,
@@ -53,7 +54,7 @@ export { FolderSelect } from './Choices'
 
 function ResultCount() {
   const s = useLib()
-  return <span className="muted">{s.assets.isSuccess || s.trash ? s.total + ' 项' : '…'}</span>
+  return <span className="muted">{s.assets.isSuccess || s.trash ? quantity(s.total, '项') : '…'}</span>
 }
 
 export function Toolbar() {
@@ -65,7 +66,7 @@ export function Toolbar() {
   const controls = (
     <>
       <Icon
-        title="侧边栏"
+        title={tr('侧边栏')}
         onClick={() => {
           s.showLeft(!s.left)
           if (s.mobile) s.showRight(false)
@@ -75,10 +76,10 @@ export function Toolbar() {
       </Icon>
       {!s.mobile && (
         <div className="history-buttons">
-          <Icon title="后退" disabled={s.nav.index === 0} onClick={() => s.back(-1)}>
+          <Icon title={tr('后退')} disabled={s.nav.index === 0} onClick={() => s.back(-1)}>
             <ChevronLeft />
           </Icon>
-          <Icon title="前进" disabled={s.nav.index === s.nav.stack.length - 1} onClick={() => s.back(1)}>
+          <Icon title={tr('前进')} disabled={s.nav.index === s.nav.stack.length - 1} onClick={() => s.back(1)}>
             <ChevronRight />
           </Icon>
         </div>
@@ -102,38 +103,38 @@ export function Toolbar() {
           <div data-pop className="tools">
             <div className="tool-group">
               <Dropdown
-                label="显示与排序"
+                label={tr('显示与排序')}
                 trigger={s.prefs.list ? <List size={22} /> : <LayoutGrid size={22} />}
                 options={[
                   {
-                    text: '网格',
+                    text: tr('网格'),
                     icon: <LayoutGrid size={17} />,
                     on: !s.prefs.list,
                     do: () => s.layout({ list: false }),
                   },
                   {
-                    text: '列表',
+                    text: tr('列表'),
                     icon: <List size={17} />,
                     on: s.prefs.list,
                     do: () => s.layout({ list: true }),
                   },
                   {
-                    text: '原始比例',
+                    text: tr('原始比例'),
                     line: true,
                     on: s.prefs.aspect,
                     do: () => s.layout({ aspect: !s.prefs.aspect }),
                   },
                   {
-                    text: '经典文件夹',
+                    text: tr('经典文件夹'),
                     on: s.prefs.classic,
                     do: () => s.layout({ classic: !s.prefs.classic }),
                   },
                   ...Object.entries({
-                    '': s.collection ? '手动排序' : '最新上传',
-                    ...(s.collection ? { new: '最新上传' } : {}),
-                    old: '最早上传',
-                    name: '名称',
-                    size: '大小',
+                    '': s.collection ? tr('手动排序') : tr('最新上传'),
+                    ...(s.collection ? { new: tr('最新上传') } : {}),
+                    old: tr('最早上传'),
+                    name: tr('名称'),
+                    size: tr('大小'),
                   }).map(([sort, text], i) => ({
                     text,
                     on: s.filter.sort === sort,
@@ -145,7 +146,7 @@ export function Toolbar() {
                 ]}
               />
               <Icon
-                title="筛选"
+                title={tr('筛选')}
                 className={
                   s.popup === 'filter' || activeFilters({ ...s.filter, q: '', tags: [] }) ? 'active blue' : ''
                 }
@@ -155,7 +156,7 @@ export function Toolbar() {
               </Icon>
               <i />
               <Icon
-                title="上传"
+                title={tr('上传')}
                 data-explore-tip="upload"
                 className={'cloud ' + (s.popup === 'upload' || s.uploadOpen ? 'active' : '')}
                 onClick={() => s.panel('upload')}
@@ -185,14 +186,14 @@ export function Toolbar() {
         {!s.trash && !s.compact && (
           <>
             <Icon
-              title={starred ? '取消收藏' : '收藏'}
+              title={starred ? tr('取消收藏') : tr('添加到收藏')}
               disabled={!first}
               onClick={() => run(s.batch(s.selected, 'favorite', '', !starred))}
             >
               <Heart size={24} fill={starred ? 'currentColor' : 'none'} />
             </Icon>
             <Icon
-              title="下载"
+              title={tr('下载')}
               disabled={!first || (!s.admin && s.selection.summary.banned.length === s.selected.length)}
               onClick={() => run(download(s.selected, s.admin))}
             >
@@ -201,7 +202,7 @@ export function Toolbar() {
           </>
         )}
         <Icon
-          title="详细信息"
+          title={tr('详细信息')}
           onClick={() => {
             s.showRight(!s.right)
             if (s.mobile) s.showLeft(false)
@@ -231,7 +232,7 @@ function Filters() {
   const [choosing, choose] = useState(false)
   const wrap = useRef<HTMLFormElement>(null)
   useEffect(() => {
-    const trigger = document.querySelector<HTMLButtonElement>('[aria-label="筛选"]')
+    const trigger = document.querySelector<HTMLButtonElement>('[aria-label="' + tr('筛选') + '"]')
     wrap.current?.querySelector<HTMLElement>('button')?.focus()
     return () => trigger?.focus({ preventScroll: true })
   }, [])
@@ -250,7 +251,7 @@ function Filters() {
     <form
       ref={wrap}
       role="dialog"
-      aria-label="筛选"
+      aria-label={tr('筛选')}
       onKeyDown={(e) => {
         if (!e.currentTarget.contains(e.target as Node) || e.nativeEvent.isComposing || e.keyCode === 229)
           return
@@ -278,9 +279,9 @@ function Filters() {
     >
       {choosing ? (
         <Directory
-          title="选择范围"
+          title={tr('选择范围')}
           value={v.global ? '' : v.folder}
-          root="全部素材"
+          root={tr('全部素材')}
           deep={!v.shallow}
           set={(folder, sub) => {
             change({
@@ -298,17 +299,17 @@ function Filters() {
       ) : (
         <>
           <header className="row">
-            <h2 className="grow">筛选</h2>
+            <h2 className="grow">{tr('筛选')}</h2>
             <button className="blue" type="button" onClick={() => set(clearFilter(s.filter))}>
-              重置
+              {tr('重置')}
             </button>
           </header>
           <div>
-            <span>范围</span>
+            <span>{tr('范围')}</span>
             <button type="button" className="place-trigger" onClick={() => choose(true)}>
               <span className="ellipsis">
                 {v.global
-                  ? '全部素材'
+                  ? tr('全部素材')
                   : v.folder
                     ? folderLabel(s.tree.folders, v.folder)
                     : v.collection
@@ -319,53 +320,53 @@ function Filters() {
             </button>
           </div>
           <div>
-            <span>类型</span>
+            <span>{tr('类型')}</span>
             <Choice
-              label="类型"
-              options={{ '': '不限', ...kinds }}
+              label={tr('类型')}
+              options={{ '': tr('不限'), ...kinds }}
               value={v.type}
               set={(type) => change({ type })}
             />
           </div>
           <div>
-            <span>标签</span>
-            <TagTokens value={v.tags} set={(tags) => change({ tags })} label="选择标签" />
+            <span>{tr('标签')}</span>
+            <TagTokens value={v.tags} set={(tags) => change({ tags })} label={tr('选择标签')} />
           </div>
           {v.tags.length > 1 && (
             <div>
-              <span>匹配模式</span>
+              <span>{tr('匹配模式')}</span>
               <Choice
-                label="匹配模式"
-                options={{ all: '全部满足', any: '满足任意' }}
+                label={tr('匹配模式')}
+                options={{ all: tr('全部满足'), any: tr('满足任意') }}
                 value={v.any ? 'any' : 'all'}
                 set={(val) => change({ any: val === 'any' })}
               />
             </div>
           )}
           <div>
-            <span>使用状态</span>
+            <span>{tr('使用状态')}</span>
             <Choice
-              label="使用状态"
-              options={{ '': '不限', ...statuses }}
+              label={tr('使用状态')}
+              options={{ '': tr('不限'), ...statuses }}
               value={v.status}
               set={(status) => change({ status })}
             />
           </div>
           <div>
-            <span>上传人</span>
+            <span>{tr('上传人')}</span>
             <Choice
-              label="上传人"
-              options={{ '': '不限', ...Object.fromEntries(s.tree.people.map((p) => [p.id, p.name])) }}
+              label={tr('上传人')}
+              options={{ '': tr('不限'), ...Object.fromEntries(s.tree.people.map((p) => [p.id, p.name])) }}
               value={v.owner}
               set={(owner) => change({ owner })}
               people={s.tree.people}
             />
           </div>
           <div>
-            <span>上传时间</span>
+            <span>{tr('上传时间')}</span>
             <Choice
-              label="上传时间"
-              options={{ '': '不限', '1': '今天', '7': '近 7 天', '30': '近 30 天', range: '自定义日期' }}
+              label={tr('上传时间')}
+              options={{ '': tr('不限'), '1': tr('今天'), '7': tr('近 7 天'), '30': tr('近 30 天'), range: tr('自定义日期') }}
               value={v.dateMode || ''}
               set={(mode) => change(dayRange(mode))}
             />
@@ -375,12 +376,12 @@ function Filters() {
           )}
           <button className="pill primary" disabled={!valid || isError || !data}>
             {!valid
-              ? '请检查日期'
+              ? tr('请检查日期')
               : isError
-                ? '筛选暂不可用'
+                ? tr('筛选暂不可用')
                 : data
-                  ? '显示 ' + data.total + ' 项结果'
-                  : '正在查找…'}
+                  ? tr('显示') + ' ' + quantity(data.total, '项结果')
+                  : tr('正在查找…')}
           </button>
         </>
       )}
@@ -467,8 +468,8 @@ function Branch({ f, level }: { f: Folder; level: number }) {
               disabled={!sub}
               aria-hidden={!sub}
               aria-expanded={sub ? open : undefined}
-              data-tip={sub ? (open ? '收起' : '展开') + f.name : undefined}
-              aria-label={(open ? '收起' : '展开') + f.name}
+              data-tip={sub ? (open ? tr('收起') : tr('展开')) + ' ' + f.name : undefined}
+              aria-label={(open ? tr('收起') : tr('展开')) + ' ' + f.name}
               onClick={() => sub && s.expand(f.id)}
             >
               {sub && (open ? <ChevronDown size={17} /> : <ChevronRight size={17} />)}
@@ -486,7 +487,7 @@ function Branch({ f, level }: { f: Folder; level: number }) {
             </button>
             {s.drop === f.id && (
               <span className="droplabel">
-                {outside && !document.body.classList.contains('moving-items') ? '上传到' : '移到'}「{f.name}」
+                {outside && !document.body.classList.contains('moving-items') ? tr('上传到') : tr('移到')}{tr('「')}{f.name}{tr('」')}
               </span>
             )}
           </div>
@@ -554,9 +555,9 @@ export function Sidebar() {
           {item('favorites', <Heart />)}
           <div className="nav-heading">
             <button className="grow" aria-expanded={openFolders} onClick={() => toggle(!openFolders)}>
-              文件夹{!openFolders && <ChevronRight size={16} />}
+              {tr('文件夹')}{!openFolders && <ChevronRight size={16} />}
             </button>
-            <Icon title="新建文件夹" onClick={() => s.ask({ type: 'create', parent: s.filter.folder })}>
+            <Icon title={tr('新建文件夹')} onClick={() => s.ask({ type: 'create', parent: s.filter.folder })}>
               <Plus size={18} />
             </Icon>
           </div>
@@ -571,7 +572,7 @@ export function Sidebar() {
       </nav>
       <div className="profile">
         <Dropdown
-          label="账号设置"
+          label={tr('账号设置')}
           align="start"
           trigger={
             <>
@@ -582,15 +583,15 @@ export function Sidebar() {
           }
           options={[
             {
-              text: '探索 Folio',
+              text: tr('探索 Folio'),
               icon: <Sparkles size={18} />,
               do: () => {
                 s.dismiss()
                 s.guide.open()
               },
             },
-            { text: '设置', icon: <Settings2 size={18} />, do: () => s.setSettings(true) },
-            { text: '退出登录', icon: <LogOut size={18} />, line: true, do: () => run(s.logout()) },
+            { text: tr('设置'), icon: <Settings2 size={18} />, do: () => s.setSettings(true) },
+            { text: tr('退出登录'), icon: <LogOut size={18} />, line: true, do: () => run(s.logout()) },
           ]}
         />
       </div>

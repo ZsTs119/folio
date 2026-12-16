@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { useEffect, useRef, useState } from 'react'
 import { getDocument, GlobalWorkerOptions, type PDFDocumentProxy } from 'pdfjs-dist'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
@@ -59,7 +60,7 @@ function Sheet({
       canvas.width = canvas.height = 0
     }
   }, [n, zoom, pdf, mini])
-  return error ? <span>无法载入此页</span> : <canvas ref={ref} />
+  return error ? <span>{tr('无法载入此页')}</span> : <canvas ref={ref} />
 }
 export default function PDF({ file: a, side }: { file: Asset; side: boolean }) {
   const [pdf, set] = useState<PDFDocumentProxy>(),
@@ -111,7 +112,7 @@ export default function PDF({ file: a, side }: { file: Asset; side: boolean }) {
       <div className="center-state" role="status">
         {error ? (
           <>
-            <strong>文件已加密或无法预览</strong>
+            <strong>{tr('文件已加密或无法预览')}</strong>
             <button
               className="pill"
               onClick={() => {
@@ -119,11 +120,11 @@ export default function PDF({ file: a, side }: { file: Asset; side: boolean }) {
                 retry((n) => n + 1)
               }}
             >
-              重新载入
+              {tr('重新载入')}
             </button>
           </>
         ) : (
-          '正在载入文档…'
+          tr('正在载入文档…')
         )}
       </div>
     )
@@ -147,24 +148,24 @@ export default function PDF({ file: a, side }: { file: Asset; side: boolean }) {
           <Sheet key={String(side) + rev + '/' + n} pdf={pdf} n={n} zoom={zoom} />
         </div>
         <div className="preview-controls surface">
-          <Icon title="上一页" disabled={n === 1} onClick={() => jump(n - 1)}>
+          <Icon title={tr('上一页')} disabled={n === 1} onClick={() => jump(n - 1)}>
             <ChevronLeft />
           </Icon>
           <span>
             {n} / {pdf.numPages}
           </span>
-          <Icon title="下一页" disabled={n === pdf.numPages} onClick={() => jump(n + 1)}>
+          <Icon title={tr('下一页')} disabled={n === pdf.numPages} onClick={() => jump(n + 1)}>
             <ChevronRight />
           </Icon>
           <i />
-          <Icon title="缩小" onClick={() => scale(Math.max(0.25, zoom - 0.25))}>
+          <Icon title={tr('缩小')} onClick={() => scale(Math.max(0.25, zoom - 0.25))}>
             <Minus />
           </Icon>
           {Math.round(zoom * 100)}%
-          <Icon title="放大" onClick={() => scale(Math.min(4, zoom + 0.25))}>
+          <Icon title={tr('放大')} onClick={() => scale(Math.min(4, zoom + 0.25))}>
             <Plus />
           </Icon>
-          <Icon title="适应窗口" onClick={() => scale(1)}>
+          <Icon title={tr('适应窗口')} onClick={() => scale(1)}>
             <Scan />
           </Icon>
         </div>

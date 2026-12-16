@@ -1,3 +1,4 @@
+import { tr, quantity } from './i18n/locale'
 import { useState } from 'react'
 import * as Context from '@radix-ui/react-context-menu'
 import {
@@ -56,7 +57,7 @@ export function FolderMenu({ folder: f }: { folder: Directory }) {
     <Context.Content className="menu surface" collisionPadding={10}>
       <Context.Item className="choice" onSelect={() => s.folderGo(f.id)}>
         <FolderOpen size={17} />
-        打开
+        {tr('打开')}
       </Context.Item>
       <Context.Item
         className="choice"
@@ -66,15 +67,15 @@ export function FolderMenu({ folder: f }: { folder: Directory }) {
         }}
       >
         <Info size={17} />
-        文件夹信息
+        {tr('文件夹信息')}
       </Context.Item>
       <Context.Item className="choice" onSelect={() => s.selectFolder(f.id, true)}>
         <SlidersHorizontal size={17} />
-        上传规则
+        {tr('上传规则')}
       </Context.Item>
       <Context.Item className="choice" onSelect={() => s.ask({ type: 'create', parent: f.id })}>
         <FolderPlus size={17} />
-        新建子文件夹
+        {tr('新建子文件夹')}
       </Context.Item>
       <Context.Item
         className="choice"
@@ -84,32 +85,32 @@ export function FolderMenu({ folder: f }: { folder: Directory }) {
         }}
       >
         <CloudUpload size={17} />
-        上传到此处
+        {tr('上传到此处')}
       </Context.Item>
       <Context.Item className="choice" onSelect={() => run(share('folder', f.id))}>
-        复制站内链接
+        {tr('复制站内链接')}
       </Context.Item>
       <Context.Item className="choice" onSelect={() => s.ask({ type: 'download', target: { folder: f.id } })}>
-        下载整个文件夹
+        {tr('下载整个文件夹')}
       </Context.Item>
       <Context.Item
         className="choice"
         onSelect={() => s.ask({ type: 'download', target: { folder: f.id, release: true } })}
       >
-        作品交付
+        {tr('作品交付')}
       </Context.Item>
       <Context.Item className="choice" onSelect={() => s.ask({ type: 'renameFolder', folder: f })}>
         <Pencil size={17} />
-        重命名
+        {tr('重命名')}
       </Context.Item>
       <Context.Item className="choice" onSelect={() => s.ask({ type: 'moveFolder', folder: f })}>
         <Folder size={17} />
-        移动到…
+        {tr('移动到…')}
       </Context.Item>
       {s.admin && (
         <Context.Item className="choice red" onSelect={() => s.ask({ type: 'deleteFolder', folder: f })}>
           <Trash2 size={17} />
-          移到回收站
+          {tr('移到回收站')}
         </Context.Item>
       )}
     </Context.Content>
@@ -189,10 +190,10 @@ export function FolderTile({
           <span className="ellipsis" data-full={folderLabel(s.tree.folders, f.id)}>
             {f.name}
           </span>
-          <small className="muted">{f.total} 项</small>
+          <small className="muted">{quantity(f.total, '项')}</small>
           {s.drop === f.id && (
             <span className="droplabel">
-              {external ? '上传到' : '移动到'}「{f.name}」
+              {external ? tr('上传到') : tr('移动到')}{tr('「')}{f.name}{tr('」')}
             </span>
           )}
         </div>
@@ -206,13 +207,13 @@ export function FolderTile({
 export function saveFolder(f: Directory, patch: Partial<Directory>) {
   return api('/folders/' + f.id, 'PATCH', { ...patch, revision: f.revision }).then(() => {
     refresh()
-    notify('已保存文件夹信息')
+    notify(tr('已保存文件夹信息'))
   })
 }
 function SearchRange() {
   return (
     <>
-      <h3>搜索范围</h3>
+      <h3>{tr('搜索范围')}</h3>
       <ScopeSwitch />
     </>
   )
@@ -242,8 +243,8 @@ export function FolderDetails({ folder: f }: { folder: Directory }) {
         {path}
       </p>
       <Segment
-        label="文件夹检查器"
-        options={{ info: '文件夹信息', rules: '上传规则' }}
+        label={tr('文件夹检查器')}
+        options={{ info: tr('文件夹信息'), rules: tr('上传规则') }}
         value={s.rules ? 'rules' : 'info'}
         set={(v) => s.showRules(v === 'rules')}
       />
@@ -251,12 +252,12 @@ export function FolderDetails({ folder: f }: { folder: Directory }) {
       {!s.rules && (
         <>
           <dl>
-            <dt>子文件夹</dt>
-            <dd>{f.children} 个</dd>
-            <dt>本层素材</dt>
-            <dd>{f.count} 份</dd>
-            <dt>素材总数</dt>
-            <dd>{f.total} 份</dd>
+            <dt>{tr('子文件夹')}</dt>
+            <dd>{f.children} {tr('个')}</dd>
+            <dt>{tr('本层素材')}</dt>
+            <dd>{f.count} {tr('份')}</dd>
+            <dt>{tr('素材总数')}</dt>
+            <dd>{f.total} {tr('份')}</dd>
           </dl>
           <dl>
             {Object.entries({
@@ -268,19 +269,19 @@ export function FolderDetails({ folder: f }: { folder: Directory }) {
             }).map(([k, n]) =>
               n > 0 ? (
                 <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{n} 份</dd>
+                  <dt>{tr(k)}</dt>
+                  <dd>{n} {tr('份')}</dd>
                 </div>
               ) : null,
             )}
           </dl>
-          <small className="muted">含所有子文件夹</small>
+          <small className="muted">{tr('含所有子文件夹')}</small>
           {s.filtered && s.local && <SearchRange />}
           {editing ? (
             <div className="folder-editor">
               <textarea
                 className="field"
-                aria-label="文件夹说明"
+                aria-label={tr('文件夹说明')}
                 autoFocus
                 maxLength={1200}
                 value={text}
@@ -289,16 +290,16 @@ export function FolderDetails({ folder: f }: { folder: Directory }) {
               {s.admin && (
                 <label className="row">
                   <input type="checkbox" checked={inbox} onChange={(e) => mark(e.target.checked)} />
-                  纳入待整理
+                  {tr('纳入待整理')}
                 </label>
               )}
               {revision !== f.revision && (
                 <div className="folder-conflict" role="status">
-                  <strong>文件夹信息已更新</strong>
-                  <p>当前说明　{f.description || '无'}</p>
-                  {s.admin && <p>纳入待整理　{f.inbox ? '是' : '否'}</p>}
+                  <strong>{tr('文件夹信息已更新')}</strong>
+                  <p>{tr('当前说明')}　{f.description || tr('无')}</p>
+                  {s.admin && <p>{tr('纳入待整理')}　{f.inbox ? tr('是') : tr('否')}</p>}
                   <button className="blue" onClick={() => setRev(f.revision)}>
-                    保留我的修改
+                    {tr('保留我的修改')}
                   </button>
                   <button
                     className="blue"
@@ -308,13 +309,13 @@ export function FolderDetails({ folder: f }: { folder: Directory }) {
                       setRev(f.revision)
                     }}
                   >
-                    采用当前内容
+                    {tr('采用当前内容')}
                   </button>
                 </div>
               )}
               <div className="folder-editor-actions">
                 <button className="pill" onClick={() => edit(false)}>
-                  取消
+                  {tr('取消')}
                 </button>
                 <button
                   className="pill primary"
@@ -328,7 +329,7 @@ export function FolderDetails({ folder: f }: { folder: Directory }) {
                     )
                   }
                 >
-                  保存
+                  {tr('保存')}
                 </button>
               </div>
             </div>
@@ -344,39 +345,39 @@ export function FolderDetails({ folder: f }: { folder: Directory }) {
                   edit(true)
                 }}
               >
-                {f.description ? '编辑说明' : '添加说明'}
+                {f.description ? tr('编辑说明') : tr('添加说明')}
               </button>
             </>
           )}
           <button className="pill" onClick={() => s.ask({ type: 'create', parent: f.id })}>
             <FolderPlus size={19} />
-            新建子文件夹
+            {tr('新建子文件夹')}
           </button>
           <button className="pill" onClick={() => s.pick(false, f.id)}>
             <CloudUpload size={19} />
-            上传到此处
+            {tr('上传到此处')}
           </button>
           <div className="row folder-links">
             <button className="blue" onClick={() => run(share('folder', f.id))}>
-              复制链接
+              {tr('复制链接')}
             </button>
             <button
               className="blue"
               disabled={!f.total}
               onClick={() => s.ask({ type: 'download', target: { folder: f.id } })}
             >
-              下载全部
+              {tr('下载全部')}
             </button>
             <button
               className="blue"
               onClick={() => s.ask({ type: 'download', target: { folder: f.id, release: true } })}
             >
-              作品交付
+              {tr('作品交付')}
             </button>
           </div>
           {f.cover && (
             <button className="blue" onClick={() => run(saveFolder(f, { cover: '' }))}>
-              恢复自动封面
+              {tr('恢复自动封面')}
             </button>
           )}
         </>

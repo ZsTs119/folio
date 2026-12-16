@@ -624,7 +624,7 @@ html[data-theme='dark'] {
 :root[data-verifying] body::after,
 :root[data-verifying] .dialog-layer[open]::after,
 :root[data-verifying] :fullscreen::after {
-  content: '正在确认访问权限…';
+  content: var(--verifying-text, '正在确认访问权限…');
   position: fixed;
   inset: 0;
   z-index: 2147483647;

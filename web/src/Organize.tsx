@@ -1,3 +1,4 @@
+import { tr, quantity } from './i18n/locale'
 import { useState } from 'react'
 import { GroupDialog, GroupTags, TagPicker } from './Tags'
 import { Choice } from './Choices'
@@ -74,12 +75,12 @@ function Form({ d }: { d: Ask }) {
         case 'deleteFolder':
           await post('/batch', { type: 'folder', ids: [d.folder!.id], action: 'trash' })
           if (s.fpath.some((f) => f.id === d.folder!.id)) s.folderGo(d.folder!.parent)
-          notify('文件夹已移到回收站')
+          notify(tr('文件夹已移到回收站'))
           break
         case 'delete':
           await s.batch(d.items, 'trash')
           s.setIDs([])
-          notify('已移到回收站', () =>
+          notify(tr('已移到回收站'), () =>
             run(post('/trash', { action: 'restore', ids: d.items.map((x) => x.id) }).then(refresh)),
           )
           break
@@ -128,14 +129,14 @@ function Form({ d }: { d: Ask }) {
             confirm: true,
             parent: place === '__original' ? undefined : place,
           })
-          notify(d.type === 'purge' ? '已彻底删除' : '已恢复')
+          notify(d.type === 'purge' ? tr('已彻底删除') : tr('已恢复'))
           s.selectTrash([])
           break
       }
       done()
       refresh()
     } catch (e) {
-      setError(e instanceof Error ? e.message : '操作失败')
+      setError(e instanceof Error ? e.message : tr('操作失败'))
       setBusy(false)
     }
   }
@@ -148,8 +149,8 @@ function Form({ d }: { d: Ask }) {
   const input = (
     <input
       className="field"
-      placeholder="名称"
-      aria-label="名称"
+      placeholder={tr('名称')}
+      aria-label={tr('名称')}
       value={text}
       required
       autoFocus
@@ -169,9 +170,9 @@ function Form({ d }: { d: Ask }) {
     case 'renameFolder':
     case 'rename':
       return (
-        <Prompt title={d.type === 'create' ? '新建文件夹' : '重命名'} {...controls}>
+        <Prompt title={d.type === 'create' ? tr('新建文件夹') : tr('重命名')} {...controls}>
           {input}
-          {d.type === 'create' && <FolderSelect root="根目录" value={place} set={to} />}
+          {d.type === 'create' && <FolderSelect root={tr('根目录')} value={place} set={to} />}
           {msg}
         </Prompt>
       )
@@ -179,13 +180,13 @@ function Form({ d }: { d: Ask }) {
     case 'moveFolder':
     case 'uploadTarget':
       return (
-        <Prompt title={d.type === 'uploadTarget' ? '选择上传位置' : '移动到'} {...controls}>
+        <Prompt title={d.type === 'uploadTarget' ? tr('选择上传位置') : tr('移动到')} {...controls}>
           <FolderSelect
             value={place}
             set={to}
             exclude={d.type === 'moveFolder' ? d.folder?.id : ''}
             omit={d.type === 'moveFolder' ? d.folder?.parent : undefined}
-            root={d.type === 'moveFolder' ? '根目录' : '待整理'}
+            root={d.type === 'moveFolder' ? tr('根目录') : tr('待整理')}
           />
           {msg}
         </Prompt>
@@ -193,18 +194,18 @@ function Form({ d }: { d: Ask }) {
     case 'newTag':
     case 'editTag':
       return (
-        <Prompt title={d.type === 'newTag' ? '新建标签' : '编辑标签'} {...controls}>
+        <Prompt title={d.type === 'newTag' ? tr('新建标签') : tr('编辑标签')} {...controls}>
           {input}
           {s.admin && (
             <div className="row">
               <Choice
-                label="标签分组"
-                options={{ '': '未分组', ...Object.fromEntries(s.tree.groups.map((g) => [g.id, g.name])) }}
+                label={tr('标签分组')}
+                options={{ '': tr('未分组'), ...Object.fromEntries(s.tree.groups.map((g) => [g.id, g.name])) }}
                 value={group}
                 set={groupBy}
               />
               <label className="row grow">
-                排序
+                {tr('排序')}
                 <input
                   type="number"
                   className="field grow"
@@ -236,10 +237,10 @@ function Form({ d }: { d: Ask }) {
       return (
         <Prompt
           {...controls}
-          title={'删除标签「' + name + '」？'}
-          detail="此标签将从所有素材上移除。"
+          title={tr('删除标签「') + name + tr('」？')}
+          detail={tr('此标签将从所有素材上移除。')}
           danger
-          action="删除"
+          action={tr('删除')}
         >
           {msg}
         </Prompt>
@@ -249,14 +250,14 @@ function Form({ d }: { d: Ask }) {
       return (
         <Prompt
           {...controls}
-          title="移到回收站？"
+          title={tr('移到回收站？')}
           detail={
             d.type === 'deleteFolder'
-              ? '「' + name + '」及其下级的 ' + d.folder!.total + ' 份素材会保留 30 天。'
-              : '选中的 ' + ('items' in d ? d.items.length : 0) + ' 份素材将保留 30 天。'
+              ? tr('「') + name + tr('」及其下级的') + ' ' + d.folder!.total + ' ' + tr('份素材会保留 30 天。')
+              : tr('选中的') + ' ' + ('items' in d ? d.items.length : 0) + ' ' + tr('份素材将保留 30 天。')
           }
           danger
-          action="移到回收站"
+          action={tr('移到回收站')}
         >
           {msg}
         </Prompt>
@@ -265,10 +266,10 @@ function Form({ d }: { d: Ask }) {
       return (
         <Prompt
           {...controls}
-          title="禁止使用"
-          detail="相同内容的所有记录都会受限，成员只能查看预览。"
+          title={tr('禁止使用')}
+          detail={tr('相同内容的所有记录都会受限，成员只能查看预览。')}
           danger
-          action="禁止使用"
+          action={tr('禁止使用')}
         >
           <textarea
             className="field"
@@ -278,7 +279,7 @@ function Form({ d }: { d: Ask }) {
             maxLength={380}
             value={text}
             onChange={(e) => write(e.target.value)}
-            placeholder="说明原因"
+            placeholder={tr('说明原因')}
           />
           {msg}
         </Prompt>
@@ -287,9 +288,9 @@ function Form({ d }: { d: Ask }) {
       return (
         <Prompt
           {...controls}
-          title="解除禁止使用？"
-          detail="将同时解除其他目录中相同文件的限制。只有选中项会更新使用状态。"
-          action="解除限制"
+          title={tr('解除禁止使用？')}
+          detail={tr('将同时解除其他目录中相同文件的限制。只有选中项会更新使用状态。')}
+          action={tr('解除限制')}
         >
           {msg}
         </Prompt>
@@ -298,10 +299,10 @@ function Form({ d }: { d: Ask }) {
       return (
         <Prompt
           {...controls}
-          title={'彻底删除 ' + d.trash.length + ' 项？'}
-          detail="此操作无法撤销。其他仍在使用相同文件的素材会保留。"
+          title={tr('彻底删除') + ' ' + d.trash.length + ' ' + tr('项？')}
+          detail={tr('此操作无法撤销。其他仍在使用相同文件的素材会保留。')}
           danger
-          action="彻底删除"
+          action={tr('彻底删除')}
         >
           {msg}
         </Prompt>
@@ -310,11 +311,11 @@ function Form({ d }: { d: Ask }) {
       return (
         <Prompt
           {...controls}
-          title={'恢复 ' + d.trash.length + ' 项'}
-          detail="重名文件会自动改名，保留两份。"
-          action="恢复"
+          title={tr('恢复') + ' ' + quantity(d.trash.length, '项')}
+          detail={tr('重名文件会自动改名，保留两份。')}
+          action={tr('恢复')}
         >
-          <FolderSelect title="选择恢复位置" original root="根目录 / 待整理" value={place} set={to} />
+          <FolderSelect title={tr('选择恢复位置')} original root={tr('根目录 / 待整理')} value={place} set={to} />
           {msg}
         </Prompt>
       )
@@ -328,32 +329,32 @@ export function Trash() {
   if (s.bin.isError)
     return (
       <div className="center-state">
-        <p>无法载入回收站</p>
+        <p>{tr('无法载入回收站')}</p>
         <button className="pill" onClick={() => s.bin.refetch()}>
-          重试
+          {tr('重试')}
         </button>
       </div>
     )
-  if (s.bin.isLoading) return <div className="center-state">正在载入…</div>
+  if (s.bin.isLoading) return <div className="center-state">{tr('正在载入…')}</div>
   return (
     <div className="trash">
       <p className="row muted">
         <RotateCcw size={17} />
-        移入回收站的项目保留 30 天。
+        {tr('移入回收站的项目保留 30 天。')}
       </p>
       <div className="trash-scroll">
         {!s.trashList.length ? (
           <div className="center-state">
             <Trash2 size={52} />
-            {s.q ? '没有匹配的项目' : '回收站是空的'}
+            {s.q ? tr('没有匹配的项目') : tr('回收站是空的')}
           </div>
         ) : (
           <>
             <div className="trash-row heading-row">
-              <span>名称</span>
-              <span>原位置</span>
-              <span>删除人</span>
-              <span>剩余时间</span>
+              <span>{tr('名称')}</span>
+              <span>{tr('原位置')}</span>
+              <span>{tr('删除人')}</span>
+              <span>{tr('剩余时间')}</span>
             </div>
             {s.trashList.map((a, i) => (
               <button
@@ -384,7 +385,7 @@ export function Trash() {
                   {a.path.split(' / ').at(-1)}
                 </span>
                 <span className="ellipsis">{s.tree.people.find((x) => x.id === a.owner)?.name}</span>
-                <span className={days(a) <= 2 ? 'red' : ''}>{days(a)} 天</span>
+                <span className={days(a) <= 2 ? 'red' : ''}>{days(a)} {tr('天')}</span>
               </button>
             ))}
           </>
@@ -393,10 +394,10 @@ export function Trash() {
       {rows.length > 0 && !s.right && (
         <footer className="dialog-actions">
           <button className="pill" onClick={() => s.ask({ type: 'recover', trash: rows })}>
-            恢复 {rows.length} 项
+            {tr('恢复')} {quantity(rows.length, '项')}
           </button>
           <button className="pill red" onClick={() => s.ask({ type: 'purge', trash: rows })}>
-            彻底删除…
+            {tr('彻底删除…')}
           </button>
         </footer>
       )}
@@ -411,7 +412,7 @@ export function TrashDetails() {
     return (
       <div className="center-state">
         <Trash2 size={46} />
-        <span>选择要恢复的项目</span>
+        <span>{tr('选择要恢复的项目')}</span>
       </div>
     )
   return (
@@ -422,27 +423,27 @@ export function TrashDetails() {
             <FileThumb file={a} medium />
           </div>
           <h2>{a.name}</h2>
-          <p className="muted">{a.kind === 'folder' ? '文件夹' : human(a.bytes)}</p>
+          <p className="muted">{a.kind === 'folder' ? tr('文件夹') : human(a.bytes)}</p>
           <dl>
-            <dt>原位置</dt>
+            <dt>{tr('原位置')}</dt>
             <dd>{a.path}</dd>
-            <dt>删除人</dt>
+            <dt>{tr('删除人')}</dt>
             <dd>{s.tree.people.find((x) => x.id === a.owner)?.name}</dd>
-            <dt>删除日期</dt>
+            <dt>{tr('删除日期')}</dt>
             <dd>{day(a.removed)}</dd>
-            <dt>剩余时间</dt>
-            <dd>{days(a)} 天</dd>
+            <dt>{tr('剩余时间')}</dt>
+            <dd>{days(a)} {tr('天')}</dd>
           </dl>
         </>
       ) : (
-        <h2>已选 {items.length} 项</h2>
+        <h2>{tr('已选')} {quantity(items.length, '项')}</h2>
       )}
       <button className="pill primary" onClick={() => s.ask({ type: 'recover', trash: items })}>
         <ArchiveRestore size={18} />
-        恢复到原位置
+        {tr('恢复到原位置')}
       </button>
       <button className="red" onClick={() => s.ask({ type: 'purge', trash: items })}>
-        彻底删除…
+        {tr('彻底删除…')}
       </button>
     </div>
   )

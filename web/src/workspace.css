@@ -36,7 +36,7 @@
   font-weight: 550;
 }
 .results-bar .segment button[aria-pressed='true'],
-.folder-info .segment[aria-label='搜索范围'] button[aria-pressed='true'] {
+.folder-info .segment button[aria-pressed='true'] {
   background: var(--select);
   color: var(--blue);
 }

@@ -1,15 +1,16 @@
+import { tr } from './i18n/locale'
 import { useEffect, useState } from 'react'
 import { Pencil, Plus, Play, X } from 'lucide-react'
 import { api, clock, notify, post, refresh, RequestError, run, type Asset } from './model'
 import { useLib } from './Workspace'
 import { Modal, Icon } from './ui'
 const labels = {
-  title: '画面描述',
-  purpose: '用途',
-  sound: '声音说明',
-  source: '来源',
-  limits: '限制',
-  note: '备注',
+  get title() { return tr('画面描述') },
+  get purpose() { return tr('用途') },
+  get sound() { return tr('声音说明') },
+  get source() { return tr('来源') },
+  get limits() { return tr('限制') },
+  get note() { return tr('备注') },
 }
 const fields = Object.keys(labels) as (keyof typeof labels)[]
 function timestamp(ms: number) {
@@ -24,16 +25,16 @@ function timestamp(ms: number) {
   )
 }
 function track(a: Asset) {
-  if (a.details.tracks === 0) return '无音轨'
+  if (a.details.tracks === 0) return tr('无音轨')
   return a.details.codec
     ? [
-        a.details.tracks && a.details.tracks + ' 条',
+        a.details.tracks && a.details.tracks + ' ' + tr('条'),
         a.details.codec,
-        a.details.channels && a.details.channels + ' 声道',
+        a.details.channels && a.details.channels + ' ' + tr('声道'),
       ]
         .filter(Boolean)
         .join(' · ')
-    : '未解析'
+    : tr('未解析')
 }
 export function Metadata({ file: a }: { file: Asset }) {
   const s = useLib()
@@ -41,23 +42,23 @@ export function Metadata({ file: a }: { file: Asset }) {
   return (
     <section className="asset-metadata">
       <header className="row">
-        <h3 className="grow">素材说明</h3>
-        <Icon title="编辑素材说明和备注" onClick={open}>
+        <h3 className="grow">{tr('素材说明')}</h3>
+        <Icon title={tr('编辑素材说明和备注')} onClick={open}>
           <Pencil size={17} />
         </Icon>
       </header>
       <dl>
         {[
-          ['规范文件名', a.name],
-          ['来源文件名', a.original || '未记录'],
+          [tr('规范文件名'), a.name],
+          [tr('来源文件名'), a.original || tr('未记录')],
           [
-            '编号',
-            a.code || a.name.match(/HYB[-_ ]?[a-z]{0,6}[-_ ]?\d{1,16}(?:[-_]\d{1,6})?/i)?.[0] || '未记录',
+            tr('编号'),
+            a.code || a.name.match(/HYB[-_ ]?[a-z]{0,6}[-_ ]?\d{1,16}(?:[-_]\d{1,6})?/i)?.[0] || tr('未记录'),
           ],
           ...(a.width && a.height
-            ? [['画幅', a.width === a.height ? '方形' : a.width > a.height ? '横版' : '竖版']]
+            ? [[tr('画幅'), a.width === a.height ? tr('方形') : a.width > a.height ? tr('横版') : tr('竖版')]]
             : []),
-          ...(['audio', 'video'].includes(a.kind) ? [['音轨', track(a)]] : []),
+          ...(['audio', 'video'].includes(a.kind) ? [[tr('音轨'), track(a)]] : []),
           ...fields.map((k) => [labels[k], a[k]]),
         ].map(
           ([name, value]) =>
@@ -69,7 +70,7 @@ export function Metadata({ file: a }: { file: Asset }) {
             ),
         )}
       </dl>
-      {a.clips.length > 0 && <h3>推荐片段</h3>}
+      {a.clips.length > 0 && <h3>{tr('推荐片段')}</h3>}
       {a.clips.map((v, i) => (
         <button className="clip blue" key={i} onClick={() => s.reveal(a, v.start / 1000)}>
           <Play size={15} />
@@ -78,24 +79,24 @@ export function Metadata({ file: a }: { file: Asset }) {
       ))}
       {a.state !== 'ready' && (
         <p className="muted">
-          原件已校验 ·{' '}
+          {tr('原件已校验 ·')}{' '}
           {a.state === 'queued' ? (
-            '预览处理中'
+            tr('预览处理中')
           ) : (
             <>
-              预览生成失败{' '}
+              {tr('预览生成失败')}{' '}
               <button
                 className="blue"
                 onClick={() => run(post('/assets/' + a.id + '/preview').then(refresh))}
               >
-                重试预览
+                {tr('重试预览')}
               </button>
             </>
           )}
         </p>
       )}
       <button className="pill" onClick={open}>
-        编辑说明与备注
+        {tr('编辑说明与备注')}
       </button>
     </section>
   )
@@ -111,7 +112,7 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
   useEffect(() => {
     if (!busy && live && live.revision > Math.max(base.revision, remote?.revision ?? 0)) {
       compare(live)
-      report('其他人已修改。核对差异后可保留本地修改并重新提交。')
+      report(tr('其他人已修改。核对差异后可保留本地修改并重新提交。'))
     }
   }, [live, base.revision, busy, remote?.revision])
   const path = '/assets/' + base.id
@@ -131,19 +132,19 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
         ...Object.fromEntries(changes.map((k) => [k, draft[k]])),
       })
       refresh()
-      notify('已保存素材说明')
+      notify(tr('已保存素材说明'))
       close()
     } catch (e) {
       if (e instanceof RequestError && e.code === 409) {
         compare(await api<Asset>(path))
-        report('其他人已修改。核对差异后可保留本地修改并重新提交。')
+        report(tr('其他人已修改。核对差异后可保留本地修改并重新提交。'))
       } else report((e as Error).message)
     } finally {
       setBusy(false)
     }
   }
   return (
-    <Modal title="编辑素材说明" className="metadata-editor prompt picker-form" close={close}>
+    <Modal title={tr('编辑素材说明')} className="metadata-editor prompt picker-form" close={close}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -154,7 +155,7 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
           <h2 className="grow ellipsis" data-full={initial.name}>
             {initial.name}
           </h2>
-          <Icon title="关闭" onClick={close}>
+          <Icon title={tr('关闭')} onClick={close}>
             <X size={18} />
           </Icon>
         </header>
@@ -173,13 +174,13 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
           ))}
           {['video', 'audio'].includes(initial.kind) && initial.duration > 0 && (
             <section>
-              <h3>推荐片段（秒）</h3>
+              <h3>{tr('推荐片段（秒）')}</h3>
               {draft.clips.map((v, i) => (
                 <div className="row clip-fields" key={i}>
                   {(['start', 'end'] as const).map((k) => (
                     <input
-                      data-tip={k === 'start' ? '开始秒数' : '结束秒数'}
-                      aria-label={k === 'start' ? '开始秒数' : '结束秒数'}
+                      data-tip={k === 'start' ? tr('开始秒数') : tr('结束秒数')}
+                      aria-label={k === 'start' ? tr('开始秒数') : tr('结束秒数')}
                       className="field"
                       key={k}
                       type="number"
@@ -199,8 +200,8 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
                     />
                   ))}
                   <input
-                    aria-label="片段说明"
-                    placeholder="片段说明"
+                    aria-label={tr('片段说明')}
+                    placeholder={tr('片段说明')}
                     className="field grow"
                     value={v.label}
                     onChange={(e) =>
@@ -211,7 +212,7 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
                     }
                   />
                   <Icon
-                    title="移除片段"
+                    title={tr('移除片段')}
                     onClick={() => edit({ ...draft, clips: draft.clips.filter((_, j) => j !== i) })}
                   >
                     <X size={17} />
@@ -226,7 +227,7 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
                 }
               >
                 <Plus size={16} />
-                添加片段
+                {tr('添加片段')}
               </button>
             </section>
           )}
@@ -241,12 +242,12 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
                 .filter((k) => render(remote, k) !== render(base, k))
                 .map((k) => (
                   <section key={k}>
-                    <b>{k === 'clips' ? '推荐片段' : labels[k]}</b>
-                    <p>原先　{render(base, k) || '空'}</p>
-                    <p>现在　{render(remote, k) || '空'}</p>
-                    <p>本地　{render(draft, k) || '空'}</p>
+                    <b>{k === 'clips' ? tr('推荐片段') : labels[k]}</b>
+                    <p>{tr('原先')}　{render(base, k) || tr('空')}</p>
+                    <p>{tr('现在')}　{render(remote, k) || tr('空')}</p>
+                    <p>{tr('本地')}　{render(draft, k) || tr('空')}</p>
                     <button className="blue" type="button" onClick={() => edit({ ...draft, [k]: remote[k] })}>
-                      采用现在的内容
+                      {tr('采用现在的内容')}
                     </button>
                   </section>
                 ))}
@@ -260,17 +261,17 @@ export function MetadataEditor({ initial, close }: { initial: Asset; close: () =
                   report('')
                 }}
               >
-                已核对，合并修改
+                {tr('已核对，合并修改')}
               </button>
             </div>
           )}
         </div>
         <footer>
           <button type="button" className="pill" onClick={close}>
-            取消
+            {tr('取消')}
           </button>
           <button className="pill primary" disabled={busy || !changes.length || !!remote}>
-            保存
+            {tr('保存')}
           </button>
         </footer>
       </form>

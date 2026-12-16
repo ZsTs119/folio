@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Virtualizer } from '@tanstack/react-virtual'
 import type { useLib } from './Workspace'
@@ -152,7 +153,7 @@ export function useGridWindow(
           jump(next, 0, true)
           focus.current = assets.at(next)?.id || ''
         }
-        notify('原素材已不在这里，已返回当前位置')
+        notify(tr('原素材已不在这里，已返回当前位置'))
         wanted.current = ''
       } else if (assets.ready && wanted.current !== requested) {
         wanted.current = requested

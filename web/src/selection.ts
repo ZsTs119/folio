@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { api, currentSession, notify, RequestError, type Picked, type Asset, type User } from './model'
@@ -16,12 +17,12 @@ export type Picks = { ids: string[]; rows: Map<string, Picked>; expires?: number
 
 const empty = (): Picks => ({ ids: [], rows: new Map() })
 export function unpack(data: Projection, started: number): Picks {
-  if (!data.selection || data.total !== data.members.length) throw Error('未能固定全部选择，请重试')
+  if (!data.selection || data.total !== data.members.length) throw Error(tr('未能固定全部选择，请重试'))
   const ids: string[] = [],
     rows = new Map<string, Picked>()
   for (const [id, revision, bytes, group] of data.members) {
     const profile = data.groups[group]
-    if (!profile || rows.has(id)) throw Error('选择范围已变更，请重新选择')
+    if (!profile || rows.has(id)) throw Error(tr('选择范围已变更，请重新选择'))
     const [name, reason] = data.captions[id] || ['', profile.reason || '']
     rows.set(id, { id, revision, bytes, selection: data.selection, ...profile, name, reason })
     ids.push(id)
@@ -200,7 +201,7 @@ export function usePicks(
         cancel()
         save(empty())
         showIssues(undefined)
-        notify('选择已过期，请重新选择素材')
+        notify(tr('选择已过期，请重新选择素材'))
       } else showIssues(value)
     }
     window.addEventListener('folio:batch-issues', receive)
@@ -214,7 +215,7 @@ export function usePicks(
     const timer = setTimeout(
       () => {
         save(empty())
-        notify('选择已过期，请重新选择素材')
+        notify(tr('选择已过期，请重新选择素材'))
       },
       Math.max(0, picks.expires - Date.now()),
     )
@@ -282,7 +283,7 @@ export function usePicks(
         save(result)
         if (start === undefined)
           notify(
-            result.ids.length ? '已固定选择 ' + result.ids.length + ' 项，可逐项取消' : '选中的素材已不可用',
+            result.ids.length ? tr('已固定选择') + ' ' + result.ids.length + ' ' + tr('项，可逐项取消') : tr('选中的素材已不可用'),
           )
       }
     } catch (e) {
@@ -344,9 +345,9 @@ export type BatchIssues = {
 export function describeIssues(rows: BatchRow[], result: CheckResult): BatchIssues {
   const { missing, conflicts, restricted, names } = result
   const counts = [
-    missing.length && missing.length + ' 项不可用',
-    conflicts.length && conflicts.length + ' 项已更改',
-    restricted.length && restricted.length + ' 项禁止使用',
+    missing.length && missing.length + ' ' + tr('项不可用'),
+    conflicts.length && conflicts.length + ' ' + tr('项已更改'),
+    restricted.length && restricted.length + ' ' + tr('项禁止使用'),
   ].filter(Boolean)
   return {
     selection: rows[0].selection!,
@@ -354,8 +355,8 @@ export function describeIssues(rows: BatchRow[], result: CheckResult): BatchIssu
     rows: rows.flatMap(({ id }, i) => {
       const unavailable = missing.includes(id)
       const problem = unavailable
-        ? '不可用'
-        : [conflicts.includes(id) && '已更改', restricted.includes(id) && '禁止使用']
+        ? tr('不可用')
+        : [conflicts.includes(id) && tr('已更改'), restricted.includes(id) && tr('禁止使用')]
             .filter(Boolean)
             .join('、')
       return problem ? [{ number: i + 1, name: unavailable ? '' : names?.[id] || '', problem }] : []
@@ -398,7 +399,7 @@ export async function checkBatch(rows: BatchRow[], signal?: AbortSignal) {
   if (result.missing.length || result.conflicts.length) {
     const issues = describeIssues(rows, result)
     report(issues)
-    throw new RequestError(issues.summary + '，请核对后重新选择', 409)
+    throw new RequestError(issues.summary + tr('，请核对后重新选择'), 409)
   }
   return result
 }
@@ -408,7 +409,7 @@ export async function checkDownload(ids: string[], ranges?: Map<string, string>,
   const session = currentSession()
   for (const part of batches(ids.map((id) => ({ id, selection: ranges.get(id) })))) {
     signal?.throwIfAborted()
-    if (session !== currentSession()) throw new DOMException('请求已取消', 'AbortError')
+    if (session !== currentSession()) throw new DOMException(tr('请求已取消'), 'AbortError')
     await checkBatch(part, signal)
   }
 }
@@ -424,15 +425,15 @@ export async function submitRows<T = Record<string, never>>(path: string, rows: 
   }
   const selection = groups.keys().next().value
   const mixed = !!selection && groups.get(selection)!.length !== rows.length
-  if (mixed && path !== '/batch/names') throw Error('选择范围不一致，请重新选择')
+  if (mixed && path !== '/batch/names') throw Error(tr('选择范围不一致，请重新选择'))
   const verify = async () => {
     for (const part of groups.values()) {
-      if (currentSession() !== session) throw new DOMException('请求已取消', 'AbortError')
+      if (currentSession() !== session) throw new DOMException(tr('请求已取消'), 'AbortError')
       await checkBatch(part)
     }
   }
   if (selection) await verify()
-  if (currentSession() !== session) throw new DOMException('请求已取消', 'AbortError')
+  if (currentSession() !== session) throw new DOMException(tr('请求已取消'), 'AbortError')
   const body = {
     ...data,
     ids: rows.map((a) => a.id),

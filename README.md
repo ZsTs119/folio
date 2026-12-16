@@ -1,64 +1,68 @@
-# Folio
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/svg/folio-horizontal-white.svg">
+    <img src="docs/brand/svg/folio-horizontal.svg" width="228" alt="Folio">
+  </picture>
+</p>
 
-Folio 是团队共用的素材库。用多级文件夹区分产品、项目和拍摄批次，用标签串联同一主题。账号由管理员创建，不提供公开注册。
+<h3 align="center">A self-hosted media library for creative teams</h3>
 
-[V1.1 产品与权限](docs/v1.1/product.md) · [交互与快捷键](docs/v1.1/interactions.md) · [双主题设计](docs/v1.1/design/README.md) · [本地交付与验收](docs/v1.1/delivery.md) · [部署与回滚](docs/operations.md)
+<p align="center">Find the shot, share the exact moment, and deliver the film, covers, and copy together.</p>
 
-本工作区为 V1.1。[测试站](https://note-test.patch-x.cn/folio/) 的实际版本以经授权的部署记录为准。[V1.0 交付记录](docs/delivery.md) 仅供历史对照。
+<p align="center">
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a>　 /　<a href="#quick-start">Quick start</a> · <a href="docs/showcase/README.md">Product tour</a> · <a href="docs/guide/self-host.md">Self-hosting</a> · <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-## 第一次使用
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/showcase/en/library-dark.jpg">
+    <img src="docs/showcase/en/library.jpg" width="100%" alt="Folio showing project folders, a grid of footage and artwork, and details for the selected film">
+  </picture>
+</p>
 
-每个账号首次正常进入 V1.1 时会看到「探索 Folio」。需要改密时先改密，通过站内链接进入时先看分享内容。点「稍后了解」或关闭后不会自动重弹。左下角账号菜单里的「探索 Folio」可以接着看，完成六页后再打开会从欢迎页开始。「设置 → 外观 → 显示使用提示」可单独关闭场景提示。
+## “Use the wave at 00:18.”
 
-1. 输入团队账号，按回车后输入密码。首次登录需要修改初始密码。勾选“在此设备记住账号”后，锁屏页会显示头像与姓名。它不会保存密码。
-2. 左栏点击文件夹进入，网格单击看信息，双击进入。「本层」先列子文件夹，再列直属素材。「含子文件夹」平铺下级素材。管理员可在检查器查看、覆盖或恢复上传规则。
-3. 点云朵上箭头选择文件或文件夹，也可以拖入、粘贴。确认目标、描述、来源、标签和命名预览。选中部分缩略图可以一起修改。先提交符合要求的文件，其余保留在原批次。归属未定时请明确选择「待整理」。
-4. 目录内搜索默认包含下级。在搜索框用上下键选标签，回车添加后可继续输入，Shift + Enter 按文字查原编号、文件名和说明。筛选可改为本层、组合多标签、日期、上传人和状态。切到全库保留条件。
-5. 单击素材看详情，双击或空格快速查看，方向键切换，Esc 返回。多选后可移动、标记、按预览批量改名或加入选集。右键文件选择「复制站内链接」，已登录且有权限的同事打开后会看到预览，关闭预览即可在原目录找到已选中的文件。窄屏底栏的省略号可展开完整路径。视频播放器还能「复制当前时间链接」。文件夹和选集也可以分享，链接不会授予新权限。个人选集仅自己可见，团队选集可指定成员查看或共同编辑。
-6. 在作品目录选择「作品交付」核对视频、两种封面和文案。缺件、多个版本、受限项和已弃用项需人工核对。整目录、选集及多选下载先查看清单，再逐包领取。下载前确认实际发布授权。
-7. 左下角账号菜单可设置主题、壁纸、头像和密码。管理员还可管理成员、查看操作记录和恢复误删内容。
+Move across a video thumbnail to scrub. Double-click to open the frame you just saw, then copy a timestamp link for your editor. They sign in and land on the same moment. Press `Esc` to return to the shoot with your selection intact.
 
-在「上传任务」里查看分片传输方式和预览状态。直传失败从当前分片中转。刷新或重新登录后，在同一浏览器、同一账号的「上传任务」里选择「继续整理」，重选原文件。名称、大小和摘要匹配后才复用相应任务的成功分片。草稿仅在本机保存整理信息，清除站点数据会移除这份草稿。
+<p align="center"><img src="docs/showcase/en/scrub.gif" width="768" alt="Scrubbing Coastal Escape to 00:18 and opening the player at that point"></p>
 
-| 常用操作 | Windows / macOS |
+## Quick start
+
+For a fresh local library, install Docker with Compose v2. Folio builds from source and stores your files locally. No cloud account is required.
+
+```bash
+git clone https://github.com/ZsTs119/patchx-note-matter.git folio
+cd folio
+docker compose --parallel 1 up -d --build
+docker compose --parallel 1 exec api setup-admin
+```
+
+Enter a temporary password at the terminal. Open [Folio on this computer](http://127.0.0.1:18674/folio/), sign in as `admin`, then change the password. Invite your team from **Settings → Members** by creating accounts. There is no public registration.
+
+Already have a library? [Back up and upgrade](docs/guide/self-host.md#back-up-and-restore) before switching versions. Keep the same Compose project name and storage path. Run `setup-admin` only on an empty instance.
+
+## A shoot, from selects to delivery
+
+| [Find the right shot](docs/showcase/en/find.gif) | [Make a shortlist](docs/showcase/en/collect.gif) |
 | --- | --- |
-| 搜索 | Ctrl / ⌘ + F |
-| 逐项增减选择 | Ctrl / ⌘ + 单击 |
-| 选择连续范围 | Shift + 单击或方向键 |
-| 多选 | 从空白处框选，或 Ctrl / ⌘ + A 固定当前查询的全部素材，再逐项排除 |
-| 移动 | 拖到目标文件夹或使用右键菜单，Ctrl / ⌘ + Z 撤销最近的移动 |
-| 重命名 | Windows 按 F2，macOS 按 Return，也可用右键菜单。保留扩展名 |
-| 移到回收站 | 管理员可按 Delete 或使用右键菜单 |
+| [![Search by tag and filter](docs/showcase/en/filter.jpg)](docs/showcase/en/find.gif) | [![Selecting assets across folders](docs/showcase/en/picks.jpg)](docs/showcase/en/collect.gif) |
+| Search names, notes and tags. Combine a location with a date, file type or usage status. | Drag picks into a personal or team collection. Originals stay in their folders. |
+| **[Share a moment](docs/showcase/en/share.gif)** | **[Check the handoff](docs/showcase/en/delivery.gif)** |
+| [![Timestamp link in the player](docs/showcase/en/share.jpg)](docs/showcase/en/share.gif) | [![Video, two covers and caption in Delivery](docs/showcase/en/delivery.jpg)](docs/showcase/en/delivery.gif) |
+| Links follow files when they move. The person opening a link still needs access. | Review the video, landscape and portrait covers, and caption. Download one file or the full ZIP. |
 
-六页引导可暂停、重播和试用。用左右键或在演示控件外横滑翻页，按 Esc 收起当前预览或退出。练习使用[随应用提供的示例](web/public/explore-credits.txt)，不改动素材库、发送邀请或写入剪贴板。
+### Keep control of the originals
 
-## 开发
+- **Resume uploads.** Re-select the source file after signing back in. Folio checks its name, size and digest before reusing completed parts.
+- **Mark restricted media.** A content-level block also applies to duplicate uploads. Members cannot download a blocked original or include it in a ZIP.
+- **Work in English or Simplified Chinese.** Set your language and theme independently. [Preview the four coastal wallpapers](docs/showcase/en/wallpaper.gif) or switch to still images.
 
-前端使用 React、TypeScript、Vite、Motion、TanStack Query 和 Virtual。后端使用 Go、Chi、pgx、sqlc 和 PostgreSQL。一个二进制分别运行 API 与媒体处理服务。浏览器和服务只访问 Folio 自己的接口、表和对象路径。测试站固定使用现有 HTTPS 站点的 `/folio/` 路径。浏览器向 TOS 直传，测试服务器优先通过同地域内网读取并校验。仓库不包含实际环境配置、账号口令或团队素材原件。
+## Under the hood
 
-本地需要 Go 1.26、Node.js 22（本次实测使用 22 系列）、npm、GNU Make、PostgreSQL、Python 3、FFmpeg 和 ffprobe。需要重新生成数据库代码时使用 sqlc 1.31.1。可选安装 vipsthumbnail。以下命令在项目根目录的 Bash 执行。
+React and TypeScript power the workspace. A Go API serves the app and enforces access rules. A separate worker uses FFmpeg to generate previews. PostgreSQL holds the catalog. The default Compose installation keeps originals and previews in a private volume.
 
-```bash
-make deps
-mkdir -p .local
-cp -n config/example.yaml .local/folio.yaml
-chmod 600 .local/folio.yaml
-```
+[User guide](docs/guide/usage.md) · [Storage and recovery](docs/guide/self-host.md) · [Development](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-将本地独立数据库的连接信息填入 `.local/folio.yaml`。开发实例只绑定回环地址，使用 `folio_dev`。未配置 TOS 时，开发文件存放在该配置的工作目录下。数据库账号须能在指定的本地库创建这个 Schema。
+## License and credits
 
-```bash
-make migrate
-make bootstrap
-make web
-make serve
-```
-
-V1.1 需要完成增量迁移 `000002`。已有实例请先看[数据保护](docs/v1.1/safety.md)，跳过 `bootstrap`。`bootstrap` 只在空实例中创建初始管理员，口令通过终端交互输入。用另一个终端运行 `make worker` 启动处理预览的必要服务。默认地址为 <http://127.0.0.1:18674/>。前端开发时可以运行 `make dev`，从 <http://127.0.0.1:5173/> 访问。若使用其他端口，同步修改本地配置中的来源列表与开发代理。
-
-## 检查
-
-- `make test` 校验 27 张 V1.0 确认稿和 16 张 V1.1 场景稿、Go 测试、前端类型和 Vitest。使用 `go vet -p 1 ./...` 检查 Go 代码。
-- PostgreSQL 集成测试仅连接回环地址端口 55487 上的独立测试集群，用户为 `folio_ci`，须能在该集群创建临时数据库。提供本地环境变量 `FOLIO_CI_KEY` 后运行 `make test-db`。未提供时，普通测试中的数据库用例会跳过。
-- `make generate` 从 `db/queries.sql` 和迁移生成 `internal/store`。检查生成结果再提交。用 `make build` 生成 Linux amd64 二进制和前端成品。
-- [V1.1 验收矩阵](docs/v1.1/acceptance.md) 与[基础验收](docs/acceptance.md) 区分代码、接口、浏览器和实际环境。浏览器验收按项目规则使用指定的 Google Chrome 扩展。
+Copyright © 2026 ZsTs119. Folio code is licensed under [AGPL-3.0-only](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) and [demo credits](docs/showcase/README.md#credits) for media and dependency terms. The gallery shows a fictional studio using an isolated library.

@@ -1,3 +1,4 @@
+import { tr, useLanguage, syncLanguage } from './i18n/locale'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
@@ -42,9 +43,9 @@ function SignedIn({ user }: { user: User }) {
   if (module === null)
     return (
       <div className="center-state">
-        <strong>工作区载入失败</strong>
+        <strong>{tr('工作区载入失败')}</strong>
         <button className="pill" onClick={() => location.reload()}>
-          重新载入
+          {tr('重新载入')}
         </button>
       </div>
     )
@@ -69,6 +70,10 @@ function App() {
     refetchInterval: (q) => (q.state.data ? 120000 : false),
   })
   const user = query.data || null
+  useLanguage()
+  useLayoutEffect(() => {
+    syncLanguage(user ? user.preferences.locale ?? 'zh-CN' : undefined)
+  }, [user])
   const last = useRef({ epoch: currentSession(), user })
   useLayoutEffect(() => {
     const prior = last.current
@@ -120,9 +125,9 @@ function App() {
   const showLogin = !query.isPending && !(query.isError && !user) && (!user || user.mustChange)
   const retry = (
     <div className="center-state">
-      <strong>暂时无法连接 Folio</strong>
+      <strong>{tr('暂时无法连接 Folio')}</strong>
       <button className="pill" onClick={() => query.refetch()}>
-        重新连接
+        {tr('重新连接')}
       </button>
     </div>
   )

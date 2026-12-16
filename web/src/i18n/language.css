@@ -1,0 +1,29 @@
+.login-language {
+  position: absolute;
+  inset: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) auto auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 18px;
+  background: #08172559;
+  backdrop-filter: blur(16px);
+}
+.login-language select {
+  color: white;
+  font: 500 13px/20px system-ui, sans-serif;
+  background: transparent;
+  cursor: pointer;
+  border: 0;
+}
+.login-language option { color: CanvasText; background: Canvas }
+html:lang(en) { --verifying-text: "Checking access…" }
+html:lang(en) .settings .nav-row { font-size: 13px }
+html:lang(en) .setting h3 { overflow-wrap: anywhere }
+html:lang(en) .explore-copy p { text-wrap: pretty }
+@media(max-height: 480px), (max-width: 450px) {
+  .login-language { padding: 8px; right: 8px; top: 8px }
+  .login-language select { position: absolute; inset: 0; opacity: 0; width: 100% }
+  .login-language:focus-within { outline: 2px solid white }
+}

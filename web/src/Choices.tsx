@@ -1,3 +1,4 @@
+import { tr, language } from './i18n/locale'
 import { useState, useRef, type KeyboardEvent } from 'react'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Folder, LayoutGrid, Search } from 'lucide-react'
 import { Avatar, Dropdown, Icon, Modal } from './ui'
@@ -79,12 +80,12 @@ type DirectoryProps = {
 export function Directory({
   value,
   set,
-  root = '待整理',
+  root = tr('待整理'),
   exclude,
   omit,
   deep,
   original,
-  title = '选择文件夹',
+  title = tr('选择文件夹'),
   back,
 }: DirectoryProps & { back: () => void }) {
   const s = useLib()
@@ -101,7 +102,7 @@ export function Directory({
     .slice(0, 3)
   const toggle = (k: string, open: boolean) =>
     expand((old) => (open ? [...new Set([...old, k])] : old.filter((v) => v !== k)))
-  const special = (k: string) => (k === '__original' ? '恢复到原位置' : root)
+  const special = (k: string) => (k === '__original' ? tr('恢复到原位置') : root)
   const path = (k: string) => (!k || k === '__original' ? special(k) : folderLabel(folders, k))
   const list = useRef<HTMLDivElement>(null)
   const valid = id !== omit && (!id || (id === '__original' && original) || folders.some((x) => x.id === id))
@@ -141,7 +142,7 @@ export function Directory({
           style={{ marginLeft: Math.min(18 * level, 100) }}
         >
           {branch ? (
-            <Icon title={(open ? '收起' : '展开') + f.name} onClick={() => toggle(k, !open)}>
+            <Icon title={(open ? tr('收起') : tr('展开')) + ' ' + f.name} onClick={() => toggle(k, !open)}>
               {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
             </Icon>
           ) : (
@@ -174,7 +175,7 @@ export function Directory({
       <header className="row">
         <button type="button" className="blue" onClick={back}>
           <ChevronLeft size={18} />
-          {deep !== undefined ? '筛选' : '返回'}
+          {deep !== undefined ? tr('筛选') : tr('返回')}
         </button>
         <h2 className="grow">{title}</h2>
         <button
@@ -186,7 +187,7 @@ export function Directory({
             set(id, sub)
           }}
         >
-          完成
+          {tr('完成')}
         </button>
       </header>
       <label className="inner-search">
@@ -195,7 +196,7 @@ export function Directory({
           type="text"
           autoFocus
           data-initial-focus
-          placeholder="搜索文件夹"
+          placeholder={tr('搜索文件夹')}
           value={q}
           onChange={(e) => find(e.target.value)}
         />
@@ -207,19 +208,19 @@ export function Directory({
               .filter((f) => path(f.id).toLowerCase().includes(q.trim().toLowerCase()))
               .map((x) => row(x.id, 0, true))}
             {!folders.some((f) => path(f.id).toLowerCase().includes(q.trim().toLowerCase())) && (
-              <p className="muted">没有匹配的文件夹</p>
+              <p className="muted">{tr('没有匹配的文件夹')}</p>
             )}
           </>
         ) : (
           <>
             {recent.length > 0 && (
               <>
-                <p>最近使用</p>
+                <p>{tr('最近使用')}</p>
                 {recent.map((k) => row(k, 0, true))}
                 <div className="rule" />
               </>
             )}
-            <p>文件夹</p>
+            <p>{tr('文件夹')}</p>
             {original && row('__original')}
             {row('')}
             {folders.filter((f) => !f.parent).map((f) => row(f.id))}
@@ -227,11 +228,11 @@ export function Directory({
         )}
       </div>
       <footer>
-        <div className="ellipsis muted">{valid ? path(id) : '请选择其他位置'}</div>
+        <div className="ellipsis muted">{valid ? path(id) : tr('请选择其他位置')}</div>
         {deep !== undefined && (
           <label className="row">
             <input type="checkbox" checked={sub} onChange={(e) => include(e.target.checked)} />
-            包含子文件夹
+            {tr('包含子文件夹')}
           </label>
         )}
       </footer>
@@ -243,17 +244,17 @@ export function FolderSelect(p: DirectoryProps) {
   const s = useLib()
   const name =
     p.value === '__original'
-      ? '恢复到原位置'
+      ? tr('恢复到原位置')
       : p.value
         ? folderLabel(s.tree.folders, p.value)
-        : p.root || '待整理'
+        : p.root || tr('待整理')
   return (
     <>
       <button
         className="place-trigger"
         type="button"
         id={p.id || 'folder-picker'}
-        aria-label={p.title || '选择文件夹'}
+        aria-label={p.title || tr('选择文件夹')}
         onClick={() => show(true)}
       >
         <Folder size={18} />
@@ -263,7 +264,7 @@ export function FolderSelect(p: DirectoryProps) {
         <ChevronRight size={16} />
       </button>
       {open && (
-        <Modal className="directory-modal" title={p.title || '选择文件夹'} close={() => show(false)}>
+        <Modal className="directory-modal" title={p.title || tr('选择文件夹')} close={() => show(false)}>
           <Directory
             {...p}
             set={(k) => {
@@ -293,19 +294,19 @@ export function Calendar({
   return (
     <section className="calendar">
       <header className="row">
-        <Icon title="上个月" onClick={() => move(new Date(y, m - 1, 1))}>
+        <Icon title={tr('上个月')} onClick={() => move(new Date(y, m - 1, 1))}>
           <ChevronLeft size={16} />
         </Icon>
         <strong className="grow">
-          {y} 年 {m + 1} 月
+          {new Date(y, m, 1).toLocaleDateString(language(), { month: 'long', year: 'numeric' })}
         </strong>
-        <Icon title="下个月" onClick={() => move(new Date(y, m + 1, 1))}>
+        <Icon title={tr('下个月')} onClick={() => move(new Date(y, m + 1, 1))}>
           <ChevronRight size={16} />
         </Icon>
       </header>
       <div>
-        {[...'一二三四五六日'].map((d) => (
-          <small key={d}>{d}</small>
+        {[...tr('一二三四五六日')].map((d, index) => (
+          <small key={index}>{d}</small>
         ))}
         {Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => {
           const date = new Date(y, m, i + 1),
@@ -332,7 +333,7 @@ export function Calendar({
           )
         })}
       </div>
-      <p className="muted">{first ? start + ' 至 ' + end : '已选 ' + start + '，请选择结束日期'}</p>
+      <p className="muted">{first ? start + ' ' + tr('至') + ' ' + end : tr('已选') + ' ' + start + tr('，请选择结束日期')}</p>
     </section>
   )
 }

@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+if ! test -t 0; then
+  echo 'Run in an interactive terminal.' >&2
+  exit 1
+fi
+trap 'stty echo' EXIT
+trap 'exit 1' INT TERM HUP
+stty -echo
+printf 'Temporary admin password (10+ characters): ' >&2
+IFS= read -r first
+printf '\nRepeat password: ' >&2
+IFS= read -r second
+printf '\n' >&2
+if [ "$first" != "$second" ] || [ -z "$first" ]; then
+  echo 'Passwords must match.' >&2
+  exit 1
+fi
+printf '%s\n' "$first" | folio bootstrap -config /opt/folio/folio.yaml -account admin -name Admin
+echo 'Account admin created. Change this password when signing in.'

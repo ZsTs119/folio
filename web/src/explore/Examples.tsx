@@ -1,3 +1,4 @@
+import { tr, quantity } from '../i18n/locale'
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import {
   ArrowDown,
@@ -88,7 +89,7 @@ function Welcome() {
     <div
       className="explore-folder"
       role="img"
-      aria-label="玻璃文件夹中展开的灯塔照片、海上日落视频和音频卡片"
+      aria-label={tr('玻璃文件夹中展开的灯塔照片、海上日落视频和音频卡片')}
     >
       <div className="explore-folder-back" />
       <div className="explore-leaf left">
@@ -123,26 +124,26 @@ function Organize({ time, manual }: DemoProps) {
   const [selected, select] = useState([true, true, true, true])
   const [tags, setTags] = useState([true, true])
   const [label, write] = useState<string>()
-  const automatic = '海边空镜'.slice(0, Math.max(0, Math.floor((time - 1700) / 420)))
+  const automatic = tr('海边空镜').slice(0, Math.max(0, Math.floor((time - 1700) / (tr('海边空镜').length > 4 ? 138 : 420))))
   return (
     <div className="explore-organize">
       <div className="explore-edit">
-        <label htmlFor="explore-title">内容描述</label>
+        <label htmlFor="explore-title">{tr('内容描述')}</label>
         <input
-          aria-label="试填内容描述"
+          aria-label={tr('试填内容描述')}
           id="explore-title"
           maxLength={22}
-          placeholder="试试批量命名"
+          placeholder={tr('试试批量命名')}
           autoComplete="off"
           spellCheck={false}
           value={label ?? automatic}
           onChange={(e) => write(e.target.value)}
           onFocus={(e) => e.currentTarget.select()}
         />
-        {['实拍', '海边'].map((tag, i) => (
+        {[tr('实拍'), tr('海边')].map((tag, i) => (
           <button
             key={tag}
-            aria-label={'示例标签 ' + tag}
+            aria-label={tr('示例标签') + ' ' + tag}
             aria-pressed={tags[i]}
             className={'explore-token tag' + i + (!manual && time < 930 + 330 * i ? ' faded' : '')}
             onClick={() => setTags(tags.map((v, k) => (i === k ? !v : v)))}
@@ -161,7 +162,7 @@ function Organize({ time, manual }: DemoProps) {
             <button
               key={i}
               aria-pressed={picked}
-              aria-label={'示例视频 ' + (i + 1) + '，' + name}
+              aria-label={tr('示例视频') + ' ' + (i + 1) + tr('，') + name}
               data-tip={name}
               className={!manual && time < 60 + i * 135 ? 'faded' : ''}
               onClick={() => select(selected.map((v, k) => (i === k ? !v : v)))}
@@ -239,11 +240,11 @@ function Scrub({ time, manual, interact, reduce, shot, name }: DemoProps & { sho
             role="slider"
             tabIndex={0}
             data-gesture=""
-            aria-label="试试左右扫片，空格切换快速预览"
+            aria-label={tr('试试左右扫片，空格切换快速预览')}
             aria-valuemin={0}
             aria-valuemax={6}
             aria-valuenow={Math.round(fraction * 60) / 10}
-            aria-valuetext={(fraction * 6).toFixed(1) + ' 秒'}
+            aria-valuetext={(fraction * 6).toFixed(1) + ' ' + tr('秒')}
             onPointerMove={drag}
             onPointerDown={(e) => {
               if (!e.isPrimary || e.button !== 0) return
@@ -265,18 +266,18 @@ function Scrub({ time, manual, interact, reduce, shot, name }: DemoProps & { sho
               <b style={{ width: 100 * fraction + '%' }}>{!manual && !reduce && <Pointer />}</b>
             </i>
           </span>
-          {manual && moving && <small>{failed ? '片段暂不可用' : (fraction * 6).toFixed(1) + ' 秒'}</small>}
+          {manual && moving && <small>{failed ? tr('片段暂不可用') : (fraction * 6).toFixed(1) + ' ' + tr('秒')}</small>}
         </>
       )}
       <button
         type="button"
         data-example-preview=""
         aria-expanded={big}
-        aria-label={big ? '收起示例预览' : video ? '快速查看海浪示例' : '快速查看 ' + name}
+        aria-label={big ? tr('收起示例预览') : video ? tr('快速查看海浪示例') : tr('快速查看') + ' ' + name}
         onClick={toggle}
       >
         {big ? <X size={18} /> : video ? <Play size={12} fill="white" /> : null}
-        {big ? '收起' : video ? '00:06' : name}
+        {big ? tr('收起') : video ? '00:06' : name}
       </button>
     </div>
   )
@@ -334,7 +335,7 @@ function Find(props: DemoProps) {
             <button
               key={t}
               className={'explore-token tag' + (i % 2)}
-              aria-label={'移除示例标签 ' + t}
+              aria-label={tr('移除示例标签') + ' ' + t}
               onClick={() => {
                 setTags(tags.filter((x) => x !== t))
                 focus()
@@ -348,7 +349,7 @@ function Find(props: DemoProps) {
           {literal && (
             <button
               className="explore-token"
-              aria-label={'移除示例文字 ' + literal}
+              aria-label={tr('移除示例文字') + ' ' + literal}
               onClick={() => {
                 search('')
                 focus()
@@ -360,8 +361,8 @@ function Find(props: DemoProps) {
           )}
           <input
             ref={editor}
-            aria-label="试着搜索示例素材"
-            placeholder={!typed && !tags.length ? '试试输入海边' : ''}
+            aria-label={tr('试着搜索示例素材')}
+            placeholder={!typed && !tags.length ? tr('试试输入海边') : ''}
             maxLength={12}
             autoComplete="off"
             spellCheck={false}
@@ -414,7 +415,7 @@ function Find(props: DemoProps) {
             )}
             <button onClick={() => accept()}>
               <Search size={18} />
-              按文字搜索
+              {tr('按文字搜索')}
               <span>
                 <kbd>⇧</kbd> +{' '}
                 <kbd>
@@ -426,12 +427,12 @@ function Find(props: DemoProps) {
               <small>
                 <ArrowUp size={13} />
                 <ArrowDown size={13} />
-                选择 · {options.length} 个标签
+                {tr('选择 ·')} {quantity(options.length, '个标签')}
               </small>
             )}
           </div>
         ) : (
-          <div className="explore-shortcut">{result ? '空格快速预览' : '未找到示例'}</div>
+          <div className="explore-shortcut">{result ? tr('空格快速预览') : tr('未找到示例')}</div>
         )}
       </div>
       {result ? (
@@ -441,14 +442,14 @@ function Find(props: DemoProps) {
           className="explore-empty"
           onClick={() => {
             search('')
-            setTags(['实拍'])
-            write('海边')
+            setTags([tr('实拍')])
+            write(tr('海边'))
             select(0)
             expand(true)
             focus()
           }}
         >
-          试试「海边」
+          {tr('试试「海边」')}
         </button>
       )}
     </div>
@@ -479,7 +480,7 @@ function Collect({ time, manual, reduce }: DemoProps) {
     <div className="explore-collect">
       <button
         className={'explore-stack' + (drag ? ' dragging' : '') + (joined ? ' added' : '')}
-        aria-label="将三份示例拖到团队选集，或点击加入"
+        aria-label={tr('将三份示例拖到团队选集，或点击加入')}
         data-gesture=""
         data-escape={drag ? '' : undefined}
         onKeyDown={(e) => {
@@ -547,8 +548,8 @@ function Collect({ time, manual, reduce }: DemoProps) {
       <div ref={target} className={'explore-team' + (drag?.over ? ' accepting' : '')}>
         <div>
           <Users size={25} />
-          <strong>先听见海</strong>
-          <small aria-live={manual ? 'polite' : 'off'}>{joined ? '已加入 3 项' : '团队选集'}</small>
+          <strong>{tr('先听见海')}</strong>
+          <small aria-live={manual ? 'polite' : 'off'}>{joined ? tr('已加入 3 项') : tr('团队选集')}</small>
         </div>
         <div className="explore-members">
           {[0, 1, 2, ...(invited ? [3] : [])].map((i) => (
@@ -556,16 +557,16 @@ function Collect({ time, manual, reduce }: DemoProps) {
               <UserRound />
             </i>
           ))}
-          <button aria-label="模拟邀请协作成员" aria-pressed={invited} onClick={() => invite(!invited)}>
+          <button aria-label={tr('模拟邀请协作成员')} aria-pressed={invited} onClick={() => invite(!invited)}>
             {invited ? <Check /> : <Plus />}
           </button>
         </div>
-        <div className="explore-access" role="group" aria-label="试试切换示例成员权限">
+        <div className="explore-access" role="group" aria-label={tr('试试切换示例成员权限')}>
           <button aria-pressed={!coedit} onClick={() => choose(false)}>
-            仅查看
+            {tr('仅查看')}
           </button>
           <button aria-pressed={coedit} onClick={() => choose(true)}>
-            共同编辑
+            {tr('共同编辑')}
           </button>
         </div>
       </div>
@@ -609,11 +610,11 @@ function Share({ time, manual, interact, reduce }: DemoProps) {
   return (
     <div className="explore-share">
       <button className="explore-swap" onClick={toggle}>
-        {video ? '试试文件链接' : '试试视频时间点'}
+        {video ? tr('试试文件链接') : tr('试试视频时间点')}
       </button>
       {!video ? (
         <div className={'explore-tree' + (copied ? ' located' : '')}>
-          {['品牌片', '海边拍摄', '风景空镜'].map((name, i) => (
+          {[tr('品牌片'), tr('海边拍摄'), tr('风景空镜')].map((name, i) => (
             <div key={name} className={copied && !manual && time < 2300 + i * 300 ? 'faded' : ''}>
               <ChevronDown size={17} />
               <span>
@@ -633,7 +634,7 @@ function Share({ time, manual, interact, reduce }: DemoProps) {
             type="range"
             min={0}
             max={41}
-            aria-label="调整示例分享秒点"
+            aria-label={tr('调整示例分享秒点')}
             aria-valuetext={stamp}
             value={second}
             onChange={(e) => {
@@ -648,8 +649,8 @@ function Share({ time, manual, interact, reduce }: DemoProps) {
         ref={file}
         data-example-preview=""
         aria-expanded={preview}
-        aria-label={preview ? '收起示例预览' : video ? '预览示例视频时间点' : '预览海岸灯塔示例图片'}
-        data-tip={video ? '当前时间链接会保留这一秒' : '右键选择「复制站内链接」'}
+        aria-label={preview ? tr('收起示例预览') : video ? tr('预览示例视频时间点') : tr('预览海岸灯塔示例图片')}
+        data-tip={video ? tr('当前时间链接会保留这一秒') : tr('右键选择「复制站内链接」')}
         onClick={() => enlarge(!preview)}
         onContextMenu={(e) => {
           e.preventDefault()
@@ -666,7 +667,7 @@ function Share({ time, manual, interact, reduce }: DemoProps) {
             </>
           )}
         </Photo>
-        {video ? '先听见海.mp4' : '海岸灯塔.jpg'}
+        {video ? tr('先听见海.mp4') : tr('海岸灯塔.jpg')}
       </button>
       <button
         className={'explore-link' + (copied ? ' copied' : '') + (menu ? ' menu-open' : '')}
@@ -689,11 +690,11 @@ function Share({ time, manual, interact, reduce }: DemoProps) {
         <span aria-live={manual ? 'polite' : 'off'}>
           {copied
             ? video
-              ? '已定位到 ' + stamp
-              : '已定位文件'
+              ? tr('已定位到') + ' ' + stamp
+              : tr('已定位文件')
             : video
-              ? '复制当前时间链接'
-              : '复制站内链接'}
+              ? tr('复制当前时间链接')
+              : tr('复制站内链接')}
         </span>
         {!copied && !manual && !reduce && <Pointer />}
       </button>
@@ -708,12 +709,12 @@ function Deliver({ time, manual }: DemoProps) {
   return (
     <div className={'explore-deliver' + (all ? ' packaged' : '')}>
       <div className="explore-pieces">
-        {['主片', '横版封面', '竖版封面', '发布文案'].map((name, i) => (
+        {[tr('主片'), tr('横版封面'), tr('竖版封面'), tr('发布文案')].map((name, i) => (
           <button
             key={name}
             className={!manual && time < i * 240 ? 'faded' : ''}
             onClick={() => choose(i)}
-            aria-label={i === 3 ? '演示复制文案' : '演示单独下载' + name}
+            aria-label={i === 3 ? tr('演示复制文案') : tr('演示单独下载') + name}
           >
             {i === 3 ? (
               <span className="explore-paper">
@@ -734,7 +735,7 @@ function Deliver({ time, manual }: DemoProps) {
               </Photo>
             )}
             <span className={single === i ? 'explore-outcome' : ''} aria-live={manual ? 'polite' : 'off'}>
-              {single === i ? (i === 3 ? '已模拟复制' : '已模拟下载') : name}
+              {single === i ? (i === 3 ? tr('已模拟复制') : tr('已模拟下载')) : name}
             </span>
             {(all || single === i) && (
               <i className="explore-tick">
@@ -750,7 +751,7 @@ function Deliver({ time, manual }: DemoProps) {
         onClick={() => choose(all ? -1 : 4)}
       >
         {all ? <Check /> : <Download />}
-        {all ? '示例包已就绪 · 4 项' : '整套发布包'}
+        {all ? tr('示例包已就绪 · 4 项') : tr('整套发布包')}
       </button>
     </div>
   )

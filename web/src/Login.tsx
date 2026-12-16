@@ -1,8 +1,10 @@
+import { tr } from './i18n/locale'
+import { LanguagePicker } from './i18n/LanguagePicker'
 import { useEffect, useState, useRef, type FormEvent } from 'react'
 import { ArrowRight, LoaderCircle, UserRoundPlus, X } from 'lucide-react'
 import { AnimatePresence, motion, useIsPresent } from 'motion/react'
 import { LoginWall, useWallpaper } from './LoginWall'
-import { API, client, post, setSession, accountChanged, recall, save, type User, type Person } from './model'
+import { RequestError, API, client, post, setSession, accountChanged, recall, save, type User, type Person } from './model'
 import { Avatar } from './ui'
 type Remembered = Person & { account: string; photo?: string }
 export async function rememberUser(u: User, include = false) {
@@ -89,7 +91,7 @@ export function Login({ user }: { user: User | null }) {
     setBusy(true)
     try {
       if (step === 'change') {
-        if (pass !== again) throw Error('两次输入的密码不一致')
+        if (pass !== again) throw Error(tr('两次输入的密码不一致'))
         await post('/me/password', { current: entered.current || old, password: pass })
         entered.current = ''
         setOld('')
@@ -108,8 +110,8 @@ export function Login({ user }: { user: User | null }) {
       setSession(u)
       accountChanged()
     } catch (err) {
-      if (step === 'change' && err instanceof Error && err.message === '当前密码不正确') entered.current = ''
-      setError(err instanceof Error ? err.message : '请重新登录')
+      if (step === 'change' && err instanceof RequestError && err.reason === 'invalid_current_password') entered.current = ''
+      setError(err instanceof Error ? err.message : tr('请重新登录'))
       bump((x) => x + 1)
       setPass('')
       setAgain('')
@@ -134,6 +136,7 @@ export function Login({ user }: { user: User | null }) {
         transition: { type: 'tween', duration: moving ? 0.43 : 0, delay: moving ? 0.08 : 0, ease: 'easeOut' },
       }}
     >
+      <LanguagePicker />
       <LoginWall choice={choice} mode={mode} leaving={!present} />
       <section className={'identity ' + step}>
         <AnimatePresence mode="wait" initial={false}>
@@ -145,7 +148,7 @@ export function Login({ user }: { user: User | null }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
             >
-              <h2>{editing ? '移除此设备上的账号' : '选择 Folio 账号'}</h2>
+              <h2>{editing ? tr('移除此设备上的账号') : tr('选择 Folio 账号')}</h2>
               <div>
                 {known.map((v) => (
                   <button
@@ -172,7 +175,7 @@ export function Login({ user }: { user: User | null }) {
                     <span className="lock-disc">
                       <UserRoundPlus size={44} />
                     </span>
-                    其他账号
+                    {tr('其他账号')}
                   </button>
                 )}
               </div>
@@ -183,9 +186,9 @@ export function Login({ user }: { user: User | null }) {
                     select(chosen)
                   }}
                 >
-                  取消
+                  {tr('取消')}
                 </button>
-                <button onClick={() => edit(!editing)}>{editing ? '完成' : '管理'}</button>
+                <button onClick={() => edit(!editing)}>{editing ? tr('完成') : tr('管理')}</button>
               </div>
             </motion.div>
           ) : (
@@ -201,23 +204,12 @@ export function Login({ user }: { user: User | null }) {
                 <Avatar person={chosen} size={104} photo={chosen.photo} />
               ) : (
                 <span className="lock-disc">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 64 64"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="3.5"
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                  >
-                    <path d="M22 15v-3q0-7 7-7h22q7 0 7 7v31q0 7-7 7h-4" />
-                    <rect x="8" y="15" width="36" height="44" rx="7" />
-                  </svg>
+                  <img className="login-mark" alt="" src={import.meta.env.BASE_URL + "folio-mark-white.svg"} />
                 </span>
               )}
               <h1>
                 {step === 'change'
-                  ? '请修改初始密码'
+                  ? tr('请修改初始密码')
                   : step === 'account'
                     ? 'Folio'
                     : chosen?.name || account}
@@ -235,8 +227,8 @@ export function Login({ user }: { user: User | null }) {
                       autoFocus
                       name="username"
                       autoComplete="username"
-                      aria-label="团队账号"
-                      placeholder="输入团队账号"
+                      aria-label={tr('团队账号')}
+                      placeholder={tr('输入团队账号')}
                       maxLength={64}
                       value={account}
                       onChange={(e) => setAccount(e.target.value)}
@@ -258,9 +250,9 @@ export function Login({ user }: { user: User | null }) {
                           required
                           autoFocus={!old}
                           name="current"
-                          aria-label="初始密码"
+                          aria-label={tr('初始密码')}
                           autoComplete="current-password"
-                          placeholder="初始密码"
+                          placeholder={tr('初始密码')}
                           type="password"
                           value={old}
                           onChange={(e) => setOld(e.target.value)}
@@ -273,9 +265,9 @@ export function Login({ user }: { user: User | null }) {
                         autoFocus={!askInitial || !!old}
                         name={step === 'change' ? 'new-password' : 'password'}
                         autoComplete={step === 'change' ? 'new-password' : 'current-password'}
-                        aria-label={step === 'change' ? '新密码' : 'Folio 密码'}
+                        aria-label={step === 'change' ? tr('新密码') : tr('Folio 密码')}
                         type="password"
-                        placeholder={step === 'change' ? '新密码，至少 10 个字符' : '输入 Folio 密码'}
+                        placeholder={step === 'change' ? tr('新密码，至少 10 个字符') : tr('输入 Folio 密码')}
                         value={pass}
                         onChange={(e) => setPass(e.target.value)}
                       />
@@ -287,9 +279,9 @@ export function Login({ user }: { user: User | null }) {
                           required
                           name="confirm-password"
                           autoComplete="new-password"
-                          aria-label="确认新密码"
+                          aria-label={tr('确认新密码')}
                           type="password"
-                          placeholder="再次输入新密码"
+                          placeholder={tr('再次输入新密码')}
                           value={again}
                           onChange={(e) => setAgain(e.target.value)}
                         />
@@ -312,11 +304,11 @@ export function Login({ user }: { user: User | null }) {
                       checked={remember}
                       onChange={(e) => setRemember(e.target.checked)}
                     />
-                    在此设备记住账号
+                    {tr('在此设备记住账号')}
                   </label>
                 ) : step === 'password' ? (
                   <button type="button" onClick={switchUser}>
-                    切换账号
+                    {tr('切换账号')}
                   </button>
                 ) : (
                   <button
@@ -325,7 +317,7 @@ export function Login({ user }: { user: User | null }) {
                       try {
                         await post('/logout')
                       } catch (e) {
-                        setError(e instanceof Error ? e.message : '退出失败')
+                        setError(e instanceof Error ? e.message : tr('退出失败'))
                         return
                       }
                       entered.current = ''
@@ -335,7 +327,7 @@ export function Login({ user }: { user: User | null }) {
                       select()
                     }}
                   >
-                    退出登录
+                    {tr('退出登录')}
                   </button>
                 )}
               </div>
@@ -348,7 +340,7 @@ export function Login({ user }: { user: User | null }) {
 }
 function Next({ busy }: { busy: boolean }) {
   return (
-    <button type="submit" data-tip="继续" aria-label="继续" disabled={busy}>
+    <button type="submit" data-tip={tr('继续')} aria-label={tr('继续')} disabled={busy}>
       {busy ? <LoaderCircle className="spinner" /> : <ArrowRight strokeWidth={2.3} />}
     </button>
   )

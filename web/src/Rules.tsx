@@ -1,3 +1,4 @@
+import { tr, systemMessage } from './i18n/locale'
 import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link2, RotateCcw } from 'lucide-react'
@@ -48,10 +49,10 @@ export function RulesPanel({ folder: f }: { folder: Folder }) {
   if (!info.data)
     return info.isError ? (
       <button className="blue" onClick={() => info.refetch()}>
-        未能读取规则，重试
+        {tr('未能读取规则，重试')}
       </button>
     ) : (
-      <p className="muted">正在读取规则…</p>
+      <p className="muted">{tr('正在读取规则…')}</p>
     )
   return <RuleEditor f={f} saved={info.data} />
 }
@@ -68,7 +69,7 @@ function RuleEditor({ f, saved }: { f: Folder; saved: RuleInfo }) {
   function field(k: keyof Rules, label: string, node: ReactNode) {
     const own = local[k] !== undefined,
       origin = inherit ? s.tree.folders.find((d) => d.id === saved.parentOrigins[k]) : null
-    const source = own ? '本级' : origin ? '继承自 ' + origin.name : '系统默认'
+    const source = own ? tr('本级') : origin ? tr('继承自') + ' ' + origin.name : tr('系统默认')
     return (
       <div key={k} className="rule-field">
         <div className="rule-label">
@@ -80,7 +81,7 @@ function RuleEditor({ f, saved }: { f: Folder; saved: RuleInfo }) {
         <div className="grow">{node}</div>
         {s.admin && own && (
           <Icon
-            title={(inherit && f.parent ? '恢复继承' : '恢复默认') + ' · ' + label}
+            title={(inherit && f.parent ? tr('恢复继承') : tr('恢复默认')) + ' · ' + label}
             onClick={() => change({ [k]: undefined })}
           >
             <RotateCcw size={15} />
@@ -95,7 +96,7 @@ function RuleEditor({ f, saved }: { f: Folder; saved: RuleInfo }) {
     try {
       await api('/folders/' + f.id + '/rules', 'PUT', { version: draft?.version, local })
       refresh()
-      notify('规则已保存，已有素材保持原样')
+      notify(tr('规则已保存，已有素材保持原样'))
       edit(undefined)
       s.showRules(false)
     } finally {
@@ -105,15 +106,15 @@ function RuleEditor({ f, saved }: { f: Folder; saved: RuleInfo }) {
   }
   return (
     <section className="rules-panel">
-      {!s.admin && <p className="muted">当前生效的上传要求 · 仅管理员可修改</p>}
+      {!s.admin && <p className="muted">{tr('当前生效的上传要求 · 仅管理员可修改')}</p>}
       <fieldset disabled={!s.admin}>
         {f.parent && (
           <div className="row">
-            <strong className="grow">继承上级规则</strong>
+            <strong className="grow">{tr('继承上级规则')}</strong>
             <button
               type="button"
               role="switch"
-              aria-label="继承上级规则"
+              aria-label={tr('继承上级规则')}
               aria-checked={inherit}
               onClick={() => change({ inherit: !inherit })}
             >
@@ -123,21 +124,21 @@ function RuleEditor({ f, saved }: { f: Folder; saved: RuleInfo }) {
         )}
         {field(
           'tags',
-          '默认标签',
-          <TagTokens value={active.tags} set={(tags) => change({ tags })} label="添加默认标签" />,
+          tr('默认标签'),
+          <TagTokens value={active.tags} set={(tags) => change({ tags })} label={tr('添加默认标签')} />,
         )}
         {field(
           'suggest',
-          '推荐标签',
-          <TagTokens value={active.suggest} set={(suggest) => change({ suggest })} label="添加推荐标签" />,
+          tr('推荐标签'),
+          <TagTokens value={active.suggest} set={(suggest) => change({ suggest })} label={tr('添加推荐标签')} />,
         )}
         {field(
           'source',
-          '来源',
+          tr('来源'),
           <input
-            aria-label="默认来源"
+            aria-label={tr('默认来源')}
             className="field"
-            placeholder="由上传人填写"
+            placeholder={tr('由上传人填写')}
             value={active.source}
             onChange={(e) => change({ source: e.target.value })}
           />,
@@ -146,41 +147,41 @@ function RuleEditor({ f, saved }: { f: Folder; saved: RuleInfo }) {
         {s.right &&
           field(
             'template',
-            '命名模板',
+            tr('命名模板'),
             <Choice
-              label="命名模板"
+              label={tr('命名模板')}
               options={Object.fromEntries(
-                ['内容描述_序号', '内容描述', '序号_内容描述', '保留原名'].map((k) => [k, k]),
+                ['内容描述_序号', '内容描述', '序号_内容描述', '保留原名'].map((k) => [k, systemMessage(k)]),
               )}
               value={active.template}
               set={(template) => change({ template })}
             />,
           )}
         <small className="muted">
-          示例　
+          {tr('示例')}　
           {active.template === '保留原名'
             ? 'IMG_8421.MOV'
-            : active.template.replace('内容描述', '海边领夹佩戴').replace('序号', '001') + '.mov'}
+            : active.template.replace('内容描述', tr('海边领夹佩戴')).replace('序号', '001') + '.mov'}
         </small>
         {s.right &&
           field(
             'status',
-            '初始状态',
+            tr('初始状态'),
             <Choice
-              label="初始状态"
+              label={tr('初始状态')}
               value={active.status}
-              options={{ none: '未标记', candidate: '候选' }}
+              options={{ none: tr('未标记'), candidate: tr('候选') }}
               set={(status) => change({ status })}
             />,
           )}
-        <h3>上传时必填</h3>
+        <h3>{tr('上传时必填')}</h3>
         {(['requireTitle', 'requireTags', 'requireSource'] as const).map((k, i) =>
           field(
             k,
-            ['内容描述', '内容标签', '来源'][i],
+            [tr('内容描述'), tr('内容标签'), tr('来源')][i],
             <input
               type="checkbox"
-              aria-label={'必填' + ['内容描述', '内容标签', '来源'][i]}
+              aria-label={tr('必填') + [tr('内容描述'), tr('内容标签'), tr('来源')][i]}
               checked={active[k]}
               onChange={(e) => change({ [k]: e.target.checked })}
             />,
@@ -189,7 +190,7 @@ function RuleEditor({ f, saved }: { f: Folder; saved: RuleInfo }) {
         {!!s.tree.groups.length &&
           field(
             'groups',
-            '必选维度',
+            tr('必选维度'),
             <div className="tag-line">
               {s.tree.groups.map((g) => (
                 <button
@@ -219,29 +220,29 @@ function RuleEditor({ f, saved }: { f: Folder; saved: RuleInfo }) {
               s.showRules(false)
             }}
           >
-            取消
+            {tr('取消')}
           </button>
           <button className="pill primary" disabled={!draft || busy} onClick={() => ask(true)}>
-            保存规则
+            {tr('保存规则')}
           </button>
         </footer>
       )}
       {draft && draft.version !== saved.version && (
         <p className="red">
-          上级或本级已修改，请核对后重新编辑。<button onClick={() => edit(undefined)}>读取最新规则</button>
+          {tr('上级或本级已修改，请核对后重新编辑。')}<button onClick={() => edit(undefined)}>{tr('读取最新规则')}</button>
         </p>
       )}
       {confirm && (
         <Prompt
-          title="保存上传规则？"
+          title={tr('保存上传规则？')}
           detail={
-            '范围为本级及继承规则的下级，共 ' +
+            tr('范围为本级及继承规则的下级，共') + ' ' +
             saved.affected +
-            ' 个目录。仅影响后续上传，已覆盖的字段保留，已有文件不变。'
+            ' ' + tr('个目录。仅影响后续上传，已覆盖的字段保留，已有文件不变。')
           }
           close={() => ask(false)}
           submit={() => run(save())}
-          action="保存规则"
+          action={tr('保存规则')}
         />
       )}
     </section>

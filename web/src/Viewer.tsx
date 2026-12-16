@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { nearbyPages } from './pageBook'
 import { useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from 'react'
 import { motion } from 'motion/react'
@@ -125,17 +126,17 @@ function Picture({ file: a, restricted }: { file: Asset; restricted: boolean }) 
           }}
         />
       )}
-      {!base && <LoaderCircle className="spinner" aria-label="正在载入图片" />}
+      {!base && <LoaderCircle className="spinner" aria-label={tr('正在载入图片')} />}
       <div
         className="surface preview-controls"
         onDoubleClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <Icon title="缩小" onClick={() => size(zoom / 1.28)}>
+        <Icon title={tr('缩小')} onClick={() => size(zoom / 1.28)}>
           <ZoomOut />
         </Icon>
         <input
-          aria-label="缩放"
+          aria-label={tr('缩放')}
           type="range"
           value={zoom}
           min="1"
@@ -143,19 +144,19 @@ function Picture({ file: a, restricted }: { file: Asset; restricted: boolean }) 
           step=".05"
           onChange={(e) => size(Number(e.target.value))}
         />
-        <Icon title="放大" onClick={() => size(zoom * 1.28)}>
+        <Icon title={tr('放大')} onClick={() => size(zoom * 1.28)}>
           <ZoomIn />
         </Icon>
         <i />
-        <Icon title="适应窗口" onClick={() => size(1)}>
+        <Icon title={tr('适应窗口')} onClick={() => size(1)}>
           <Scan />
         </Icon>
         {fallback && !restricted && (
           <>
             <span role="status" className="sr">
-              清晰预览载入失败，暂时显示缩略图
+              {tr('清晰预览载入失败，暂时显示缩略图')}
             </span>
-            <Icon title="重新载入清晰预览" disabled={!session.ready} onClick={() => change(false)}>
+            <Icon title={tr('重新载入清晰预览')} disabled={!session.ready} onClick={() => change(false)}>
               <RefreshCw size={19} />
             </Icon>
           </>
@@ -187,7 +188,7 @@ function OriginalImage({
       className="full-resolution"
       style={style}
       onLoad={ready}
-      onError={() => notify('原图暂时无法载入，已保留预览')}
+      onError={() => notify(tr('原图暂时无法载入，已保留预览'))}
     />
   )
 }
@@ -195,12 +196,12 @@ function Missing({ file: a, retry }: { file: Asset; retry?: () => void }) {
   const s = useLib()
   const can = s.admin || a.status !== 'blocked'
   const message = retry
-    ? '未能载入预览'
+    ? tr('未能载入预览')
     : !can
-      ? '此文件仅允许受限预览'
+      ? tr('此文件仅允许受限预览')
       : a.state === 'failed'
-        ? '预览生成失败'
-        : '此文件暂无预览'
+        ? tr('预览生成失败')
+        : tr('此文件暂无预览')
   return (
     <div className="center-state missing-preview">
       <FileQuestion size={54} />
@@ -211,20 +212,20 @@ function Missing({ file: a, retry }: { file: Asset; retry?: () => void }) {
       <div className="preview-actions">
         {retry ? (
           <button className="pill" onClick={retry}>
-            重新载入
+            {tr('重新载入')}
           </button>
         ) : (
           can &&
           a.state === 'failed' && (
             <button className="pill" onClick={() => run(post('/assets/' + a.id + '/preview').then(refresh))}>
-              重试预览
+              {tr('重试预览')}
             </button>
           )
         )}
         {can ? (
           <button className="pill" onClick={() => run(download([a], s.admin))}>
             <Download size={18} />
-            下载原件
+            {tr('下载原件')}
           </button>
         ) : (
           <span>{a.reason}</span>
@@ -276,7 +277,7 @@ function TextPreview({ file: a, side, restricted }: { file: Asset; side: boolean
     <div className="reader">
       {zip && side && (
         <div className="toc glass">
-          <h3>压缩包内容</h3>
+          <h3>{tr('压缩包内容')}</h3>
           {list.map((f) => (
             <button
               className={'choice ' + (entry === f ? 'chosen' : '')}
@@ -296,10 +297,10 @@ function TextPreview({ file: a, side, restricted }: { file: Asset; side: boolean
           <b className="grow ellipsis">{entry?.name || a.name}</b>
           {body && !restricted && (
             <button
-              onClick={() => run(navigator.clipboard.writeText(body.text).then(() => notify('已复制文本')))}
+              onClick={() => run(navigator.clipboard.writeText(body.text).then(() => notify(tr('已复制文本'))))}
             >
               <Copy size={18} />
-              复制文本
+              {tr('复制文本')}
             </button>
           )}
         </div>
@@ -307,23 +308,23 @@ function TextPreview({ file: a, side, restricted }: { file: Asset; side: boolean
           <div className="center-state">
             <p>{err}</p>
             <button className="pill" onClick={() => retry((n) => n + 1)}>
-              重新载入
+              {tr('重新载入')}
             </button>
           </div>
         ) : body ? (
           <pre>
             {body.text}
-            {restricted ? '…' : body.truncated ? '\n…仅显示前 2 MiB' : ''}
+            {restricted ? '…' : body.truncated ? tr('…仅显示前 2 MiB') : ''}
           </pre>
         ) : entry ? (
           <div className="center-state">
             <FileThumb file={{ id: '', name: entry.name, kind: 'other' }} />
-            {human(entry.bytes)} · {restricted ? '仅可查看目录' : '请下载压缩包查看完整内容'}
+            {human(entry.bytes)} · {restricted ? tr('仅可查看目录') : tr('请下载压缩包查看完整内容')}
           </div>
         ) : (
-          <span className="muted">暂无内容</span>
+          <span className="muted">{tr('暂无内容')}</span>
         )}
-        {body && <small className="muted">{restricted ? '受限预览 · 仅展示摘要' : '纯文本 · UTF-8'}</small>}
+        {body && <small className="muted">{restricted ? tr('受限预览 · 仅展示摘要') : tr('纯文本 · UTF-8')}</small>}
       </div>
     </div>
   )
@@ -398,7 +399,7 @@ export default function Viewer() {
   function go(n: number) {
     if (i < 0) return
     if (!s.session.ready) {
-      if (!s.session.online) notify('网络已断开，连接后可继续查看')
+      if (!s.session.online) notify(tr('网络已断开，连接后可继续查看'))
       return
     }
     const f = s.assets.at(n)
@@ -497,7 +498,7 @@ export default function Viewer() {
       return (
         <div className="center-state">
           <LoaderCircle className="spinner" />
-          正在生成预览…
+          {tr('正在生成预览…')}
         </div>
       )
     if (a.kind === 'pdf') return <PDF file={a} side={side} />
@@ -518,7 +519,7 @@ export default function Viewer() {
       role="dialog"
       aria-modal="true"
       tabIndex={-1}
-      aria-label="快速查看"
+      aria-label={tr('快速查看')}
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.87 }}
@@ -528,11 +529,11 @@ export default function Viewer() {
     >
       <header>
         <div className="row">
-          <Icon title="关闭" onClick={close}>
+          <Icon title={tr('关闭')} onClick={close}>
             <X />
           </Icon>
           {doc && a.kind !== 'text' ? (
-            <Icon title="目录" onClick={() => toggle(!side)}>
+            <Icon title={tr('目录')} onClick={() => toggle(!side)}>
               <PanelLeft />
             </Icon>
           ) : (
@@ -540,8 +541,8 @@ export default function Viewer() {
               {i >= 0
                 ? i + 1 + (s.width <= 520 ? '/' : ' / ') + s.total
                 : locationError
-                  ? '定位失败'
-                  : '定位中…'}
+                  ? tr('定位失败')
+                  : tr('定位中…')}
             </span>
           )}
         </div>
@@ -550,13 +551,13 @@ export default function Viewer() {
         </b>
         <div className="row">
           <Icon
-            title={a.favorite ? '取消收藏' : '收藏'}
+            title={a.favorite ? tr('取消收藏') : tr('添加到收藏')}
             onClick={() => run(s.batch([a], 'favorite', '', !a.favorite))}
           >
             <Heart fill={a.favorite ? 'currentColor' : 'none'} />
           </Icon>
           <Icon
-            title={a.kind === 'video' ? '复制当前时间链接' : '复制站内链接'}
+            title={a.kind === 'video' ? tr('复制当前时间链接') : tr('复制站内链接')}
             data-explore-tip={a.kind === 'video' ? 'time' : undefined}
             onClick={() => {
               if (a.kind === 'video' && player.current) s.guide.used('time')
@@ -573,15 +574,15 @@ export default function Viewer() {
           >
             <Link size={20} />
           </Icon>
-          <Icon title="信息" onClick={() => show(!info)}>
+          <Icon title={tr('信息')} onClick={() => show(!info)}>
             <Info />
           </Icon>
-          <Icon title="下载原件" disabled={blocked} onClick={() => run(download([a], s.admin))}>
+          <Icon title={tr('下载原件')} disabled={blocked} onClick={() => run(download([a], s.admin))}>
             <Download />
           </Icon>
           {document.fullscreenEnabled && (
             <Icon
-              title={full ? '退出全屏' : '全屏'}
+              title={full ? tr('退出全屏') : tr('全屏')}
               onClick={() => run(full ? document.exitFullscreen() : ref.current!.requestFullscreen())}
             >
               {full ? <Minimize /> : <Maximize />}
@@ -604,7 +605,7 @@ export default function Viewer() {
       )}
       {blocked && (
         <div className="restriction-banner surface" role="status">
-          <strong>禁止使用</strong>
+          <strong>{tr('禁止使用')}</strong>
           <span className="ellipsis">{a.reason}</span>
         </div>
       )}
@@ -617,7 +618,7 @@ export default function Viewer() {
             }}
           >
             <RefreshCw size={15} aria-hidden />
-            重新定位到文件夹
+            {tr('重新定位到文件夹')}
           </button>
         </div>
       )}
@@ -631,12 +632,12 @@ export default function Viewer() {
               }}
             >
               <RefreshCw size={15} aria-hidden />
-              {pendingIndex > i ? '下一项' : '上一项'}加载失败，重试
+              {pendingIndex > i ? tr('下一项') : tr('上一项')}{tr('加载失败，重试')}
             </button>
           ) : (
             <span>
               <LoaderCircle size={15} aria-hidden className="spinner" />
-              正在载入{pendingIndex > i ? '下一项' : '上一项'}…
+              {tr('正在载入')}{pendingIndex > i ? tr('下一项') : tr('上一项')}…
             </span>
           )}
         </div>
@@ -656,7 +657,7 @@ export default function Viewer() {
         <>
           <Icon
             className="prev"
-            title="上一项"
+            title={tr('上一项')}
             disabled={!s.session.ready || i <= 0}
             onClick={() => go(i - 1)}
           >
@@ -664,7 +665,7 @@ export default function Viewer() {
           </Icon>
           <Icon
             className="next"
-            title="下一项"
+            title={tr('下一项')}
             disabled={!s.session.ready || i < 0 || i === s.total - 1}
             onClick={() => go(i + 1)}
           >
@@ -680,7 +681,7 @@ export default function Viewer() {
                     onClick={() => go(s.assets.index(item.id))}
                     className={item.id === a.id ? 'chosen' : ''}
                     data-tip={item.name}
-                    aria-label={'查看 ' + item.name}
+                    aria-label={tr('查看') + ' ' + item.name}
                   >
                     <FileThumb file={item} />
                   </button>

@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { changeItems } from './Collections'
 import { currentSession, ext, run, locationPath, type Picked, type Folder } from './model'
@@ -48,7 +49,7 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
     let label = ''
     if (id !== null) {
       const [action, key] = id.split(':')
-      if (action === 'trash' && s.admin) label = '确认移到回收站'
+      if (action === 'trash' && s.admin) label = tr('确认移到回收站')
       else if (
         group &&
         (id === group.parent ||
@@ -58,15 +59,15 @@ export function startMove(e: ReactPointerEvent<HTMLElement>, s: Library, payload
           locationPath(s.tree.folders, id).some((f) => f.id === group.id))
       )
         id = null
-      else if (action === 'favorite') label = '添加到收藏'
-      else if (action === 'tag') label = '添加标签 · ' + s.tree.tags.find((t) => t.id === key)?.name
+      else if (action === 'favorite') label = tr('添加到收藏')
+      else if (action === 'tag') label = tr('添加标签 ·') + ' ' + s.tree.tags.find((t) => t.id === key)?.name
       else if (action === 'collection')
-        label = '添加到选集 · ' + s.tree.collections.find((c) => c.id === key)?.name
+        label = tr('添加到选集 ·') + ' ' + s.tree.collections.find((c) => c.id === key)?.name
       else if (action === 'sort') {
         if (items.some((a) => a.id === key) || !s.collection?.edit) id = null
-        else label = '放到此项之前'
+        else label = tr('放到此项之前')
       } else if (items.length && items.every((a) => a.folder === id)) id = null
-      else label = '移动到 · ' + (s.tree.folders.find((f) => f.id === id)?.name || '待整理')
+      else label = tr('移动到 ·') + ' ' + (s.tree.folders.find((f) => f.id === id)?.name || tr('待整理'))
     }
     if (note) {
       note.textContent = label

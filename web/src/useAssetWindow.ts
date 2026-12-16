@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { acknowledged, justUploaded } from './transfer'
@@ -158,7 +159,7 @@ export function useAssetWindow(options: Inputs) {
       const live = () => current() && !signal.aborted
       const fresh = async (missed = false) => {
         const page = await fetchPage(query, start, anchor, '', signal)
-        if (!live()) throw new DOMException('请求已取消', 'AbortError')
+        if (!live()) throw new DOMException(tr('请求已取消'), 'AbortError')
         cancel()
         return {
           ...openBook(
@@ -195,7 +196,7 @@ export function useAssetWindow(options: Inputs) {
           sort: sortOnly ? new URLSearchParams(query).get('sort') || '' : undefined,
         }
         const delta = await api<Delta>('/changes', 'POST', body, signal)
-        if (!live()) throw new DOMException('请求已取消', 'AbortError')
+        if (!live()) throw new DOMException(tr('请求已取消'), 'AbortError')
         const latest = state.read()
         const base = latest?.view === before.view ? latest : before
         let next = patchBook(base, delta, state.epoch, cursor)
@@ -209,7 +210,7 @@ export function useAssetWindow(options: Inputs) {
           if (anchor)
             next = { ...next, move: { index: page.index, anchor, inset: cursor?.inset || 0, focus: false } }
         }
-        if (!live()) throw new DOMException('请求已取消', 'AbortError')
+        if (!live()) throw new DOMException(tr('请求已取消'), 'AbortError')
         if (next.view !== before.view || delta.page) cancel()
         acknowledged(confirmed)
         state.force = state.recover = false
@@ -335,7 +336,7 @@ export function useAssetWindow(options: Inputs) {
       if (current() && !owner.signal.aborted) {
         if (gone(error)) void record.refetch()
         else if (refused(error)) callbacks.current.lost()
-        else notify('定位失败，请重试', () => void locate(id), '重试')
+        else notify(tr('定位失败，请重试'), () => void locate(id), tr('重试'))
       }
     } finally {
       if (state.jump === owner) state.jump = undefined

@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import type { Asset } from './model'
 
 export const pageSize = 100
@@ -55,7 +56,7 @@ export function openBook(page: WindowPage, owner: number, move?: Move): Book {
     page.offset < 0 ||
     !Number.isSafeInteger(page.total)
   )
-    throw Error('请重新载入 Folio 后重试')
+    throw Error(tr('请重新载入 Folio 后重试'))
   const { view, total, incoming } = page
   return { owner, view, total, incoming, pages: [pageOf(page.offset, page.items)], move }
 }

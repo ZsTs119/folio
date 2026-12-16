@@ -103,7 +103,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -ldflag
 
 ## 探索 Folio
 
-2026-12-15 · 本地开发与自审完成。沿用 V1.1 的两个迁移版本，本次引导没有新增迁移、依赖、外部请求或常驻服务。账号偏好按需更新，不预填现有账号。详见[使用说明](../../README.md#第一次使用)、[接口约定](engineering.md#探索-folio)、[服务端实现](../../internal/folio/explore.go)及[交互实现](../../web/src/explore/Explore.tsx)。
+2026-12-15 · 本地开发与自审完成。沿用 V1.1 的两个迁移版本，本次引导没有新增迁移、依赖、外部请求或常驻服务。账号偏好按需更新，不预填现有账号。详见[使用说明](../guide/usage.zh-CN.md#第一次使用)、[接口约定](engineering.md#探索-folio)、[服务端实现](../../internal/folio/explore.go)及[交互实现](../../web/src/explore/Explore.tsx)。
 
 ### 实际体验
 

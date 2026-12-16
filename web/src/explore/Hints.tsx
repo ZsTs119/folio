@@ -1,3 +1,4 @@
+import { tr } from '../i18n/locale'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
@@ -10,7 +11,7 @@ type Bubble = { tip: Hint; left: number; top: number; above: boolean; arrow: num
 function anchor(tip: Hint) {
   const selector =
     tip === 'folder'
-      ? '.results-bar [aria-label="目录视图"] button:last-child'
+      ? '.results-bar [aria-label="' + tr('目录视图') + '"] button:last-child'
       : tip === 'search'
         ? '#find'
         : '[data-explore-tip="' + tip + '"]'
@@ -150,7 +151,7 @@ export function Hints() {
     >
       <i style={{ left: bubble.arrow }} />
       {hints[bubble.tip]}
-      <button aria-label="关闭使用提示" onClick={() => display(undefined)}>
+      <button aria-label={tr('关闭使用提示')} onClick={() => display(undefined)}>
         <X size={15} />
       </button>
     </aside>,

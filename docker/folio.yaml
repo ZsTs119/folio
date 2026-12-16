@@ -1,0 +1,13 @@
+schema: folio_selfhost
+listen: "0.0.0.0:18674"
+web: /opt/folio/web
+work: /var/lib/folio
+origins: [http://127.0.0.1:18674, http://localhost:18674]
+secure: false
+postgres:
+  host: db
+  port: 5432
+  database: folio
+  username: folio_app
+  passwordfile: /run/folio-db/app
+  ssl: disable

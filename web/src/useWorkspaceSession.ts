@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { api, client, currentSession, notify, RequestError, setSession, type User } from './model'
 import { mediaBudget } from './PooledImage'
@@ -67,7 +68,7 @@ export function useWorkspaceSession(user: User, small: boolean) {
     }
     reconnect.current = () => {
       if (!navigator.onLine) {
-        notify('网络尚未恢复，连接后会自动重试')
+        notify(tr('网络尚未恢复，连接后会自动重试'))
         return
       }
       void resume()

@@ -1,0 +1,15 @@
+name: Feature request
+description: Share a creative workflow that Folio could support better
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What are you trying to get done?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: How would you know this works?
+    validations:
+      required: true
