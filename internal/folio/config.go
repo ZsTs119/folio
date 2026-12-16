@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ZsTs119/patchx-note-matter/migrations"
+	"github.com/ZsTs119/folio/migrations"
 	"github.com/golang-migrate/migrate/v4"
 	mg "github.com/golang-migrate/migrate/v4/database/pgx/v5"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
@@ -47,7 +47,7 @@ func Load(file string) (Config, error) {
 	c.MaxBytes = 10 << 30
 	c.Listen = "127.0.0.1:18674"
 	c.Secure = true
-	c.SourceURL = "https://github.com/ZsTs119/patchx-note-matter"
+	c.SourceURL = "https://github.com/ZsTs119/folio"
 	f, e := os.Open(file)
 	if e != nil {
 		return c, e

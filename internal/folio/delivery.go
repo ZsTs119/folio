@@ -16,7 +16,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ZsTs119/patchx-note-matter/internal/store"
+	"github.com/ZsTs119/folio/internal/store"
 	"github.com/jackc/pgx/v5"
 )
 

@@ -123,7 +123,7 @@ function Profile() {
         <Avatar person={u} size={118} />
         <span>{tr('编辑头像')}</span>
       </button>
-      <a className="blue" href={u.source || 'https://github.com/ZsTs119/patchx-note-matter'} target="_blank" rel="noreferrer">
+      <a className="blue" href={u.source || 'https://github.com/ZsTs119/folio'} target="_blank" rel="noreferrer">
         Folio · {tr('源代码')} · AGPLv3
       </a>
       {edit && <EditAvatar close={() => show(false)} />}

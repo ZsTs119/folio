@@ -31,7 +31,7 @@
 新建本地素材库只需要 Docker 和 Compose v2。首次启动从源码构建，默认把文件保存在本机，无需云存储账号。
 
 ```bash
-git clone https://github.com/ZsTs119/patchx-note-matter.git folio
+git clone https://github.com/ZsTs119/folio.git folio
 cd folio
 docker compose --parallel 1 up -d --build
 docker compose --parallel 1 exec api setup-admin

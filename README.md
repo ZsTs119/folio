@@ -31,7 +31,7 @@ Move across a video thumbnail to scrub. Double-click to open the frame you just 
 For a fresh local library, install Docker with Compose v2. Folio builds from source and stores your files locally. No cloud account is required.
 
 ```bash
-git clone https://github.com/ZsTs119/patchx-note-matter.git folio
+git clone https://github.com/ZsTs119/folio.git folio
 cd folio
 docker compose --parallel 1 up -d --build
 docker compose --parallel 1 exec api setup-admin

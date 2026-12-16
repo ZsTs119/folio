@@ -1,7 +1,7 @@
 package folio
 
 import (
-	"github.com/ZsTs119/patchx-note-matter/migrations"
+	"github.com/ZsTs119/folio/migrations"
 	"github.com/jackc/pgx/v5"
 	"testing"
 )

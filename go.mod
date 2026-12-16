@@ -1,4 +1,4 @@
-module github.com/ZsTs119/patchx-note-matter
+module github.com/ZsTs119/folio
 
 go 1.26
 

@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ZsTs119/patchx-note-matter/internal/folio"
+	"github.com/ZsTs119/folio/internal/folio"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
