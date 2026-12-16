@@ -1,68 +1,202 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/svg/folio-horizontal-white.svg">
-    <img src="docs/brand/svg/folio-horizontal.svg" width="228" alt="Folio">
-  </picture>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-<h3 align="center">A self-hosted media library for creative teams</h3>
-
-<p align="center">Find the shot, share the exact moment, and deliver the film, covers, and copy together.</p>
+![Folio — Your creative library, in your hands. The library, a shot at 00:18 and the delivery checklist](docs/showcase/en/tide.webp)
 
 <p align="center">
-  <b>English</b> · <a href="README.zh-CN.md">简体中文</a>　 /　<a href="#quick-start">Quick start</a> · <a href="docs/showcase/README.md">Product tour</a> · <a href="docs/guide/self-host.md">Self-hosting</a> · <a href="CONTRIBUTING.md">Contribute</a>
+  <strong>Folio is an open-source, self-hosted digital asset manager for creators and creative teams.</strong>
 </p>
 
 <p align="center">
+  <a href="docs/showcase/README.md">Product tour</a> ·
+  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="docs/guide/usage.md">User guide</a> ·
+  <a href="docs/guide/self-host.md">Self-hosting</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="AGPL-3.0-only" src="docs/showcase/license.svg"></a>
+  <a href="compose.yaml"><img alt="Docker Compose" src="docs/showcase/compose.svg"></a>
+</p>
+
+## From inspiration to delivery
+
+**71 assets. One 26-second film.** The editor at Coast Studio needs the moment a wave hits the rocks. The person publishing the film needs the final cut, two covers and a caption. Follow both through this fictional studio’s library.
+
+### 01 · Find the wave
+
+Choose the `Coast` tag to narrow the library to [27 matches](docs/showcase/en/find.gif). Move across a video thumbnail to scrub. When you see the shot, double-click to open the player paused at that point. Press `Esc` to return to your selection.
+
+<p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/showcase/en/library-dark.jpg">
-    <img src="docs/showcase/en/library.jpg" width="100%" alt="Folio showing project folders, a grid of footage and artwork, and details for the selected film">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/en/preview.jpg">
+    <img width="768" src="docs/showcase/en/scrub.gif" alt="Scrub to 00:18 on the thumbnail and double-click to open the paused player">
   </picture>
 </p>
 
-## “Use the wave at 00:18.”
+### 02 · Send the editor straight to 00:18
 
-Move across a video thumbnail to scrub. Double-click to open the frame you just saw, then copy a timestamp link for your editor. They sign in and land on the same moment. Press `Esc` to return to the shoot with your selection intact.
+Pick three shots from across the library and [drag them into a team collection](docs/showcase/en/collect.gif). The originals stay where they are while you work on the shortlist together.
 
-<p align="center"><img src="docs/showcase/en/scrub.gif" width="768" alt="Scrubbing Coastal Escape to 00:18 and opening the player at that point"></p>
+Choose **Copy link at current time** in the player. A teammate with access can sign in and land on the wave at `00:18`. The link still works if someone moves or renames the file.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/en/share.jpg">
+    <img width="800" src="docs/showcase/en/share.gif" alt="Copy a timestamp link and open the same wave on another authorized account">
+  </picture>
+</p>
+
+### 03 · Hand off the film, covers and caption
+
+Open **Delivery** in the project folder. Check the video, landscape cover, portrait cover and caption together. Resolve missing, ambiguous or restricted items before the handoff. Your teammate can copy just the caption or download the whole package.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/showcase/en/delivery.jpg">
+    <img width="608" src="docs/showcase/en/delivery.gif" alt="Check the film, two covers and caption, then copy the caption">
+  </picture>
+</p>
+
+<details>
+<summary>Try this folder layout for your own project</summary>
+
+```text
+Coastal Escape/
+└── Release/
+    ├── Coastal Escape.mp4
+    ├── Release Landscape Cover.png
+    ├── Release Portrait Cover.png
+    └── Release Caption.txt
+```
+
+Keep one release per folder. Include `cover` in image names so Folio can sort them by orientation. For the caption, use a `.txt` or `.md` file with `caption` or `copy` in its name. [See the delivery screen](docs/showcase/en/delivery.jpg)
+
+</details>
+
+## Why Folio
+
+When you work alone, the same clip can belong to several private collections. Taking it off a shortlist leaves the original intact. When you work with others, share a collection, a precise moment or a complete release package.
+
+**What happens if someone reuploads a blocked clip under a new name?** When an admin marks an asset **Do not use**, the restriction applies to identical copies. Members cannot download either original, even inside a ZIP.
+
+![Five usage states and an example of two identical files with different names sharing a download restriction](docs/showcase/en/usage.webp)
+
+**Used** records a team decision. Check publishing rights separately.
+
+<details>
+<summary>How does Folio fit alongside Eagle, Immich, Google Drive and video review tools?</summary>
+
+| If your main task is… | Start with |
+| --- | --- |
+| Collecting visual references and organizing design files and fonts | [Eagle](https://en.eagle.cool/) |
+| Automatically backing up phone albums to your own server | [Immich](https://docs.immich.app/overview/quick-start/) |
+| Sharing general files and linking to a moment in a video | [Google Drive](https://support.google.com/drive/answer/2423694?hl=en&co=GENIE.Platform%3DDesktop) |
+| Getting frame-specific feedback, comparing cuts and requesting approval | [FreeFrame](https://github.com/Techiebutler/freeframe#readme) |
+| Choosing shots, managing usage restrictions and packaging a film with its covers and copy in a self-hosted library | [Folio product tour](docs/showcase/README.md) |
+
+Eagle also supports hover previews and Google Drive can share a video timestamp. Choose Folio when you want to keep shot selection, team collections and delivery in one library on your own server.
+
+</details>
+
+## Inside the workspace
+
+Press Space to preview, use the arrow keys to browse and hit `Esc` to return. On a narrow screen you can still find, preview, upload and download files. Each member can choose a language, theme and sign-in wallpaper.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/showcase/en/workspace-dark.webp">
+  <img src="docs/showcase/en/workspace.webp" width="100%" alt="Coast Studio in the desktop workspace and the narrow browser grid">
+</picture>
+
+[Light workspace](docs/showcase/en/library.jpg) · [Dark workspace](docs/showcase/en/library-dark.jpg) · [Narrow layout](docs/showcase/en/mobile.jpg) · [Four coastal wallpapers](docs/showcase/en/wallpaper.gif)
+
+![Preview modes for images, video, audio, PDF, text and ZIP archives](docs/showcase/en/formats.webp)
+
+| Task | What you can do |
+| --- | --- |
+| Import | Drop files or folders, paste from the clipboard and preview batch names. Keep different files with the same name. |
+| Resume | Re-select the source in the same browser and account. Folio reuses uploaded parts after checking name, size and digest. |
+| Search | Combine names, original identifiers, notes and tags with folder, uploader, date, format and status filters. |
+| Organize | Drag to select, rename in batches and undo moves. Keep personal favorites and private collections. |
+| Preview | Zoom images, scrub video, change playback speed, inspect audio waveforms, page through PDFs, read text and browse ZIP contents. |
+| Collaborate | Assign viewers and editors to team collections. Link to files, folders, collections and video timestamps. |
+| Deliver | Check release files, download one item, copy the caption or collect ZIP packages from a reviewed list. |
+| Administer | Manage accounts and shared tags, review activity and restore deleted items from the trash within 30 days. |
+
+[User guide and shortcuts](docs/guide/usage.md) · [All demos and stills](docs/showcase/README.md)
 
 ## Quick start
 
-For a fresh local library, install Docker with Compose v2. Folio builds from source and stores your files locally. No cloud account is required.
+For a fresh local library, install Git, Docker and the Compose v2 plugin. We recommend Docker Engine 28 or newer. The first build downloads dependencies. You don’t need a cloud storage account. Already running Folio? [Back up before upgrading](docs/guide/self-host.md#back-up-and-restore).
 
 ```bash
 git clone https://github.com/ZsTs119/folio.git folio
 cd folio
 docker compose --parallel 1 up -d --build
+docker compose --parallel 1 ps -a
+```
+
+Wait for `migrate` to exit with code 0, `api` to become healthy and `worker` to start. On an empty instance, create the first admin.
+
+```bash
 docker compose --parallel 1 exec api setup-admin
 ```
 
-Enter a temporary password at the terminal. Open [Folio on this computer](http://127.0.0.1:18674/folio/), sign in as `admin`, then change the password. Invite your team from **Settings → Members** by creating accounts. There is no public registration.
+Set a temporary password in the terminal. Open [Folio on this computer](http://127.0.0.1:18674/folio/), sign in as `admin` and change the password.
 
-Already have a library? [Back up and upgrade](docs/guide/self-host.md#back-up-and-restore) before switching versions. Keep the same Compose project name and storage path. Run `setup-admin` only on an empty instance.
+On your first visit, open **Explore Folio** from the account menu in the lower left. Practice scrubbing and sharing with built-in examples that leave your library untouched. Or upload your own clip and double-click a frame as you scrub.
 
-## A shoot, from selects to delivery
+## Storage and architecture
 
-| [Find the right shot](docs/showcase/en/find.gif) | [Make a shortlist](docs/showcase/en/collect.gif) |
-| --- | --- |
-| [![Search by tag and filter](docs/showcase/en/filter.jpg)](docs/showcase/en/find.gif) | [![Selecting assets across folders](docs/showcase/en/picks.jpg)](docs/showcase/en/collect.gif) |
-| Search names, notes and tags. Combine a location with a date, file type or usage status. | Drag picks into a personal or team collection. Originals stay in their folders. |
-| **[Share a moment](docs/showcase/en/share.gif)** | **[Check the handoff](docs/showcase/en/delivery.gif)** |
-| [![Timestamp link in the player](docs/showcase/en/share.jpg)](docs/showcase/en/share.gif) | [![Video, two covers and caption in Delivery](docs/showcase/en/delivery.jpg)](docs/showcase/en/delivery.gif) |
-| Links follow files when they move. The person opening a link still needs access. | Review the video, landscape and portrait covers, and caption. Download one file or the full ZIP. |
+The default Compose setup keeps originals and previews in the private `library` volume. PostgreSQL tracks assets, folders and jobs. The Go API checks access, a separate worker runs FFmpeg to build previews, and the browser runs the React and TypeScript client.
 
-### Keep control of the originals
+```mermaid
+flowchart LR
+    browser["Browser · React"] --> api["Go API"]
+    api --> db[(PostgreSQL)]
+    api --> files[("Private files")]
+    worker["Media worker · FFmpeg"] --> db
+    worker --> files
+```
 
-- **Resume uploads.** Re-select the source file after signing back in. Folio checks its name, size and digest before reusing completed parts.
-- **Mark restricted media.** A content-level block also applies to duplicate uploads. Members cannot download a blocked original or include it in a ZIP.
-- **Work in English or Simplified Chinese.** Set your language and theme independently. [Preview the four coastal wallpapers](docs/showcase/en/wallpaper.gif) or switch to still images.
+Back up both the database and the files. The default port binds to loopback. Configure an HTTPS reverse proxy and the external origin before granting remote access. [Self-hosting guide](docs/guide/self-host.md) · [Development setup](CONTRIBUTING.md#development)
 
-## Under the hood
+## FAQ
 
-React and TypeScript power the workspace. A Go API serves the app and enforces access rules. A separate worker uses FFmpeg to generate previews. PostgreSQL holds the catalog. The default Compose installation keeps originals and previews in a private volume.
+<details>
+<summary>Can I start alone and add a team later?</summary>
 
-[User guide](docs/guide/usage.md) · [Storage and recovery](docs/guide/self-host.md) · [Development](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+Yes. Start with one account and private collections. An admin can add accounts in **Settings → Members**. Members share a library. Your private collections remain visible only to you.
 
-## License and credits
+</details>
 
-Copyright © 2026 ZsTs119. Folio code is licensed under [AGPL-3.0-only](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) and [demo credits](docs/showcase/README.md#credits) for media and dependency terms. The gallery shows a fictional studio using an isolated library.
+<details>
+<summary>Can a client open a link without an account?</summary>
+
+Recipients must sign in and already have access. A link takes them to the asset without granting new permissions. Public registration is disabled.
+
+</details>
+
+<details>
+<summary>Can I keep originals on a NAS?</summary>
+
+Set `FOLIO_STORAGE` to a mounted private directory. Test writes, renames, disconnects and recovery on your hardware first. Changing the mount won’t move existing files. No specific NAS model has been validated. [Storage and access](docs/guide/self-host.md#storage-and-access)
+
+</details>
+
+<details>
+<summary>Can I preview Office documents?</summary>
+
+You can store and download Office files. To read one in the browser, export a PDF and upload it alongside the original.
+
+</details>
+
+## Get involved
+
+[Describe a workflow](https://github.com/ZsTs119/folio/issues/new?template=feature.yml) you’d like Folio to support or [report a bug](https://github.com/ZsTs119/folio/issues/new?template=bug.yml) with synthetic examples. For sensitive reports, follow the [security policy](SECURITY.md).
+
+[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Demo credits](docs/showcase/README.md#credits) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+Copyright © 2026 ZsTs119. Folio code is licensed under [AGPL-3.0-only](LICENSE). If you deploy a modified version, point `FOLIO_SOURCE_URL` at its complete corresponding source.

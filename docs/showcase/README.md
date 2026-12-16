@@ -1,51 +1,59 @@
 # Folio in action
 
-[Home](../../README.md) · [简体中文](README.zh-CN.md) · [User guide](../guide/usage.md)
+[Home](../../README.md) · [简体中文](README.zh-CN.md) · [User guide](../guide/usage.md) · [Quick start](../../README.md#quick-start)
 
-Follow a 26-second film through the fictional Coast Studio library. All screens were captured in a running, isolated Folio installation with 71 sample assets. The library originals are not included.
+Coast Studio is a fictional studio with 71 sample assets and a 26-second film to deliver. These recordings come from an isolated Folio installation. The original files stay outside the repository.
 
-[Light workspace](en/library.jpg) · [Dark workspace](en/library-dark.jpg) · [Narrow view](en/mobile.jpg) · [Sign-in](en/login.jpg)
-
-## Pick a frame
-
-Scrub over the thumbnail and double-click. The player opens paused near the frame you just saw. [Still image](en/preview.jpg)
-
-![Pick a frame](en/scrub.gif)
+**Stills only**　[Search](en/filter.jpg) · [Player](en/preview.jpg) · [Selection](en/picks.jpg) · [Timestamp](en/share.jpg) · [Delivery](en/delivery.jpg) · [Appearance](en/wallpaper.jpg)
 
 ## Narrow a search
 
-Type Coast, accept the suggested tag, and filter the 27 matches by date, file type or status. [Still image](en/filter.jpg)
+Type `Coast` and press Enter to accept the tag. The demo library now shows 27 matches. Narrow the results by date, format or usage status. [See the filters](en/filter.jpg)
 
-![Narrow a search](en/find.gif)
+![Selecting the Coast tag and opening the filters](en/find.gif)
+
+## Pick a frame
+
+Move across the thumbnail to scrub, then double-click as the wave breaks. The player opens paused near the frame you just saw. Press `Esc` to keep browsing. [See the paused frame](en/preview.jpg)
+
+![Scrubbing Coastal Escape and opening the wave at 00:18](en/scrub.gif)
 
 ## Choose three shots
 
-Drag a selection to Shortlist. Remove a reference whenever you like without moving the original. [Still image](en/picks.jpg)
+Drag three picks to Shortlist. Removing an item from the collection leaves the original in its folder. [See the selection](en/picks.jpg) · [Open the team collection screenshot](en/collection.jpg)
 
-![Choose three shots](en/collect.gif)
+![Dragging three selected shots to a team collection](en/collect.gif)
 
 ## Send a timestamp
 
-Copy the link at 00:18. Another authorized account opens the same film from that point. [Still image](en/share.jpg)
+Copy the link at 00:18. Another authorized account can open the same film at that moment. The link grants no new permissions. [See the player](en/share.jpg)
 
-![Send a timestamp](en/share.gif)
+![Copying a timestamp link for a teammate](en/share.gif)
 
 ## Hand off the project
 
-Review the video, both covers and the caption. Copy the text or request a package. [Still image](en/delivery.jpg)
+In the [release folder](en/folder.jpg), open **Delivery**. Review the film, landscape and portrait covers and caption. Copy the text or get the whole package. [See the delivery checklist](en/delivery.jpg)
 
-![Hand off the project](en/delivery.gif)
+![Checking four files and copying the caption](en/delivery.gif)
+
+## Check usage before downloading
+
+If an admin marks a file **Do not use**, a byte-for-byte copy is restricted too, even after a rename. Members can only see a limited preview where one is available. The original is excluded from individual and ZIP downloads for those members.
+
+![Usage policy illustration showing the original and a renamed copy](en/usage.webp)
 
 ## Preview a day on the coast
 
-Try the four lighting conditions. Choose a fixed scene, follow local time, or turn off motion. [Still image](en/wallpaper.jpg)
+Try the four sign-in scenes. Follow local time, pick a favorite or turn off motion. Each account can choose a workspace theme independently. [See appearance settings](en/wallpaper.jpg)
 
-![Preview a day on the coast](en/wallpaper.gif)
+![Trying the morning, day, evening and night scenes](en/wallpaper.gif)
 
-[Team collection](en/collection.jpg) · [Project folder](en/folder.jpg)
+[Light workspace](en/library.jpg) · [Dark workspace](en/library-dark.jpg) · [Narrow view](en/mobile.jpg) · [Sign-in](en/login.jpg) · [Preview formats](en/formats.webp)
 
 ## Credits
 
-Accounts and project names are fictional. The illustrations were drawn for this demo. Coastal backgrounds come from Folio's bundled sample media. The loops use real Chrome frames, edited for timing and framing. The narrow screen uses a desktop Chrome viewport.
+The team and accounts are fictional. The loops use real Chrome frames with cuts and changes in timing and framing. Narrow views use a simulated desktop Chrome viewport. The illustrations and examples in the library were made for the demo. The coastal wallpapers come from the Folio project.
 
-Wave footage is an excerpt of [Crashing waves in the San Juan Islands](https://www.flickr.com/photos/blmoregon/40007700135) by Nick Teague, BLM Oregon & Washington, under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). It was trimmed, cropped, color graded, muted, resized and re-encoded. The creators do not endorse Folio. [Source notes](../../web/public/explore-credits.txt)
+The [Tide banner](en/tide.webp) combines the Folio logo, an AI-generated ocean backdrop and real product captures. Its timestamp and delivery summary are editorial callouts. The [day](en/workspace.webp) and [night](en/workspace-dark.webp) layouts pair desktop and narrow views. The usage and format diagrams illustrate behavior, with example names and content.
+
+Wave footage is an excerpt of [Crashing waves in the San Juan Islands](https://www.flickr.com/photos/blmoregon/40007700135) by Nick Teague, BLM Oregon & Washington, under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). It was trimmed, cropped, color graded, muted, resized and re-encoded. The banner also uses a cropped still. The creators do not endorse Folio. [Source notes](../../web/public/explore-credits.txt)

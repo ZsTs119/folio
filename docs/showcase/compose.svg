@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="145" height="26" viewBox="0 0 145 26" role="img" aria-label="Docker Compose">
+  <title>Docker Compose</title>
+  <rect x=".5" y=".5" width="144" height="25" rx="6" fill="#102531" stroke="#31515e"/>
+  <g transform="translate(8 5) scale(.67)" fill="none" stroke="#75e4d5" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m3 7 9-5 9 5-9 5-9-5Zm0 0v10l9 5 9-5V7m-9 5v10M7.5 4.5l9 5"/>
+  </g>
+  <text x="84.5" y="17.3" fill="#f3fcff" font-family="system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="middle">Docker Compose</text>
+</svg>

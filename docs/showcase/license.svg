@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="26" viewBox="0 0 130 26" role="img" aria-label="AGPL-3.0-only">
+  <title>AGPL-3.0-only</title>
+  <rect x=".5" y=".5" width="129" height="25" rx="6" fill="#102531" stroke="#31515e"/>
+  <g transform="translate(8 5) scale(.67)" fill="none" stroke="#75e4d5" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M12 3v17m-5 0h10M3 7l9-2 9 2M5 7l-3 7a4 4 0 0 0 6 0L5 7Zm14 0-3 7a4 4 0 0 0 6 0l-3-7Z"/>
+  </g>
+  <text x="77" y="17.3" fill="#f3fcff" font-family="system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="middle">AGPL-3.0-only</text>
+</svg>
